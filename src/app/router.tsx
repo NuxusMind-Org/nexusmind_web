@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider, Outlet, useLocation } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { PATHS } from '@/routes/paths';
 import { LandingPage } from '@/features/landing/pages/LandingPage';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
@@ -114,6 +114,11 @@ const BreathingGamePage = lazy(() =>
   import('@/features/games/pages/BreathingGamePage').then((m) => ({ default: m.BreathingGamePage }))
 );
 
+const LegacyQueryPreservingRedirect = ({ to }: { to: string }) => {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
+};
+
 const RootLayout = () => {
   const { pathname } = useLocation();
 
@@ -215,6 +220,22 @@ const router = createBrowserRouter([
       {
         path: PATHS.PAYMENT_RESULT,
         element: <PaymentResultPage />,
+      },
+      {
+        path: PATHS.LEGACY_PAYMENT_SUCCESS,
+        element: <LegacyQueryPreservingRedirect to={PATHS.PAYMENT_SUCCESS} />,
+      },
+      {
+        path: PATHS.LEGACY_PAYMENT_ERROR,
+        element: <LegacyQueryPreservingRedirect to={PATHS.PAYMENT_ERROR} />,
+      },
+      {
+        path: PATHS.LEGACY_PAYMENT_RESULT,
+        element: <LegacyQueryPreservingRedirect to={PATHS.PAYMENT_RESULT} />,
+      },
+      {
+        path: '/payment/error',
+        element: <LegacyQueryPreservingRedirect to={PATHS.PAYMENT_ERROR} />,
       },
 
       // Auth Routes

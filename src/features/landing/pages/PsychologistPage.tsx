@@ -10,6 +10,11 @@ import { psychologists } from '../data/psychologists';
 import { PATHS } from '@/routes/paths';
 import { doctorsApi } from '@/api/doctors.api';
 import { paymentsApi } from '@/api/payments.api';
+import {
+  extractPaymentOrderId,
+  extractPaymentRedirectUrl,
+  savePendingPaymentCheckout,
+} from '@/features/payment';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
 import {
   formatSessionDate,
@@ -220,27 +225,49 @@ export const PsychologistPage = () => {
         description,
       });
 
-      // 3. Extract the redirect URL for e-point checkout
-      const redirectUrl =
-        paymentResponse?.url ||
-        paymentResponse?.redirectUrl ||
-        paymentResponse?.redirect_url ||
-        paymentResponse?.paymentUrl ||
-        paymentResponse?.payment_url ||
-        paymentResponse?.link ||
-        (typeof paymentResponse === 'string' ? paymentResponse : null);
+      const orderId = extractPaymentOrderId(paymentResponse);
+      const redirectUrl = extractPaymentRedirectUrl(paymentResponse);
 
-      if (redirectUrl && typeof redirectUrl === 'string' && redirectUrl.startsWith('http')) {
+      // 3. Persist real checkout session details before redirecting off-site to e-point
+      if (typeof appointmentId === 'number') {
+        savePendingPaymentCheckout({
+          appointmentId,
+          orderId,
+          doctorId: psych.id,
+          doctorName: psych.name,
+          doctorTitle: psych.title,
+          doctorImage: psych.image,
+          patientId: currentUser?.id,
+          patientName,
+          appointmentDate: pendingBooking.appointmentDate,
+          appointmentTime: pendingBooking.appointmentTime,
+          mode: pendingBooking.mode,
+          durationMinutes: effectiveDurationMinutes,
+          sessionsType: effectiveSessionsType,
+          amount,
+          currency: effectiveCurrency,
+          description,
+          createdAt: new Date().toISOString(),
+          outcome: 'pending',
+        });
+      }
+
+      if (redirectUrl) {
         // Redirect user to the external e-point payment page
         window.location.href = redirectUrl;
       } else {
         // Fallback: navigate to internal payment result page
         setShowPaymentModal(false);
-        navigate(
-          `/result_payment?amount=${amount}&currency=${effectiveCurrency}&item=${encodeURIComponent(
-            `Seans: ${psych.name} (${formattedDate}, ${timeOnly})`
-          )}`
-        );
+        const query = new URLSearchParams();
+        if (typeof appointmentId === 'number') {
+          query.set('appointmentId', String(appointmentId));
+        }
+        if (orderId) {
+          query.set('orderId', orderId);
+        }
+        query.set('amount', String(amount));
+        query.set('currency', effectiveCurrency);
+        navigate(`${PATHS.PAYMENT_RESULT}?${query.toString()}`);
       }
     } catch (err: any) {
       console.error('Failed to initiate payment with payments/start:', err);

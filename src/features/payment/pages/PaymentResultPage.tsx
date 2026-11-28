@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { paymentsApi } from '@/api/payments.api';
+import { PATHS } from '@/routes/paths';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
 import { GradientBackground, SEO, AppIcon } from '@/components';
@@ -8,64 +10,104 @@ import { ScrollReveal } from '@/features/landing/components/ScrollReveal';
 import { PaymentStatusCard } from '../components/PaymentStatusCard';
 import { PaymentReceiptDetails } from '../components/PaymentReceiptDetails';
 import { PaymentActions } from '../components/PaymentActions';
-import { parsePaymentParams } from '../utils/parsePaymentParams';
-import type { PaymentStatus } from '../types/payment';
+import { usePaymentReturnData } from '../hooks/usePaymentReturnData';
+import {
+  extractPaymentOrderId,
+  extractPaymentRedirectUrl,
+} from '../utils/parsePaymentParams';
+import { savePendingPaymentCheckout } from '../utils/paymentCheckoutStorage';
 
 export const PaymentResultPage = () => {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const initialDetails = parsePaymentParams(searchParams, 'pending');
+  const navigate = useNavigate();
+  const {
+    details,
+    checkout,
+    appointment,
+    resolvedStatus,
+    isLoading,
+    isVerifying,
+    refreshStatus,
+    updateOrderId,
+  } = usePaymentReturnData('result');
 
-  const [currentStatus, setCurrentStatus] = useState<PaymentStatus>(() => {
-    const rawStatus = (searchParams.get('status') || '').toLowerCase();
-    if (['success', 'approved', 'ok', 'paid'].includes(rawStatus)) return 'success';
-    if (['error', 'failed', 'declined', 'rejected', 'canceled'].includes(rawStatus)) return 'error';
-    return 'pending';
-  });
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
 
-  const [details, setDetails] = useState({
-    ...initialDetails,
-    status: currentStatus,
-  });
-
-  const [isVerifying, setIsVerifying] = useState(currentStatus === 'pending');
-
-  useEffect(() => {
-    if (currentStatus === 'pending') {
-      setIsVerifying(true);
-      // Simulate verification / check callback
-      const timer = setTimeout(() => {
-        setIsVerifying(false);
-        // If an explicit error or success param exists in searchParams, respect it; otherwise resolve to success
-        const rawStatus = (searchParams.get('status') || '').toLowerCase();
-        const resolved: PaymentStatus = ['error', 'failed', 'declined'].includes(rawStatus)
-          ? 'error'
-          : 'success';
-
-        setCurrentStatus(resolved);
-        setDetails((prev) => ({
-          ...prev,
-          status: resolved,
-        }));
-      }, 2200);
-
-      return () => clearTimeout(timer);
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await refreshStatus();
+    } finally {
+      setIsRefreshing(false);
     }
-  }, [currentStatus, searchParams]);
+  };
 
-  const handleRefresh = () => {
-    setCurrentStatus('pending');
-    setIsVerifying(true);
-    setTimeout(() => {
-      setIsVerifying(false);
-      setCurrentStatus('success');
-      setDetails((prev) => ({ ...prev, status: 'success' }));
-    }, 1500);
+  const canDirectRetry = Boolean(
+    checkout &&
+      checkout.appointmentId &&
+      Number.isFinite(checkout.amount) &&
+      appointment?.status !== 'CANCELLED' &&
+      appointment?.status !== 'SCHEDULED' &&
+      appointment?.status !== 'COMPLETED'
+  );
+
+  const doctorId = details.session?.doctorId ?? checkout?.doctorId;
+  const fallbackRetryTo = doctorId
+    ? PATHS.PSYCHOLOGIST.replace(':id', String(doctorId))
+    : PATHS.EXPERTS;
+
+  const handleRetryPayment = async () => {
+    if (!checkout) return;
+    setIsRetrying(true);
+    setRetryError(null);
+
+    try {
+      const paymentResponse = await paymentsApi.start({
+        appointmentId: checkout.appointmentId,
+        amount: checkout.amount,
+        description: checkout.description,
+      });
+
+      const newOrderId = extractPaymentOrderId(paymentResponse);
+      const redirectUrl = extractPaymentRedirectUrl(paymentResponse);
+
+      savePendingPaymentCheckout({
+        ...checkout,
+        ...(newOrderId ? { orderId: newOrderId } : {}),
+        createdAt: new Date().toISOString(),
+        outcome: 'pending',
+      });
+
+      if (newOrderId) {
+        updateOrderId(newOrderId);
+      }
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+      } else {
+        navigate(PATHS.PAYMENT_RESULT);
+      }
+    } catch {
+      setRetryError(
+        t(
+          'payment.retryFailed',
+          'Ödənişi yenidən başlatmaq mümkün olmadı. Zəhmət olmasa bir az sonra cəhd edin.'
+        )
+      );
+      setIsRetrying(false);
+    }
   };
 
   const getPageTitle = () => {
     if (isVerifying) return t('payment.resultChecking', 'Ödəniş nəticəsi yoxlanılır...');
-    if (currentStatus === 'success') return t('payment.resultSuccessTitle', 'Əməliyyat Uğurla Qeydə Alındı');
+    if (resolvedStatus === 'success') {
+      return t('payment.resultSuccessTitle', 'Əməliyyat Uğurla Qeydə Alındı');
+    }
+    if (resolvedStatus === 'pending') {
+      return t('payment.stillPendingTitle', 'Ödəniş Təsdiqi Gözlənilir');
+    }
     return t('payment.resultFailedTitle', 'Əməliyyat Qeydə Alınmadı');
   };
 
@@ -76,10 +118,16 @@ export const PaymentResultPage = () => {
         'Zəhmət olmasa bir neçə saniyə gözləyin, bank sistemi ilə əlaqə qurulur və əməliyyat statusu yoxlanılır.'
       );
     }
-    if (currentStatus === 'success') {
+    if (resolvedStatus === 'success') {
       return t(
         'payment.resultSuccessDesc',
         'Ödəniş sorğusu emal edildi və sistemimizdə uğurla qeydə alındı.'
+      );
+    }
+    if (resolvedStatus === 'pending') {
+      return t(
+        'payment.stillPendingSubtitle',
+        'Ödənişiniz hələ də bank tərəfindən emal olunur. Bir neçə saniyə sonra statusu yeniləyin.'
       );
     }
     return t(
@@ -112,7 +160,7 @@ export const PaymentResultPage = () => {
       <main className="relative z-10 flex-1 w-full pt-[110px] sm:pt-[130px] md:pt-[140px] pb-20 md:pb-28 px-4 sm:px-8 flex items-center justify-center">
         <ScrollReveal className="w-full flex justify-center">
           <PaymentStatusCard
-            status={isVerifying ? 'pending' : currentStatus}
+            status={isVerifying ? 'pending' : resolvedStatus}
             title={getPageTitle()}
             subtitle={getPageSubtitle()}
           >
@@ -127,10 +175,23 @@ export const PaymentResultPage = () => {
               </div>
             ) : (
               <>
-                <PaymentReceiptDetails details={details} />
+                <PaymentReceiptDetails details={details} isLoading={isLoading} />
+
+                {retryError && (
+                  <div className="w-full mt-4 bg-rose-500/15 border border-rose-500/35 rounded-2xl p-3.5 text-left text-xs sm:text-[13px] text-rose-200 flex items-start gap-2.5">
+                    <AppIcon icon="lucide:alert-circle" size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                    <span>{retryError}</span>
+                  </div>
+                )}
+
                 <PaymentActions
-                  status={currentStatus}
+                  status={resolvedStatus}
                   onRefresh={handleRefresh}
+                  isRefreshing={isRefreshing}
+                  onRetry={resolvedStatus === 'error' && canDirectRetry ? handleRetryPayment : undefined}
+                  isRetrying={isRetrying}
+                  fallbackRetryTo={fallbackRetryTo}
+                  showPrint={details.hasData}
                 />
               </>
             )}

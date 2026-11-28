@@ -9,12 +9,20 @@ interface PaymentActionsProps {
   status: PaymentStatus;
   onRetry?: () => void;
   onRefresh?: () => void;
+  isRetrying?: boolean;
+  isRefreshing?: boolean;
+  fallbackRetryTo?: string;
+  showPrint?: boolean;
 }
 
 export const PaymentActions: React.FC<PaymentActionsProps> = ({
   status,
   onRetry,
   onRefresh,
+  isRetrying = false,
+  isRefreshing = false,
+  fallbackRetryTo = PATHS.EXPERTS,
+  showPrint = true,
 }) => {
   const { t } = useTranslation();
 
@@ -56,15 +64,17 @@ export const PaymentActions: React.FC<PaymentActionsProps> = ({
           </Link>
 
           {/* Secondary Actions Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="w-full h-[46px] rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white/90 hover:text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <AppIcon icon="lucide:printer" size={16} />
-              {t('payment.printReceipt', 'Qəbzi çap et')}
-            </button>
+          <div className={`grid grid-cols-1 ${showPrint ? 'sm:grid-cols-2' : ''} gap-3 w-full`}>
+            {showPrint && (
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="w-full h-[46px] rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white/90 hover:text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <AppIcon icon="lucide:printer" size={16} />
+                {t('payment.printReceipt', 'Qəbzi çap et')}
+              </button>
+            )}
 
             <Link
               to={PATHS.HOME}
@@ -79,19 +89,29 @@ export const PaymentActions: React.FC<PaymentActionsProps> = ({
 
       {status === 'error' && (
         <>
-          {/* Primary Action Button: Retry */}
+          {/* Primary Action Button: Direct Retry or Specialist Fallback */}
           {onRetry ? (
             <button
               type="button"
+              disabled={isRetrying}
               onClick={onRetry}
-              className="w-full h-[50px] sm:h-[54px] rounded-xl flex items-center justify-center font-semibold text-[15px] sm:text-[16px] text-white shadow-[0_4px_24px_rgba(244,63,94,0.35)] transition-transform duration-300 active:scale-[0.98] cursor-pointer bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 gap-2"
+              className="w-full h-[50px] sm:h-[54px] rounded-xl flex items-center justify-center font-semibold text-[15px] sm:text-[16px] text-white shadow-[0_4px_24px_rgba(244,63,94,0.35)] transition-transform duration-300 active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 gap-2"
             >
-              <AppIcon icon="lucide:rotate-ccw" size={18} />
-              {t('payment.retryPayment', 'Yenidən cəhd edin')}
+              {isRetrying ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>{t('payment.retrying', 'Ödənişə yönləndirilir...')}</span>
+                </>
+              ) : (
+                <>
+                  <AppIcon icon="lucide:rotate-ccw" size={18} />
+                  <span>{t('payment.retryPayment', 'Yenidən cəhd edin')}</span>
+                </>
+              )}
             </button>
           ) : (
             <Link
-              to={PATHS.EXPERTS}
+              to={fallbackRetryTo}
               className="w-full h-[50px] sm:h-[54px] rounded-xl flex items-center justify-center font-semibold text-[15px] sm:text-[16px] text-white shadow-[0_4px_24px_rgba(244,63,94,0.35)] transition-transform duration-300 active:scale-[0.98] cursor-pointer bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 gap-2"
             >
               <AppIcon icon="lucide:rotate-ccw" size={18} />
@@ -125,10 +145,15 @@ export const PaymentActions: React.FC<PaymentActionsProps> = ({
           {onRefresh && (
             <button
               type="button"
+              disabled={isRefreshing}
               onClick={onRefresh}
-              className="w-full h-[50px] sm:h-[54px] rounded-xl flex items-center justify-center font-semibold text-[15px] sm:text-[16px] text-white shadow-[0_4px_24px_rgba(0,242,255,0.25)] transition-transform duration-300 active:scale-[0.98] cursor-pointer bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 gap-2"
+              className="w-full h-[50px] sm:h-[54px] rounded-xl flex items-center justify-center font-semibold text-[15px] sm:text-[16px] text-white shadow-[0_4px_24px_rgba(0,242,255,0.25)] transition-transform duration-300 active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 gap-2"
             >
-              <AppIcon icon="lucide:refresh-cw" size={18} />
+              <AppIcon
+                icon="lucide:refresh-cw"
+                size={18}
+                className={isRefreshing ? 'animate-spin' : ''}
+              />
               {t('payment.checkStatus', 'Statusu yenilə')}
             </button>
           )}

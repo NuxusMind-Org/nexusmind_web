@@ -837,7 +837,21 @@
     "totalToPay": "Total to pay:",
     "checkout": "Proceed to Checkout",
     "processing": "Redirecting...",
-    "startFailed": "Failed to initiate payment. Please try again."
+    "startFailed": "Failed to initiate payment. Please try again.",
+    "defaultMethod": "Bank Card (3D Secure)",
+    "sessionDetailsTitle": "Session & Payment Details",
+    "specialist": "Specialist",
+    "sessionDate": "Session Date",
+    "sessionTime": "Session Time",
+    "sessionFormat": "Format",
+    "minutes": "min",
+    "appointmentNumber": "Reservation #",
+    "noReceiptDetails": "No session details were found for this transaction. You can check your active bookings in the \"My Sessions\" section.",
+    "pendingConfirmationNote": "Bank confirmation is finalizing in our system. Your session will appear as confirmed in \"My Sessions\" shortly.",
+    "retrying": "Redirecting to payment...",
+    "retryFailed": "Could not restart the payment. Please try again in a moment.",
+    "stillPendingTitle": "Awaiting Payment Confirmation",
+    "stillPendingSubtitle": "Your payment is still being processed by the bank. Please refresh the status in a few seconds."
   },
   "termsPage": {
     "metaTitle": "Terms & Conditions | NexusMind",

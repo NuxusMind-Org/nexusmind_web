@@ -837,7 +837,21 @@
     "totalToPay": "Ödəniləcək məbləğ:",
     "checkout": "Ödənişə keç",
     "processing": "Keçid edilir...",
-    "startFailed": "Ödəniş başladılarkən xəta baş verdi. Zəhmət olmasa yenidən cəhd edin."
+    "startFailed": "Ödəniş başladılarkən xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.",
+    "defaultMethod": "Bank kartı (3D Secure)",
+    "sessionDetailsTitle": "Seans və Ödəniş Məlumatları",
+    "specialist": "Mütəxəssis",
+    "sessionDate": "Seans tarixi",
+    "sessionTime": "Seans saatı",
+    "sessionFormat": "Format",
+    "minutes": "dəq",
+    "appointmentNumber": "Rezervasiya №",
+    "noReceiptDetails": "Bu əməliyyat üçün sessiya təfərrüatları tapılmadı. Mövcud rezervasiyalarınızı \"Seanslarım\" bölməsindən yoxlaya bilərsiniz.",
+    "pendingConfirmationNote": "Bank təsdiqi sistemimizdə yenilənir. Seansınız bir neçə saniyə ərzində \"Seanslarım\" bölməsində aktiv görünəcək.",
+    "retrying": "Ödənişə yönləndirilir...",
+    "retryFailed": "Ödənişi yenidən başlatmaq mümkün olmadı. Zəhmət olmasa bir az sonra cəhd edin.",
+    "stillPendingTitle": "Ödəniş Təsdiqi Gözlənilir",
+    "stillPendingSubtitle": "Ödənişiniz hələ də bank tərəfindən emal olunur. Bir neçə saniyə sonra statusu yeniləyin."
   },
   "termsPage": {
     "metaTitle": "İstifadə Şərtləri və Qaydaları | NexusMind",

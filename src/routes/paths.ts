@@ -22,9 +22,12 @@ export const PATHS = {
   ABOUT: '/about',
   FAQ: '/faq',
   TERMS: '/terms',
-  PAYMENT_SUCCESS: '/success_payment',
-  PAYMENT_ERROR: '/error_payment',
-  PAYMENT_RESULT: '/result_payment',
+  PAYMENT_SUCCESS: '/payment/success',
+  PAYMENT_ERROR: '/payment/fail',
+  PAYMENT_RESULT: '/payment/result',
+  LEGACY_PAYMENT_SUCCESS: '/success_payment',
+  LEGACY_PAYMENT_ERROR: '/error_payment',
+  LEGACY_PAYMENT_RESULT: '/result_payment',
 
   // Unified App Paths
   SESSIONS: '/sessions',

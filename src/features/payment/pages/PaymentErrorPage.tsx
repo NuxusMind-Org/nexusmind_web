@@ -1,5 +1,8 @@
-import { useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { paymentsApi } from '@/api/payments.api';
+import { PATHS } from '@/routes/paths';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
 import { GradientBackground, SEO, AppIcon } from '@/components';
@@ -7,12 +10,95 @@ import { ScrollReveal } from '@/features/landing/components/ScrollReveal';
 import { PaymentStatusCard } from '../components/PaymentStatusCard';
 import { PaymentReceiptDetails } from '../components/PaymentReceiptDetails';
 import { PaymentActions } from '../components/PaymentActions';
-import { parsePaymentParams } from '../utils/parsePaymentParams';
+import { usePaymentReturnData } from '../hooks/usePaymentReturnData';
+import {
+  extractPaymentOrderId,
+  extractPaymentRedirectUrl,
+} from '../utils/parsePaymentParams';
+import { savePendingPaymentCheckout } from '../utils/paymentCheckoutStorage';
 
 export const PaymentErrorPage = () => {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const details = parsePaymentParams(searchParams, 'error');
+  const navigate = useNavigate();
+  const { details, checkout, appointment, isLoading, updateOrderId } =
+    usePaymentReturnData('error');
+
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
+
+  const canDirectRetry = Boolean(
+    checkout &&
+      checkout.appointmentId &&
+      Number.isFinite(checkout.amount) &&
+      appointment?.status !== 'CANCELLED' &&
+      appointment?.status !== 'SCHEDULED' &&
+      appointment?.status !== 'COMPLETED'
+  );
+
+  const doctorId = details.session?.doctorId ?? checkout?.doctorId;
+  const fallbackRetryTo = doctorId
+    ? PATHS.PSYCHOLOGIST.replace(':id', String(doctorId))
+    : PATHS.EXPERTS;
+
+  const handleRetryPayment = async () => {
+    if (!checkout) return;
+    setIsRetrying(true);
+    setRetryError(null);
+
+    try {
+      const paymentResponse = await paymentsApi.start({
+        appointmentId: checkout.appointmentId,
+        amount: checkout.amount,
+        description: checkout.description,
+      });
+
+      const newOrderId = extractPaymentOrderId(paymentResponse);
+      const redirectUrl = extractPaymentRedirectUrl(paymentResponse);
+
+      savePendingPaymentCheckout({
+        ...checkout,
+        ...(newOrderId ? { orderId: newOrderId } : {}),
+        createdAt: new Date().toISOString(),
+        outcome: 'pending',
+      });
+
+      if (newOrderId) {
+        updateOrderId(newOrderId);
+      }
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+      } else {
+        const query = new URLSearchParams({
+          appointmentId: String(checkout.appointmentId),
+          amount: String(checkout.amount),
+          currency: checkout.currency,
+        });
+        if (newOrderId) {
+          query.set('orderId', newOrderId);
+        }
+        navigate(`${PATHS.PAYMENT_RESULT}?${query.toString()}`);
+      }
+    } catch (err: unknown) {
+      const apiMessage =
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        typeof (err as { response?: { data?: { message?: unknown } } }).response?.data?.message ===
+          'string'
+          ? (err as { response: { data: { message: string } } }).response.data.message
+          : null;
+
+      setRetryError(
+        apiMessage ||
+          t(
+            'payment.retryFailed',
+            'Ödənişi yenidən başlatmaq mümkün olmadı. Zəhmət olmasa bir az sonra cəhd edin.'
+          )
+      );
+      setIsRetrying(false);
+    }
+  };
 
   const troubleshootingTips = [
     t('payment.tip1', 'Kart balansınızın əməliyyat məbləğinə kifayət etdiyindən əmin olun.'),
@@ -52,8 +138,16 @@ export const PaymentErrorPage = () => {
               'Təəssüf ki, əməliyyatı tamamlamaq mümkün olmadı. Kartınızdan heç bir vəsait çıxılmamışdır.'
             )}
           >
-            {/* Payment Details breakdown */}
-            <PaymentReceiptDetails details={details} />
+            {/* Payment & Session Details breakdown */}
+            <PaymentReceiptDetails details={details} isLoading={isLoading} />
+
+            {/* Inline Retry Error Feedback */}
+            {retryError && (
+              <div className="w-full mt-4 bg-rose-500/15 border border-rose-500/35 rounded-2xl p-3.5 text-left text-xs sm:text-[13px] text-rose-200 flex items-start gap-2.5">
+                <AppIcon icon="lucide:alert-circle" size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                <span>{retryError}</span>
+              </div>
+            )}
 
             {/* Troubleshooting Checklist */}
             <div className="w-full mt-4 bg-rose-500/[0.05] border border-rose-500/20 rounded-2xl p-4 sm:p-5 text-left flex flex-col gap-2.5">
@@ -72,7 +166,12 @@ export const PaymentErrorPage = () => {
             </div>
 
             {/* Actions */}
-            <PaymentActions status="error" />
+            <PaymentActions
+              status="error"
+              onRetry={canDirectRetry ? handleRetryPayment : undefined}
+              isRetrying={isRetrying}
+              fallbackRetryTo={fallbackRetryTo}
+            />
           </PaymentStatusCard>
         </ScrollReveal>
       </main>

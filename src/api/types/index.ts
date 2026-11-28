@@ -800,5 +800,10 @@ export interface StartPaymentResponse {
   paymentUrl?: string;
   payment_url?: string;
   link?: string;
+  orderId?: string;
+  order_id?: string;
+  transaction?: string;
+  trans_id?: string;
+  paymentId?: string;
   [key: string]: unknown;
 }

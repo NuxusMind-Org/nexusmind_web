@@ -1,18 +1,16 @@
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
-import { GradientBackground, SEO } from '@/components';
+import { GradientBackground, SEO, AppIcon } from '@/components';
 import { ScrollReveal } from '@/features/landing/components/ScrollReveal';
 import { PaymentStatusCard } from '../components/PaymentStatusCard';
 import { PaymentReceiptDetails } from '../components/PaymentReceiptDetails';
 import { PaymentActions } from '../components/PaymentActions';
-import { parsePaymentParams } from '../utils/parsePaymentParams';
+import { usePaymentReturnData } from '../hooks/usePaymentReturnData';
 
 export const PaymentSuccessPage = () => {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const details = parsePaymentParams(searchParams, 'success');
+  const { details, isLoading, isPendingConfirmation } = usePaymentReturnData('success');
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white relative overflow-x-hidden">
@@ -45,8 +43,21 @@ export const PaymentSuccessPage = () => {
               'Təşəkkür edirik! Rezervasiyanız və ya əməliyyatınız uğurla təsdiqləndi. Təfərrüatlar aşağıda qeyd olunmuşdur.'
             )}
           >
-            <PaymentReceiptDetails details={details} />
-            <PaymentActions status="success" />
+            <PaymentReceiptDetails details={details} isLoading={isLoading} />
+
+            {isPendingConfirmation && (
+              <div className="w-full mt-4 bg-cyan-500/[0.08] border border-cyan-400/25 rounded-2xl p-3.5 sm:p-4 text-left text-xs sm:text-[13px] text-cyan-200/90 flex items-start gap-2.5">
+                <AppIcon icon="lucide:info" size={16} className="text-cyan-300 shrink-0 mt-0.5" />
+                <span>
+                  {t(
+                    'payment.pendingConfirmationNote',
+                    'Bank təsdiqi sistemimizdə yenilənir. Seansınız bir neçə saniyə ərzində "Seanslarım" bölməsində aktiv görünəcək.'
+                  )}
+                </span>
+              </div>
+            )}
+
+            <PaymentActions status="success" showPrint={details.hasData} />
           </PaymentStatusCard>
         </ScrollReveal>
       </main>
