@@ -16,6 +16,7 @@ import {
   savePendingPaymentCheckout,
 } from '@/features/payment';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
+import { normalizeLang } from '@/utils/multilingual';
 import {
   formatSessionDate,
   formatSessionTime,
@@ -84,7 +85,7 @@ export const PsychologistPage = () => {
         const doc = await doctorsApi.getById(psychologistId);
         if (isMounted) {
           if (doc) {
-            const currentLang = (i18n.language?.slice(0, 2) as 'az' | 'en' | 'ru') || 'az';
+            const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
             setPsych(mapDoctorToPsychologist(doc, currentLang));
           } else {
             const fallback = psychologists.find(p => p.id === psychologistId) || psychologists[0];
@@ -108,7 +109,7 @@ export const PsychologistPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [psychologistId, i18n.language]);
+  }, [psychologistId, i18n.resolvedLanguage, i18n.language]);
 
   // Fetch Doctor dynamic prices based on user's registration age and doctor ID
   useEffect(() => {
@@ -330,11 +331,13 @@ export const PsychologistPage = () => {
                     {psych.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-2 sm:gap-3 justify-center sm:justify-start mt-auto">
-                    {psych.languages.map(lang => (
-                      <span key={lang} className="px-3 sm:px-4 py-1.5 rounded-full border border-[#03C6B2]/20 bg-[#03C6B2]/5 text-[#03C6B2] text-[12px] sm:text-[13px]">{lang}</span>
-                    ))}
-                  </div>
+                  {psych.languages.length > 0 && (
+                    <div className="flex flex-wrap gap-2 sm:gap-3 justify-center sm:justify-start mt-auto">
+                      {psych.languages.map((lang, idx) => (
+                        <span key={`${lang}-${idx}`} className="px-3 sm:px-4 py-1.5 rounded-full border border-[#03C6B2]/20 bg-[#03C6B2]/5 text-[#03C6B2] text-[12px] sm:text-[13px]">{lang}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -360,8 +363,8 @@ export const PsychologistPage = () => {
                 <div className="flex-1 bg-white/10 backdrop-blur-md rounded-lg p-6 sm:p-8 border border-white/10 shadow-xl">
                   <h3 className="text-white text-[18px] font-light mb-6">{t('psychologist.directions', 'Fəaliyyət istiqamətləri')}</h3>
                   <div className="flex flex-wrap gap-3">
-                    {psych.tags.map(tag => (
-                      <span key={tag} className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white/90 text-[14px]">{tag}</span>
+                    {psych.tags.map((tag, idx) => (
+                      <span key={`${tag}-${idx}`} className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white/90 text-[14px]">{tag}</span>
                     ))}
                   </div>
                 </div>
@@ -372,8 +375,8 @@ export const PsychologistPage = () => {
               <div className="bg-white/10 backdrop-blur-md rounded-lg p-6 sm:p-8 border border-white/10 shadow-xl">
                 <h3 className="text-white text-[18px] font-light mb-6">{t('psychologist.methods', 'Terapiya metodları')}</h3>
                 <div className="flex flex-wrap gap-3">
-                  {psych.tags.map(tag => (
-                    <span key={tag} className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white/90 text-[14px]">{tag}</span>
+                  {psych.tags.map((tag, idx) => (
+                    <span key={`${tag}-${idx}`} className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white/90 text-[14px]">{tag}</span>
                   ))}
                 </div>
               </div>

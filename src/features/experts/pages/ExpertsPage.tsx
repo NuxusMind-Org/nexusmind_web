@@ -7,6 +7,7 @@ import { doctorsApi } from '@/api/doctors.api';
 import type { DoctorPriceResponse } from '@/api/types';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
+import { normalizeLang } from '@/utils/multilingual';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
@@ -20,7 +21,7 @@ export const ExpertsPage = () => {
   const { t, i18n } = useTranslation();
   const { data: currentUser } = useCurrentUser();
   const userAge = currentUser?.age ? Number(currentUser.age) : undefined;
-  const currentLang = (i18n.language?.slice(0, 2) as 'az' | 'en' | 'ru') || 'az';
+  const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
@@ -95,16 +96,80 @@ export const ExpertsPage = () => {
       items = items.filter((expert) => {
         const text = `${expert.specialty || ''} ${expert.title || ''} ${expert.description || ''} ${(expert.tags || []).join(' ')}`.toLowerCase();
         if (activeCategory === 'anxiety') {
-          return text.includes('təşviş') || text.includes('anxiety') || text.includes('depressiya') || text.includes('panik') || text.includes('fobiya') || text.includes('stres');
+          return (
+            text.includes('təşviş') ||
+            text.includes('anxiety') ||
+            text.includes('depressiya') ||
+            text.includes('depression') ||
+            text.includes('panik') ||
+            text.includes('panic') ||
+            text.includes('fobiya') ||
+            text.includes('phobia') ||
+            text.includes('stres') ||
+            text.includes('stress') ||
+            text.includes('депресс') ||
+            text.includes('тревож') ||
+            text.includes('панич') ||
+            text.includes('фоби') ||
+            text.includes('страх') ||
+            text.includes('стресс') ||
+            text.includes('выгоран')
+          );
         }
         if (activeCategory === 'family') {
-          return text.includes('ailə') || text.includes('cütlük') || text.includes('family') || text.includes('münasibət') || text.includes('boşanma');
+          return (
+            text.includes('ailə') ||
+            text.includes('cütlük') ||
+            text.includes('family') ||
+            text.includes('couple') ||
+            text.includes('münasibət') ||
+            text.includes('relationship') ||
+            text.includes('boşanma') ||
+            text.includes('divorce') ||
+            text.includes('семь') ||
+            text.includes('семейн') ||
+            text.includes('парн') ||
+            text.includes('отношен') ||
+            text.includes('развод') ||
+            text.includes('супруж')
+          );
         }
         if (activeCategory === 'child') {
-          return text.includes('uşaq') || text.includes('child') || text.includes('yeniyetmə') || text.includes('teen') || text.includes('hiperaktiv');
+          return (
+            text.includes('uşaq') ||
+            text.includes('child') ||
+            text.includes('yeniyetmə') ||
+            text.includes('teen') ||
+            text.includes('adolescen') ||
+            text.includes('valideyn') ||
+            text.includes('parent') ||
+            text.includes('hiperaktiv') ||
+            text.includes('дет') ||
+            text.includes('подрост') ||
+            text.includes('родител') ||
+            text.includes('гиперактив')
+          );
         }
         if (activeCategory === 'trauma') {
-          return text.includes('travma') || text.includes('trauma') || text.includes('posttravmatik') || text.includes('yas') || text.includes('itki');
+          return (
+            text.includes('travma') ||
+            text.includes('trauma') ||
+            text.includes('posttravmatik') ||
+            text.includes('post-traumatic') ||
+            text.includes('yas') ||
+            text.includes('grief') ||
+            text.includes('itki') ||
+            text.includes('loss') ||
+            text.includes('böhran') ||
+            text.includes('crisis') ||
+            text.includes('травм') ||
+            text.includes('посттравмат') ||
+            text.includes('насили') ||
+            text.includes('гор') ||
+            text.includes('утрат') ||
+            text.includes('потер') ||
+            text.includes('кризис')
+          );
         }
         return true;
       });

@@ -44,6 +44,21 @@ export interface TitleDto {
   ru?: string;
 }
 
+export interface LocalizedStringList {
+  az?: string[];
+  en?: string[];
+  ru?: string[];
+}
+
+export type LocalizedListValue =
+  | string[]
+  | TitleDto[]
+  | LocalizedStringList
+  | TitleDto
+  | string
+  | null
+  | undefined;
+
 export interface LocalTime {
   hour?: number;
   minute?: number;
@@ -89,9 +104,9 @@ export interface PasientRegisterDto {
 }
 
 export interface ChangePasswordRequest {
-  oldPassword?: string;
-  newPassword?: string;
-  confirmPassword?: string;
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
 
 export interface ForgotPasswordRequest {
@@ -149,22 +164,24 @@ export interface PasientResponseDto {
 
 // ── Profile DTOs ─────────────────────────────────────────────
 
+export type ProfileStatus = 'TELEBE' | 'ISCI' | 'DIGER';
+export type ProfileLanguage = 'AZ' | 'EN' | 'RU';
+
 export interface UpdateProfileStatusRequest {
-  status?: 'TELEBE' | 'ISCI' | 'DIGER' | string;
+  status: ProfileStatus;
 }
 
 export interface UpdateNameRequest {
-  name?: string;
+  name: string;
   surname?: string;
 }
 
 export interface UpdateLanguageRequest {
-  language?: 'AZ' | 'EN' | 'RU' | string;
+  language: ProfileLanguage;
 }
 
 export interface UpdateEmailRequest {
-  newEmail?: string;
-  email?: string; // backward-compatibility alias
+  newEmail: string;
 }
 
 export interface ProfileResponse {
@@ -173,8 +190,8 @@ export interface ProfileResponse {
   surname?: string;
   email?: string;
   profileImageUrl?: string;
-  status?: 'TELEBE' | 'ISCI' | 'DIGER' | string;
-  language?: 'AZ' | 'EN' | 'RU' | string;
+  status?: ProfileStatus | string;
+  language?: ProfileLanguage | string;
   twoFactorEnabled?: boolean;
 }
 
@@ -536,18 +553,22 @@ export interface DoctorRegisterDto {
 export interface DoctorDto {
   id?: number;
   username?: string;
-  fullName?: string;
+  fullName?: string | TitleDto;
+  name?: string | TitleDto;
+  surname?: string | TitleDto;
   title?: string | TitleDto;
+  major?: string | TitleDto;
+  university?: string | TitleDto;
   price?: number;
   experienceYear?: number;
   rating?: number;
   bio?: string | TitleDto;
   imageUrl?: string;
-  languages?: string[];
-  education?: string[];
-  certificates?: string[];
-  specializations?: string[];
-  trainings?: string[];
+  languages?: LocalizedListValue;
+  education?: LocalizedListValue;
+  certificates?: LocalizedListValue;
+  specializations?: LocalizedListValue;
+  trainings?: LocalizedListValue;
 }
 
 export interface DoctorPriceDto {
@@ -588,8 +609,9 @@ export interface DoctorPriceRequest {
 export interface DoctorResponseDto {
   id?: number;
   username?: string;
-  name?: string;
-  surname?: string;
+  fullName?: string | TitleDto;
+  name?: string | TitleDto;
+  surname?: string | TitleDto;
   profileImageUrl?: string;
   bio?: string | TitleDto;
   major?: string | TitleDto;

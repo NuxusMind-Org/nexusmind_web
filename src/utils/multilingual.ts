@@ -1,42 +1,109 @@
-import type { TitleDto } from '@/api/types';
+import type { LocalizedListValue, TitleDto } from '@/api/types';
+
+export type SupportedLang = 'az' | 'en' | 'ru';
+
+const LANG_FALLBACK_ORDER: readonly SupportedLang[] = ['az', 'en', 'ru'];
 
 /**
- * Safely extracts a localized string from a title field that may be either
+ * Normalizes any i18next / locale string (e.g. 'en-US', 'RU', 'az-AZ')
+ * into a supported language code ('az' | 'en' | 'ru').
+ */
+export function normalizeLang(language?: string | null): SupportedLang {
+  const short = (language || 'az').trim().slice(0, 2).toLowerCase();
+  if (short === 'en' || short === 'ru') return short;
+  return 'az';
+}
+
+/**
+ * Safely extracts a localized string from a field that may be either
  * a plain string or a TitleDto object ({ az?: string, en?: string, ru?: string }).
- *
- * @param title - The title field or object from backend API
- * @param lang - Target language ('az' | 'en' | 'ru'), defaults to 'az'
- * @param fallback - Fallback string if no localized value exists
  */
 export function getLocalizedTitle(
   title?: string | TitleDto | null,
-  lang: 'az' | 'en' | 'ru' = 'az',
+  lang: SupportedLang | string = 'az',
   fallback: string = ''
 ): string {
   if (!title) return fallback;
 
   if (typeof title === 'string') {
-    return title.trim();
+    const trimmed = title.trim();
+    return trimmed.length > 0 ? trimmed : fallback;
   }
 
   if (typeof title === 'object') {
-    // Try preferred language first
-    const directVal = title[lang];
-    if (directVal && typeof directVal === 'string' && directVal.trim().length > 0) {
+    const targetLang = normalizeLang(lang);
+    const directVal = title[targetLang];
+    if (typeof directVal === 'string' && directVal.trim().length > 0) {
       return directVal.trim();
     }
 
-    // Fallbacks to any available language in priority: az -> en -> ru
-    if (title.az && typeof title.az === 'string' && title.az.trim().length > 0) {
-      return title.az.trim();
-    }
-    if (title.en && typeof title.en === 'string' && title.en.trim().length > 0) {
-      return title.en.trim();
-    }
-    if (title.ru && typeof title.ru === 'string' && title.ru.trim().length > 0) {
-      return title.ru.trim();
+    for (const fallbackLang of LANG_FALLBACK_ORDER) {
+      const candidate = title[fallbackLang];
+      if (typeof candidate === 'string' && candidate.trim().length > 0) {
+        return candidate.trim();
+      }
     }
   }
 
   return fallback;
+}
+
+const normalizeRawList = (raw: unknown, lang: SupportedLang): string[] => {
+  if (!raw) return [];
+
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    return trimmed.length > 0 ? [trimmed] : [];
+  }
+
+  if (Array.isArray(raw)) {
+    const result: string[] = [];
+    for (const item of raw) {
+      const text = getLocalizedTitle(item as string | TitleDto | null | undefined, lang, '');
+      if (text) {
+        result.push(text);
+      }
+    }
+    return result;
+  }
+
+  return [];
+};
+
+/**
+ * Safely extracts a localized string array from a backend field that may be:
+ * - a plain string[] or TitleDto[]
+ * - a localized object { az?: string[], en?: string[], ru?: string[] } (or empty {})
+ * - a single string or TitleDto
+ * - null / undefined
+ */
+export function getLocalizedList(
+  value?: LocalizedListValue,
+  lang: SupportedLang | string = 'az'
+): string[] {
+  if (!value) return [];
+
+  const targetLang = normalizeLang(lang);
+
+  if (Array.isArray(value) || typeof value === 'string') {
+    return normalizeRawList(value, targetLang);
+  }
+
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const directList = normalizeRawList(record[targetLang], targetLang);
+    if (directList.length > 0) {
+      return directList;
+    }
+
+    for (const fallbackLang of LANG_FALLBACK_ORDER) {
+      if (fallbackLang === targetLang) continue;
+      const fallbackList = normalizeRawList(record[fallbackLang], targetLang);
+      if (fallbackList.length > 0) {
+        return fallbackList;
+      }
+    }
+  }
+
+  return [];
 }

@@ -7,6 +7,7 @@ import { psychologists as fallbackPsychologists } from '../../data/psychologists
 import { ScrollReveal } from '../ScrollReveal';
 import { doctorsApi } from '@/api/doctors.api';
 import { mapDoctorToPsychologist } from '@/utils/mappers';
+import { normalizeLang } from '@/utils/multilingual';
 import type { Psychologist } from '../../types/psychologist.types';
 import { useAuthStore } from '@/store/authStore';
 import { NextSessionSection } from './NextSessionSection';
@@ -27,7 +28,7 @@ export const ExpertsSection = () => {
         const doctors = await doctorsApi.getAll();
         if (isMounted) {
           if (doctors && doctors.length > 0) {
-            const currentLang = (i18n.language?.slice(0, 2) as 'az' | 'en' | 'ru') || 'az';
+            const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
             const mapped = doctors.map(d => mapDoctorToPsychologist(d, currentLang));
             // Use real doctors data from database
             setExperts(mapped);
@@ -50,7 +51,7 @@ export const ExpertsSection = () => {
     return () => {
       isMounted = false;
     };
-  }, [i18n.language]);
+  }, [i18n.resolvedLanguage, i18n.language]);
 
   const galleryItems = useMemo(
     () =>

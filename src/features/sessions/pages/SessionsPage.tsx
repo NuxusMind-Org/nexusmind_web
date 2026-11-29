@@ -24,6 +24,7 @@ import { ExpertCardGridSkeleton } from '@/features/experts/components/ExpertCard
 import { SessionListSkeleton } from '../components/SessionListSkeleton';
 import { doctorsApi } from '@/api/doctors.api';
 import { mapDoctorToPsychologist } from '@/utils/mappers';
+import { normalizeLang } from '@/utils/multilingual';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 
 export const SessionsPage = () => {
@@ -48,7 +49,7 @@ export const SessionsPage = () => {
       try {
         const doctors = await doctorsApi.getAll();
         if (isMounted && doctors && doctors.length > 0) {
-          const currentLang = (i18n.language?.slice(0, 2) as 'az' | 'en' | 'ru') || 'az';
+          const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
           const mapped = doctors.map((doc) => mapDoctorToPsychologist(doc, currentLang));
           const topFour = mapped.slice(0, 4);
           const testDoctor = mapped.find((doc) => doc.id === 2);
@@ -75,7 +76,7 @@ export const SessionsPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [i18n.language]);
+  }, [i18n.resolvedLanguage, i18n.language]);
 
   // Periodically refresh current time every 30 seconds
   useEffect(() => {

@@ -1,7 +1,41 @@
-import type { DoctorDto, DoctorPriceResponse, TitleDto } from '@/api/types';
+import type { DoctorDto, DoctorPriceResponse } from '@/api/types';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 import defaultAvatar from '@/assets/avatar1.webp';
-import { getLocalizedTitle } from './multilingual';
+import {
+  getLocalizedList,
+  getLocalizedTitle,
+  normalizeLang,
+  type SupportedLang,
+} from './multilingual';
+
+const FALLBACK_LABELS: Record<
+  SupportedLang,
+  {
+    unknownDoctor: string;
+    defaultTitle: string;
+    defaultBio: string;
+    experienceSuffix: string;
+  }
+> = {
+  az: {
+    unknownDoctor: 'Bilinməyən Həkim',
+    defaultTitle: 'Klinik Psixoloq',
+    defaultBio: 'Haqqında məlumat daxil edilməyib.',
+    experienceSuffix: 'illik təcrübə',
+  },
+  en: {
+    unknownDoctor: 'Unknown Specialist',
+    defaultTitle: 'Clinical Psychologist',
+    defaultBio: 'No biography provided yet.',
+    experienceSuffix: 'years experience',
+  },
+  ru: {
+    unknownDoctor: 'Неизвестный специалист',
+    defaultTitle: 'Клинический психолог',
+    defaultBio: 'Информация о специалисте пока не добавлена.',
+    experienceSuffix: 'лет опыта',
+  },
+};
 
 export const resolveDoctorPrice = (
   prices?: DoctorPriceResponse[],
@@ -21,22 +55,62 @@ export const resolveDoctorPrice = (
 
 export const mapDoctorToPsychologist = (
   doc: DoctorDto,
-  lang: 'az' | 'en' | 'ru' = 'az',
+  lang: SupportedLang | string = 'az',
   priceInfo?: DoctorPriceResponse | null
-): Psychologist => ({
-  id: doc.id || Math.random(),
-  name: doc.fullName || doc.username || 'Bilinməyən Həkim',
-  title: getLocalizedTitle(doc.title, lang, 'Klinik Psixoloq'),
-  specialty: doc.specializations?.[0] || getLocalizedTitle(doc.title, lang, 'Klinik psixologiya'),
-  experience: doc.experienceYear ? `${doc.experienceYear} illik təcrübə` : '0 illik təcrübə',
-  rating: doc.rating || 5.0,
-  price: priceInfo?.amount ?? (typeof doc.price === 'number' && doc.price > 0 ? doc.price : 50),
-  currency: priceInfo?.currency || 'AZN',
-  image: doc.imageUrl || defaultAvatar,
-  description: getLocalizedTitle(doc.bio as TitleDto | string | null | undefined, lang, 'Haqqında məlumat daxil edilməyib.'),
-  languages: doc.languages || [],
-  tags: doc.specializations || [],
-  education: (doc.education || []).map(edu => ({ uni: edu, degree: '' })),
-  certifications: doc.certificates || [],
-  trainings: doc.trainings || []
-});
+): Psychologist => {
+  const targetLang = normalizeLang(lang);
+  const labels = FALLBACK_LABELS[targetLang];
+
+  const combinedName = [
+    getLocalizedTitle(doc.name, targetLang),
+    getLocalizedTitle(doc.surname, targetLang),
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const resolvedName =
+    getLocalizedTitle(doc.fullName, targetLang) ||
+    combinedName ||
+    doc.username ||
+    labels.unknownDoctor;
+
+  const explicitTitle = getLocalizedTitle(doc.title, targetLang);
+  const resolvedMajor = getLocalizedTitle(doc.major, targetLang);
+  const resolvedTitle = explicitTitle || resolvedMajor || labels.defaultTitle;
+
+  const specializations = getLocalizedList(doc.specializations, targetLang);
+  const languages = getLocalizedList(doc.languages, targetLang);
+  const educationList = getLocalizedList(doc.education, targetLang);
+  const certifications = getLocalizedList(doc.certificates, targetLang);
+  const trainings = getLocalizedList(doc.trainings, targetLang);
+
+  const resolvedUniversity = getLocalizedTitle(doc.university, targetLang);
+  const education =
+    educationList.length > 0
+      ? educationList.map((edu) => ({ uni: edu, degree: '' }))
+      : resolvedUniversity
+        ? [{ uni: resolvedUniversity, degree: resolvedMajor }]
+        : [];
+
+  const experienceYears = typeof doc.experienceYear === 'number' && doc.experienceYear >= 0
+    ? doc.experienceYear
+    : 0;
+
+  return {
+    id: doc.id ?? Math.random(),
+    name: resolvedName,
+    title: resolvedTitle,
+    specialty: explicitTitle || resolvedMajor || specializations[0] || labels.defaultTitle,
+    experience: `${experienceYears} ${labels.experienceSuffix}`,
+    rating: doc.rating || 5.0,
+    price: priceInfo?.amount ?? (typeof doc.price === 'number' && doc.price > 0 ? doc.price : 50),
+    currency: priceInfo?.currency || 'AZN',
+    image: doc.imageUrl || defaultAvatar,
+    description: getLocalizedTitle(doc.bio, targetLang, labels.defaultBio),
+    languages,
+    tags: specializations,
+    education,
+    certifications,
+    trainings,
+  };
+};
