@@ -3,6 +3,7 @@ import { AppIcon, SmartImage } from '@/components';
 import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
 import type { NewsItem } from '../../constants/news';
+import newsConference from '@/assets/news/news_conference.webp';
 
 interface NewsHeroProps {
   item: NewsItem;
@@ -18,6 +19,7 @@ export const NewsHero = ({ item }: NewsHeroProps) => {
       <Link to={detailPath} className="w-full lg:w-[55%] aspect-[16/10] overflow-hidden relative block">
         <SmartImage
           src={item.image}
+          fallbackSrc={newsConference}
           alt={item.title}
           fetchPriority="high"
           critical

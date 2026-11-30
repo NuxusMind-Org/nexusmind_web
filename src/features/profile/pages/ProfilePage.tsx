@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
 import { useChangePassword } from '@/features/auth/hooks/useChangePassword';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import {
   extractApiErrorMessage,
   useDeleteProfilePhoto,
@@ -84,7 +85,8 @@ export const ProfilePage = () => {
     (user?.language
       ? normalizeLanguageCode(user.language)
       : normalizeLanguageCode(i18n.resolvedLanguage || i18n.language));
-  const profileImage = photoOverride !== undefined ? photoOverride : (user?.profileImageUrl ?? null);
+  const rawProfileImage = photoOverride !== undefined ? photoOverride : (user?.profileImageUrl ?? null);
+  const profileImage = rawProfileImage ? (resolveMediaUrl(rawProfileImage) ?? null) : null;
 
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -188,7 +190,7 @@ export const ProfilePage = () => {
 
     try {
       const updatedProfile = await uploadPhotoMutation.mutateAsync(file);
-      setPhotoOverride(updatedProfile?.profileImageUrl ?? null);
+      setPhotoOverride(resolveMediaUrl(updatedProfile?.profileImageUrl) ?? null);
       showAccountFeedback(t('webapp.profile.photoUploaded', 'Profil şəkli uğurla yeniləndi!'));
     } catch (err) {
       showAccountError(

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { AppIcon, SmartImage } from '@/components';
 import { PATHS } from '@/routes/paths';
 import type { ArticleItem } from '../../constants/articles';
+import couple from '@/assets/couple.webp';
 
 interface ArticleCardProps {
   item: ArticleItem;
@@ -16,6 +17,7 @@ export const ArticleCard = ({ item }: ArticleCardProps) => {
       <Link to={detailPath} className="w-full aspect-[3/2] overflow-hidden relative block">
         <SmartImage
           src={item.image}
+          fallbackSrc={couple}
           alt={item.title}
           className="w-full h-full object-cover transform scale-100 group-hover:scale-105 transition-transform duration-700 ease-out"
           loading="lazy"

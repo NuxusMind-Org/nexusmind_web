@@ -1,6 +1,7 @@
 import { AppIcon } from '@/components/common/AppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
 import type { GalleryItem } from '../../constants/gallery';
+import galleryMeditation from '@/assets/gallery/gallery_meditation.webp';
 
 interface GalleryCardProps {
   item: GalleryItem;
@@ -21,6 +22,7 @@ export const GalleryCard = ({ item, onSelect }: GalleryCardProps) => {
       {/* Thumbnail / Image with zoom on hover */}
       <SmartImage
         src={item.image}
+        fallbackSrc={galleryMeditation}
         alt={alt}
         className="w-full h-full object-cover transform scale-100 group-hover:scale-105 transition-transform duration-700 ease-out"
         loading="lazy"

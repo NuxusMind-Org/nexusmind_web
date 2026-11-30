@@ -1,4 +1,5 @@
 import type { AppointmentDto, StartPaymentResponse } from '@/api/types';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import type {
   ParsedPaymentParams,
   PaymentDetails,
@@ -156,8 +157,9 @@ export const buildPaymentDetails = ({
   const doctorId = appointment?.doctorId ?? checkout?.doctorId;
   const doctorName = cleanString(appointment?.doctorName) || cleanString(checkout?.doctorName);
   const doctorTitle = cleanString(checkout?.doctorTitle);
-  const doctorImage =
-    cleanString(appointment?.doctorProfileImageUrl) || cleanString(checkout?.doctorImage);
+  const doctorImage = resolveMediaUrl(
+    cleanString(appointment?.doctorProfileImageUrl) || cleanString(checkout?.doctorImage)
+  );
   const patientName = cleanString(appointment?.patientName) || cleanString(checkout?.patientName);
   const appointmentDate =
     cleanString(appointment?.appointmentDate) || cleanString(checkout?.appointmentDate);

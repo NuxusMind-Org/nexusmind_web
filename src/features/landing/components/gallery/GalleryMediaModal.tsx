@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon } from '@/components/common/AppIcon';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import type { GalleryItem } from '../../constants/gallery';
 
 export interface GalleryMediaModalProps {
@@ -104,8 +105,10 @@ export const GalleryMediaModal = ({ item, onClose }: GalleryMediaModalProps) => 
   }, []);
 
   const isVideo = item?.mediaType === 'VIDEO';
-  const videoUrl = item?.mediaUrl || '';
-  const youtubeEmbed = isVideo && videoUrl ? getYouTubeEmbedUrl(videoUrl) : null;
+  const resolvedMediaUrl = resolveMediaUrl(item?.mediaUrl) || '';
+  const resolvedThumbnailUrl = resolveMediaUrl(item?.thumbnailUrl);
+  const resolvedImageUrl = resolveMediaUrl(item?.image) || item?.image || '';
+  const youtubeEmbed = isVideo && resolvedMediaUrl ? getYouTubeEmbedUrl(resolvedMediaUrl) : null;
   const headingText = item?.title || item?.badgeText || t('gallery.title', 'Qalereya');
 
   return (
@@ -142,7 +145,7 @@ export const GalleryMediaModal = ({ item, onClose }: GalleryMediaModalProps) => 
           </div>
 
           <div className="relative z-10 p-4 sm:p-6">
-            {isVideo && videoUrl ? (
+            {isVideo && resolvedMediaUrl ? (
               <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-white/10 bg-black">
                 {youtubeEmbed ? (
                   <iframe
@@ -155,8 +158,8 @@ export const GalleryMediaModal = ({ item, onClose }: GalleryMediaModalProps) => 
                   />
                 ) : (
                   <video
-                    src={videoUrl}
-                    poster={item.thumbnailUrl}
+                    src={resolvedMediaUrl}
+                    poster={resolvedThumbnailUrl}
                     controls
                     autoPlay
                     playsInline
@@ -167,8 +170,13 @@ export const GalleryMediaModal = ({ item, onClose }: GalleryMediaModalProps) => 
             ) : (
               <div className="relative w-full max-h-[70vh] rounded-xl overflow-hidden border border-white/10 bg-black/50 flex items-center justify-center">
                 <img
-                  src={item.mediaUrl || item.image}
+                  src={resolvedMediaUrl || resolvedImageUrl}
                   alt={item.altText || headingText}
+                  onError={(e) => {
+                    if (resolvedImageUrl && e.currentTarget.src !== resolvedImageUrl) {
+                      e.currentTarget.src = resolvedImageUrl;
+                    }
+                  }}
                   className="w-full max-h-[70vh] object-contain"
                 />
               </div>

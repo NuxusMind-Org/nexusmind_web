@@ -6,6 +6,7 @@ import { LandingNavbar } from '../components/LandingNavbar';
 import { Footer } from '../components/Footer';
 import { DetailPageSkeleton } from '../components/skeletons/DetailPageSkeleton';
 import vrConsultationImg from '@/assets/vr_consultation.webp';
+import newsBrainArt from '@/assets/news/news_brain_art.webp';
 import type { BlogResponse } from '@/api/types';
 import { useBlogDetail, useBlogsList } from '../hooks/useContentQueries';
 import {
@@ -14,6 +15,7 @@ import {
   parseTimestamp,
   resolveContentLang,
 } from '@/utils/contentMappers';
+import { resolveMediaUrlWithFallback } from '@/utils/mediaUrl';
 import { SIMILAR_BLOGS, POPULAR_TOPICS } from '../constants/blog';
 import { SEO, AppIcon, SmartImage } from '@/components';
 import { getLocalizedTitle } from '@/utils/multilingual';
@@ -108,6 +110,8 @@ export const BlogDetailPage = () => {
     return [...blog.sections].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, [blog]);
 
+  const blogCoverImage = resolveMediaUrlWithFallback(blog?.imageUrl, vrConsultationImg);
+
   const formattedDate = blog?.createdAt
     ? formatLocalizedDate(blog.createdAt, lang, true)
     : '';
@@ -183,7 +187,7 @@ export const BlogDetailPage = () => {
             schemaMarkup={blog.schemaMarkup}
             metaKeywords={blog.metaKeywords}
             contentType="blog"
-            image={blog.imageUrl || vrConsultationImg}
+            image={blogCoverImage}
           />
 
           {/* Page Main Content */}
@@ -215,7 +219,7 @@ export const BlogDetailPage = () => {
             <div className="w-full max-w-[1295px] h-[380px] sm:h-[480px] lg:h-[614px] rounded-[24px] overflow-hidden relative flex flex-col justify-end p-6 sm:p-10 lg:p-12 shadow-2xl shrink-0 group opacity-100 border border-white/10">
               {/* Cover Image */}
               <SmartImage
-                src={blog.imageUrl || vrConsultationImg}
+                src={blogCoverImage}
                 fallbackSrc={vrConsultationImg}
                 alt={blogTitle}
                 fetchPriority="high"
@@ -426,6 +430,7 @@ export const BlogDetailPage = () => {
                         <div className="w-full aspect-[16/10] relative overflow-hidden bg-[#101c29]">
                           <SmartImage
                             src={item.image}
+                            fallbackSrc={newsBrainArt}
                             alt={item.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             loading="lazy"

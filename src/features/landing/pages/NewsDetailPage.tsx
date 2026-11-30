@@ -131,7 +131,7 @@ export const NewsDetailPage = () => {
             schemaMarkup={news.schemaMarkup}
             metaKeywords={news.metaKeywords}
             contentType="news"
-            image={news.imageUrl || article.image}
+            image={article.image}
           />
 
           <main className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[32px] pb-[80px] flex flex-col items-center">

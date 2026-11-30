@@ -7,6 +7,7 @@ import {
   normalizeLang,
   type SupportedLang,
 } from './multilingual';
+import { resolveMediaUrlWithFallback } from './mediaUrl';
 
 const FALLBACK_LABELS: Record<
   SupportedLang,
@@ -105,7 +106,7 @@ export const mapDoctorToPsychologist = (
     rating: doc.rating || 5.0,
     price: priceInfo?.amount ?? (typeof doc.price === 'number' && doc.price > 0 ? doc.price : 50),
     currency: priceInfo?.currency || 'AZN',
-    image: doc.imageUrl || defaultAvatar,
+    image: resolveMediaUrlWithFallback(doc.imageUrl, defaultAvatar),
     description: getLocalizedTitle(doc.bio, targetLang, labels.defaultBio),
     languages,
     tags: specializations,

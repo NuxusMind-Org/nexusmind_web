@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AppIcon, SmartImage } from '@/components';
 import { PATHS } from '@/routes/paths';
 import type { ArticleItem } from '../../constants/articles';
+import couple from '@/assets/couple.webp';
 
 interface ArticleDetailHeroProps {
   item: ArticleItem;
@@ -91,6 +92,7 @@ export const ArticleDetailHero = ({ item }: ArticleDetailHeroProps) => {
         <div className="w-full lg:w-[48%] aspect-[16/10] overflow-hidden rounded-lg border border-white/10 shadow-2xl relative bg-white/5">
           <SmartImage
             src={item.image}
+            fallbackSrc={couple}
             alt={item.title}
             fetchPriority="high"
             critical

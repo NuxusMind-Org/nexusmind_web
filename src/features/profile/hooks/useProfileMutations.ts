@@ -9,6 +9,7 @@ import type {
   UpdateProfileStatusRequest,
 } from '@/api/types';
 import type { CurrentUser } from '@/features/auth/hooks/useCurrentUser';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export const extractApiErrorMessage = (error: unknown, fallback: string): string => {
   if (isAxiosError(error)) {
@@ -45,7 +46,9 @@ const applyProfileToUserCache = (queryClient: QueryClient, profile?: ProfileResp
       ...(profile.name !== undefined ? { name: profile.name } : {}),
       ...(profile.surname !== undefined ? { surname: profile.surname } : {}),
       ...(profile.email !== undefined ? { email: profile.email } : {}),
-      ...(profile.profileImageUrl !== undefined ? { profileImageUrl: profile.profileImageUrl } : {}),
+      ...(profile.profileImageUrl !== undefined
+        ? { profileImageUrl: resolveMediaUrl(profile.profileImageUrl) }
+        : {}),
       ...(profile.status !== undefined ? { status: profile.status } : {}),
       ...(profile.language !== undefined ? { language: profile.language } : {}),
     };

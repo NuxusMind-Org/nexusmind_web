@@ -10,6 +10,7 @@ import type { ArticleItem } from '@/features/landing/constants/articles';
 import type { SimilarBlogCard } from '@/features/landing/constants/blog';
 import type { GalleryItem } from '@/features/landing/constants/gallery';
 import { getLocalizedTitle } from './multilingual';
+import { resolveMediaUrl, resolveMediaUrlWithFallback } from './mediaUrl';
 
 // Fallback images
 import newsConference from '@/assets/news/news_conference.webp';
@@ -107,7 +108,7 @@ export function mapXeberToNewsItem(
 
   return {
     id: dto.id ?? 0,
-    image: dto.imageUrl || newsConference,
+    image: resolveMediaUrlWithFallback(dto.imageUrl, newsConference),
     category,
     categoryLabel: dto.category || defaultCategoryLabel,
     date: formatLocalizedDate(dto.createdAt, lang),
@@ -128,7 +129,7 @@ export function mapMeqaleToArticleItem(
 
   return {
     id: dto.id ?? 0,
-    image: dto.imageUrl || couple,
+    image: resolveMediaUrlWithFallback(dto.imageUrl, couple),
     category: (dto.category || 'psixologiya').toLowerCase(),
     categoryLabel: dto.category || 'Psixologiya',
     date: formatLocalizedDate(dto.createdAt, lang, true),
@@ -154,7 +155,7 @@ export function mapBlogToSimilarBlogCard(
   return {
     id: dto.id ?? 0,
     badge: dto.category || 'Psixologiya',
-    image: dto.imageUrl || newsBrainArt,
+    image: resolveMediaUrlWithFallback(dto.imageUrl, newsBrainArt),
     title: getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind'),
     description: getLocalizedTitle(dto.shortDescription || dto.introText, lang, ''),
     date: formatLocalizedDate(dto.createdAt, lang),
@@ -184,17 +185,20 @@ export function mapGalleryToGalleryItem(
   const localizedTitle = getLocalizedTitle(dto.title, lang, '');
   const localizedAlt = getLocalizedTitle(dto.altText || dto.title, lang, badgeText);
 
+  const resolvedMediaUrl = resolveMediaUrl(dto.mediaUrl);
+  const resolvedThumbnailUrl = resolveMediaUrl(dto.thumbnailUrl);
+
   // For VIDEO items, always use thumbnailUrl as the preview image instead of feeding a video file into <img>
   const previewImage =
     mediaType === 'VIDEO'
-      ? dto.thumbnailUrl || galleryMeditation
-      : dto.thumbnailUrl || dto.mediaUrl || galleryMeditation;
+      ? resolvedThumbnailUrl || galleryMeditation
+      : resolvedThumbnailUrl || resolvedMediaUrl || galleryMeditation;
 
   return {
     id: dto.id ?? 0,
     image: previewImage,
-    mediaUrl: dto.mediaUrl,
-    thumbnailUrl: dto.thumbnailUrl,
+    mediaUrl: resolvedMediaUrl,
+    thumbnailUrl: resolvedThumbnailUrl,
     mediaType,
     title: localizedTitle,
     altText: localizedAlt,

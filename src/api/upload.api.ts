@@ -1,6 +1,9 @@
 import { apiClient } from './client';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export const uploadApi = {
+  getFileUrl: (filename?: string | null): string => resolveMediaUrl(filename) || '',
+
   uploadImage: async (file: File | Blob): Promise<string> => {
     const formData = new FormData();
     if (file instanceof File) {

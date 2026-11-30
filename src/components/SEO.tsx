@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export interface SEOProps {
   metaTitle?: string | null;
@@ -75,12 +76,14 @@ export const SEO = ({
 
   // 6. Resolve Image URL to absolute URL if provided
   let formattedImage: string | undefined = undefined;
-  if (image && typeof image === 'string' && image.trim()) {
-    const trimmedImg = image.trim();
-    if (trimmedImg.startsWith('http://') || trimmedImg.startsWith('https://')) {
-      formattedImage = trimmedImg;
-    } else {
-      formattedImage = `${baseUrl}${trimmedImg.startsWith('/') ? trimmedImg : `/${trimmedImg}`}`;
+  const resolvedImage = typeof image === 'string' ? resolveMediaUrl(image) : undefined;
+  if (resolvedImage) {
+    if (resolvedImage.startsWith('http://') || resolvedImage.startsWith('https://')) {
+      formattedImage = resolvedImage;
+    } else if (resolvedImage.startsWith('//')) {
+      formattedImage = `https:${resolvedImage}`;
+    } else if (!resolvedImage.startsWith('data:') && !resolvedImage.startsWith('blob:')) {
+      formattedImage = `${baseUrl}${resolvedImage.startsWith('/') ? resolvedImage : `/${resolvedImage}`}`;
     }
   }
 

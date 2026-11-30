@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api';
 import { getAccessToken, getJwtPayload, getUserId, setUserId } from '@/api/tokenManager';
 import type { PasientRegisterDto, PasientRegisterEntity } from '@/api/types';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export interface CurrentUser extends PasientRegisterDto {
   id?: number;
@@ -28,9 +29,11 @@ export const useCurrentUser = () => {
         // 1. If user ID is available, call GET /auth/{id}
         if (typeof userId === 'number' && !isNaN(userId)) {
           const userDto = await authApi.getUserById(userId);
+          const rawProfileImg = (userDto as CurrentUser).profileImageUrl;
           return {
             ...userDto,
             id: userId,
+            ...(rawProfileImg ? { profileImageUrl: resolveMediaUrl(rawProfileImg) } : {}),
           };
         }
 
@@ -44,7 +47,7 @@ export const useCurrentUser = () => {
             return {
               ...userDto,
               id: entity.id,
-              profileImageUrl: entity.profileImageUrl,
+              profileImageUrl: resolveMediaUrl(entity.profileImageUrl),
               status: entity.status,
               language: entity.language,
               twoFactorEnabled: entity.twoFactorEnabled,
@@ -58,7 +61,7 @@ export const useCurrentUser = () => {
             age: entity.age || 0,
             phone: entity.phone,
             id: entity.id,
-            profileImageUrl: entity.profileImageUrl,
+            profileImageUrl: resolveMediaUrl(entity.profileImageUrl),
             status: entity.status,
             language: entity.language,
             twoFactorEnabled: entity.twoFactorEnabled,

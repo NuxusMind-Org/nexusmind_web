@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { AppIcon, SmartImage } from '@/components';
 import type { NewsItem } from '../../constants/news';
+import newsConference from '@/assets/news/news_conference.webp';
 
 interface NewsDetailHeroProps {
   item: NewsItem;
@@ -14,6 +15,7 @@ export const NewsDetailHero = ({ item }: NewsDetailHeroProps) => {
       {/* Background Cover Image */}
       <SmartImage
         src={item.image}
+        fallbackSrc={newsConference}
         alt={item.title}
         fetchPriority="high"
         critical

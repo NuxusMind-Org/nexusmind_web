@@ -124,7 +124,7 @@ export const ArticleDetailPage = () => {
             schemaMarkup={meqale.schemaMarkup}
             metaKeywords={meqale.metaKeywords}
             contentType="article"
-            image={meqale.imageUrl || article.image}
+            image={article.image}
           />
 
           {/* Main Page Content */}

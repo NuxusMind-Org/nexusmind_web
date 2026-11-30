@@ -14,6 +14,7 @@ import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { CardGridSkeleton } from '../components/skeletons';
 import vrConsultation from '@/assets/vr_consultation.webp';
+import newsBrainArt from '@/assets/news/news_brain_art.webp';
 
 const BLOGS_PER_PAGE = 6;
 
@@ -131,6 +132,7 @@ export const BlogPage = () => {
           <div className="w-full lg:w-[58%] aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden relative">
             <SmartImage
               src={featuredBlog.image}
+              fallbackSrc={vrConsultation}
               alt={featuredBlog.title}
               fetchPriority="high"
               critical
@@ -242,6 +244,7 @@ export const BlogPage = () => {
                   <div className="w-full aspect-[16/10] relative overflow-hidden bg-[#101c29]">
                     <SmartImage
                       src={blog.image}
+                      fallbackSrc={newsBrainArt}
                       alt={blog.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
