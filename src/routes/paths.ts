@@ -22,6 +22,7 @@ export const PATHS = {
   ABOUT: '/about',
   FAQ: '/faq',
   TERMS: '/terms',
+  PRIVACY_POLICY: '/privacy-policy',
   PAYMENT_SUCCESS: '/success_payment',
   PAYMENT_ERROR: '/error_payment',
   PAYMENT_RESULT: '/result_payment',

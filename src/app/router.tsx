@@ -50,6 +50,11 @@ const FaqPage = lazy(() =>
 const TermsPage = lazy(() =>
   import('@/features/landing/pages/TermsPage').then((m) => ({ default: m.TermsPage }))
 );
+const PrivacyPolicyPage = lazy(() =>
+  import('@/features/landing/pages/PrivacyPolicyPage').then((m) => ({
+    default: m.PrivacyPolicyPage,
+  }))
+);
 
 const PaymentSuccessPage = lazy(() =>
   import('@/features/payment').then((m) => ({ default: m.PaymentSuccessPage }))
@@ -203,6 +208,10 @@ const router = createBrowserRouter([
       {
         path: PATHS.TERMS,
         element: <TermsPage />,
+      },
+      {
+        path: PATHS.PRIVACY_POLICY,
+        element: <PrivacyPolicyPage />,
       },
       {
         path: PATHS.PAYMENT_SUCCESS,

@@ -136,6 +136,7 @@
     "about": "About us",
     "experts": "Experts",
     "terms": "Terms & conditions",
+    "privacyPolicy": "Privacy policy",
     "contact": "Contact",
     "address": "Baku city, Neftchilar Avenue 123, AZ1000",
     "vacancyCv": "Vacancies / CV submission (BPM):",
@@ -947,6 +948,54 @@
       "emailLabel": "Email:",
       "websiteLabel": "Website:",
       "vacancyLabel": "Vacancies & CV submissions (Baku Psychology Center):"
+    }
+  },
+  "privacyPolicyPage": {
+    "metaTitle": "Privacy Policy | NexusMind",
+    "metaDescription": "Official NexusMind LLC Privacy Policy covering personal data protection, psychological confidentiality, audio/video recording rules, AI safety, and user rights.",
+    "badge": "Legal information",
+    "title": "PRIVACY POLICY",
+    "companyLabel": "Company:",
+    "companyValue": "NexusMind LLC (\"We\", \"Company\", or \"NexusMind\")",
+    "websiteLabel": "Website:",
+    "websiteValue": "www.nexusmind.az",
+    "section1": {
+      "title": "1. General Provisions",
+      "p1": "NexusMind LLC takes the privacy of its users and the security of their personal data seriously. This Privacy Policy defines how information collected through the www.nexusmind.az website, mobile application, and Virtual Reality (VR) interfaces is processed and protected.",
+      "p2": "The collection, storage, and protection of personal data and session records are governed by this Privacy Policy and applicable legislative acts, primarily the Law of the Republic of Azerbaijan \"On Personal Data\"."
+    },
+    "section2": {
+      "title": "2. Collected Data and Purpose of Processing",
+      "p1": "When using the platform, your registration information (first name, last name, contact details, etc.), technical data related to payment transactions, and in-platform activity metrics are collected for the proper delivery of the service.",
+      "p2Label": "2.2. Data Usage Restrictions:",
+      "p2Text": "Users' personal, psychological, and health-related data are processed solely for the purpose of delivering the service (booking sessions, referring to specialists, technical support). Such data may not be used or sold for advertising, marketing, or the commercial interests of third parties without the explicit consent of the user."
+    },
+    "section3": {
+      "title": "3. Psychological Confidentiality and Data Exchange with Partners",
+      "p1": "The confidentiality of information shared during psychological sessions (psychological confidentiality) is fully ensured by the specialists in accordance with the Code of Professional Ethics of our exclusive strategic partner, Baku Psychology Center (BPM), and the legislation of the Republic of Azerbaijan.",
+      "p2": "Except for acute crisis situations that may pose an immediate threat to a user's life or health (in which case information is immediately forwarded to BPM's designated on-duty staff), personal psychological data is not disclosed to third parties."
+    },
+    "section4": {
+      "title": "4. Prohibition of Audio and Video Recordings",
+      "p1": "To protect user privacy to the highest standard, psychological consultations conducted through the platform are not recorded in audio or video format as standard practice.",
+      "p2": "Audio or video recording of a session is only permissible when there is a separate legal basis established by legislation and prior written consent from all parties (the user and the specialist)."
+    },
+    "section5": {
+      "title": "5. Artificial Intelligence (AI) and Data Security",
+      "p1": "Artificial intelligence (AI)-based support tools used on the platform operate in full compliance with privacy principles.",
+      "p2": "No personal, psychological, or health data that could identify a user is ever used for training AI models or for commercial purposes."
+    },
+    "section6": {
+      "title": "6. Technical Protection and Third-Party Services",
+      "p1": "NexusMind LLC uses modern encryption and security protocols to protect data against unauthorized access, alteration, or leakage.",
+      "p2": "Payment processing and cloud infrastructure operations are carried out exclusively through certified payment gateways and server providers that meet international security standards."
+    },
+    "section7": {
+      "title": "7. User Rights and Contact",
+      "p1": "The user has the right at any time to view their personal data, request corrections to it, or request the deletion of their account along with the removal of their data from the system.",
+      "p2": "For all questions and inquiries regarding this Privacy Policy and the protection of your personal data, you may contact us at:",
+      "emailLabel": "Email:",
+      "websiteLabel": "Website:"
     }
   }
 }

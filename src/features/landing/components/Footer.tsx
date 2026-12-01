@@ -58,6 +58,9 @@ export const Footer = () => {
                 <Link to={PATHS.TERMS} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
                   {t('footer.terms', 'İstifadə şərtləri')}
                 </Link>
+                <Link to={PATHS.PRIVACY_POLICY} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                  {t('footer.privacyPolicy', 'Məxfilik siyasəti')}
+                </Link>
               </div>
 
               {/* Column 2: Contact Info */}

@@ -136,6 +136,7 @@
     "about": "Haqqımızda",
     "experts": "Mütəxəssislər",
     "terms": "İstifadə şərtləri",
+    "privacyPolicy": "Məxfilik siyasəti",
     "contact": "Əlaqə",
     "address": "Bakı şəhəri, Neftçilər prospekti 123, AZ1000",
     "vacancyCv": "Vakansiya / CV qəbulu (BPM):",
@@ -947,6 +948,54 @@
       "emailLabel": "E-poçt:",
       "websiteLabel": "Veb-sayt:",
       "vacancyLabel": "Vakansiya və CV qəbulu (Bakı Psixologiya Mərkəzi):"
+    }
+  },
+  "privacyPolicyPage": {
+    "metaTitle": "Məxfilik Siyasəti | NexusMind",
+    "metaDescription": "NexusMind MMC Məxfilik Siyasəti: fərdi məlumatların qorunması, psixoloji konfidensiallıq, audio/video yazı qaydaları, AI təhlükəsizliyi və istifadəçi hüquqları.",
+    "badge": "Hüquqi məlumat",
+    "title": "MƏXFİLİK SİYASƏTİ (PRIVACY POLICY)",
+    "companyLabel": "Şirkət:",
+    "companyValue": "NexusMind MMC (\"Biz\", \"Şirkət\" və ya \"NexusMind\")",
+    "websiteLabel": "Veb-sayt:",
+    "websiteValue": "www.nexusmind.az",
+    "section1": {
+      "title": "1. Ümumi Müddəalar",
+      "p1": "NexusMind MMC istifadəçilərinin şəxsi həyatının toxunulmazlığına və fərdi məlumatlarının təhlükəsizliyinə ciddi yanaşır. Bu Məxfilik Siyasəti www.nexusmind.az veb-saytı, mobil tətbiq və Virtual Reallıq (VR) interfeysləri vasitəsilə toplanan məlumatların necə işləndiyini və qorunduğunu müəyyən edir.",
+      "p2": "Şəxsi məlumatların və seans qeydlərinin toplanması, saxlanılması və mühafizəsi bu Məxfilik Siyasəti və \"Fərdi məlumatlar haqqında\" Azərbaycan Respublikasının Qanunu başda olmaqla müvafiq qanunvericilik aktları ilə tənzimlənir."
+    },
+    "section2": {
+      "title": "2. Toplanan Məlumatlar və İşlənmə Məqsədi",
+      "p1": "Platformadan istifadə zamanı qeydiyyat məlumatlarınız (ad, soyad, əlaqə vasitələri və s.), ödəniş əməliyyatlarına dair texniki məlumatlar və platformadaxili fəaliyyət göstəriciləri xidmətin düzgün təşkili məqsədilə toplanılır.",
+      "p2Label": "2.2. Məlumatların İstifadəsi Məhdudiyyəti:",
+      "p2Text": "İstifadəçilərə aid şəxsi, psixoloji və sağlamlıq məlumatları yalnız xidmətin təşkili (seansların bron edilməsi, mütəxəssisə yönləndirmə, texniki dəstək) məqsədilə işlənilir. Bu məlumatlar istifadəçinin açıq razılığı olmadan reklam, marketinq və ya üçüncü şəxslərin kommersiya maraqları üçün istifadə edilə bilməz və satıla bilməz."
+    },
+    "section3": {
+      "title": "3. Psixoloji Konfidensiallıq və Tərəfdaşla Məlumat Mübadiləsi",
+      "p1": "Psixoloji seanslar zamanı paylaşılan məlumatların məxfiliyi (psixoloji konfidensiallıq) eksklüziv strateji tərəfdaşımız olan Bakı Psixologiya Mərkəzinin (BPM) peşəkar etik kodeksinə və Azərbaycan Respublikasının qanunvericiliyinə uyğun olaraq mütəxəssislər tərəfindən tam təmin edilir.",
+      "p2": "İstifadəçinin həyat və sağlamlığı üçün kəskin və təcili təhlükə yarada biləcək böhran halları istisna olmaqla (bu halda məlumat dərhal BPM-in məsul növbətçi heyətinə ötürülür), fərdi psixoloji məlumatlar üçüncü tərəflərə açıqlanmır."
+    },
+    "section4": {
+      "title": "4. Audio və Video Yazıların Qadağan Edilməsi",
+      "p1": "İstifadəçilərin məxfiliyini maksimum səviyyədə qorumaq məqsədilə platforma üzərindən keçirilən psixoloji konsultasiyaların audio və ya video formatında qeydə alınması (yazılması) standart qaydada həyata keçirilmir.",
+      "p2": "Seansın audio və ya video yazısının aparılması yalnız qanunvericiliklə müəyyən edilmiş ayrıca hüquqi əsas və bütün tərəflərin (istifadəçi və mütəxəssisin) əvvəlcədən verilmiş yazılı razılığı olduqda mümkündür."
+    },
+    "section5": {
+      "title": "5. Süni İntellekt (AI) və Məlumat Təhlükəsizliyi",
+      "p1": "Platformada istifadə olunan süni intellekt (AI) əsaslı dəstək alətləri məxfilik prinsiplərinə tam uyğun işləyir.",
+      "p2": "İstifadəçinin şəxsiyyətini müəyyən etməyə imkan verən heç bir fərdi, psixoloji və ya sağlamlıq məlumatı AI modellərinin təlimi (training) və ya kommersiya məqsədləri üçün istifadə edilmir."
+    },
+    "section6": {
+      "title": "6. Texniki Mühafizə və Üçüncü Tərəf Xidmətləri",
+      "p1": "NexusMind MMC məlumatların icazəsiz girişdən, dəyişdirilmədən və ya sızmadan qorunması üçün müasir şifrələmə və təhlükəsizlik protokollarından istifadə edir.",
+      "p2": "Ödənişlərin emalı və bulud infrastrukturunun fəaliyyəti yalnız beynəlxalq təhlükəsizlik standartlarına cavab verən sertifikatlaşdırılmış ödəniş şlüzləri və server provayderləri vasitəsilə həyata keçirilir."
+    },
+    "section7": {
+      "title": "7. İstifadəçi Hüquqları və Əlaqə",
+      "p1": "İstifadəçi istənilən vaxt öz şəxsi məlumatlarına baxmaq, onlara düzəliş etmək və ya hesabının silinməsi ilə birlikdə məlumatlarının sistemdən çıxarılmasını tələb etmək hüququna malikdir.",
+      "p2": "Məxfilik Siyasəti və fərdi məlumatlarınızın qorunması ilə bağlı bütün sual və sorğularınız üçün bizimlə əlaqə saxlaya bilərsiniz:",
+      "emailLabel": "E-poçt:",
+      "websiteLabel": "Veb-sayt:"
     }
   }
 }
