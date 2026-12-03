@@ -49,7 +49,7 @@ export const UserHeroSection = ({ children }: UserHeroSectionProps = {}) => {
               {t('webapp.dashboard.greeting', { name: displayName })}
             </h1>
             <p className="text-[14px] min-[400px]:text-[15px] sm:text-[18px] md:text-[20px] lg:text-[24px] xl:text-[26px] text-white/95 max-w-xl md:max-w-2xl lg:max-w-3xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] ponnala-nudge">
-              {t('hero.subtitle', 'Peşəkar psixoloqla online seansı seç, daxili rahatlığı tap.')}
+              {t('hero.subtitle', 'Psixoloqdan onlayn konsultasiya dəstəyi al, ehtiyac və hisslərini daha yaxşı tanı.')}
             </p>
           </div>
 

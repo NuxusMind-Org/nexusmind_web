@@ -349,9 +349,9 @@ export const JournalPage = () => {
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-[3s] group-hover:scale-110"
             />
             <div className="absolute bottom-4 left-4 right-4 bg-[#eeb3b3]/30 backdrop-blur-xl border border-white/20 rounded-xl p-4">
-              <h4 className="text-[14px] font-light text-[#111] mb-1">{t('vr.title', 'VR KONSULTASİYA')}</h4>
+              <h4 className="text-[14px] font-light text-[#111] mb-1">{t('vr.title', 'VR seansları')}</h4>
               <p className="text-[9px] text-[#222] font-light line-clamp-2">
-                {t('vr.description', 'Burada evdən çölə çıxmadan istədiyin konfort zonanı seçə və orada zaman keçirərək sakitləşə bilərsən.')}
+                {t('vr.description', 'Özünü rahat hiss etdiyin virtual mühiti seç və psixoloqla seansını həmin məkanda keçir.')}
               </p>
             </div>
           </div>

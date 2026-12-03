@@ -115,10 +115,10 @@ export const RoadmapSection = () => {
         <ScrollReveal className="w-full flex flex-col">
           <div className="text-center max-w-[900px] mx-auto mb-16 sm:mb-24 md:mb-36">
             <h2 className="text-[32px] sm:text-[46px] md:text-[52px] font-bold text-white mb-4 tracking-tight">
-              {t('roadmap.title', 'Necə istifadə edəcəksən:')}
+              {t('roadmap.title', 'Necə istifadə edəcəksən?')}
             </h2>
             <p className="text-[16px] sm:text-[20px] md:text-[22px] text-white/80">
-              {t('roadmap.subtitle', 'Sən də bizimlə həyatdan yenidən zövq almağı öyrən')}
+              {t('roadmap.subtitle', 'Özünü daha yaxşı anlamaqla başla, sənə uyğun psixoloji dəstək al və irəliləyişini izlə.')}
             </p>
           </div>
         </ScrollReveal>
@@ -177,17 +177,17 @@ export const RoadmapSection = () => {
             className="w-full max-w-[540px] sm:max-w-[620px] md:max-w-[680px] lg:max-w-[720px] xl:max-w-[760px] relative self-center md:self-start"
           >
             <RoadmapCard
-              badge={t('roadmap.card1Badge', 'Addım 01')}
+              badge={t('roadmap.card1Badge', 'Addım 1')}
               image={roadmap01}
-              imageAlt={t('roadmap.card1Title', 'Özünə Yol Tap')}
+              imageAlt={t('roadmap.card1Title', 'Özünü tanı')}
               gradient={CARD_GRADIENTS[1]}
-              title={t('roadmap.card1Title', 'Özünə Yol Tap')}
-              subtitle={t('roadmap.card1Subtitle', 'Hər şey özünü anlamaqla başlayır.')}
+              title={t('roadmap.card1Title', 'Özünü tanı')}
+              subtitle={t('roadmap.card1Subtitle', 'Dəyişiklik özünü anlamaqdan başlayır.')}
               description={t(
                 'roadmap.card1Desc',
-                'Kiçik testlər və gündəlik qeydlərlə emosional vəziyyətini kəşf et. Sistemimiz stress səviyyəni ölçüb sənə özəl ilk addımları təklif edir. Neksi bu yolda bələdçin olmağa hazırdır!'
+                'Qısa test və gündəlik qeydlər vasitəsilə emosional vəziyyətini müşahidə et. Stres səviyyənə dair nəticələr və ilkin tövsiyələr sənə növbəti addımını müəyyənləşdirməyə kömək edə bilər. Neksi bu yolda sənə bələdçilik edəcək.'
               )}
-              ctaLabel={t('roadmap.card1Cta', 'Özünü kəşf et')}
+              ctaLabel={t('roadmap.card1Cta', 'Özünü tanı')}
               onCta={goToLogin}
             />
           </ScrollReveal>
@@ -197,15 +197,15 @@ export const RoadmapSection = () => {
             className="w-full max-w-[540px] sm:max-w-[620px] md:max-w-[680px] lg:max-w-[720px] xl:max-w-[760px] relative self-center md:self-end"
           >
             <RoadmapCard
-              badge={t('roadmap.card2Badge', 'Addım 02')}
+              badge={t('roadmap.card2Badge', 'Addım 2')}
               image={roadmap02}
-              imageAlt={t('roadmap.card2Title', 'Yalnız Deyilsən')}
+              imageAlt={t('roadmap.card2Title', 'Dəstək al')}
               gradient={CARD_GRADIENTS[2]}
-              title={t('roadmap.card2Title', 'Yalnız Deyilsən')}
-              subtitle={t('roadmap.card2Subtitle', 'Çətinlikləri tək aşmaq məcburiyyətində deyilsən.')}
+              title={t('roadmap.card2Title', 'Dəstək al')}
+              subtitle={t('roadmap.card2Subtitle', 'Çətinliklərlə təkbaşına mübarizə aparmaq məcburiyyətində deyilsən.')}
               description={t(
                 'roadmap.card2Desc',
-                'Səni anlayan peşəkar mütəxəssislərlə istədiyin an, tam məxfi və təhlükəsiz əlaqə qur. Onlayn, əyani və ya VR konsultasiya — seçim sənindir.'
+                'Sənə uyğun mütəxəssislə məxfi şəkildə əlaqə qur. Onlayn və ya VR seansını seçərək psixoloji dəstək al.'
               )}
               ctaLabel={t('roadmap.card2Cta', 'Mütəxəssislər')}
               onCta={goToExperts}
@@ -217,15 +217,15 @@ export const RoadmapSection = () => {
             className="w-full max-w-[540px] sm:max-w-[620px] md:max-w-[680px] lg:max-w-[720px] xl:max-w-[760px] relative self-center md:self-start"
           >
             <RoadmapCard
-              badge={t('roadmap.card3Badge', 'Addım 03')}
+              badge={t('roadmap.card3Badge', 'Addım 3')}
               image={roadmap03}
-              imageAlt={t('roadmap.card3Title', 'Yenilən və İrəli Get')}
+              imageAlt={t('roadmap.card3Title', 'İrəliləyişini izlə')}
               gradient={CARD_GRADIENTS[3]}
-              title={t('roadmap.card3Title', 'Yenilən və İrəli Get')}
-              subtitle={t('roadmap.card3Subtitle', 'Kiçik addımlar, böyük dəyişikliklər yaradır.')}
+              title={t('roadmap.card3Title', 'İrəliləyişini izlə')}
+              subtitle={t('roadmap.card3Subtitle', 'Kiçik addımlar zamanla müsbət dəyişikliklərə yol aça bilər.')}
               description={t(
                 'roadmap.card3Desc',
-                'Nəfəs texnikaları ilə zehnini sakitləşdir, "Hekayəni paylaş" bölməsində istədiyin an səsli və ya yazılı danış. Ağıllı "Qeyd dəftərçəsi" ilə inkişafını izlə və daxili balansını bərpa et.'
+                'Nəfəs məşqləri ilə rahatlamağa çalış. “Hekayəni paylaş” bölməsində fikirlərini yazılı və ya səsli şəkildə ifadə et. Qeyd dəftərçəsində qeyd apararaq özünü necə hiss etdiyini və irəliləyişini izlə.'
               )}
               ctaLabel={t('roadmap.card3Cta', 'Qeyd dəftərçəsi')}
               onCta={goToJournal}

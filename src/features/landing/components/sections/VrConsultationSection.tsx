@@ -96,13 +96,13 @@ export const VrConsultationSection = () => {
         {/* Right: Typography & CTA */}
         <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left max-w-[580px]">
           <h2 className="font-title font-normal text-[32px] sm:text-[48px] md:text-[74px] lg:text-[84px] text-white leading-[1.08] mb-3 sm:mb-6 tracking-wide drop-shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
-            {t('vr.title', 'Vr konsultasiya')}
+            {t('vr.title', 'VR seansları')}
           </h2>
 
           <p className="text-[16px] sm:text-[19px] md:text-[21px] lg:text-[22px] text-white/95 font-normal leading-relaxed mb-8 sm:mb-10 max-w-[540px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
             {t(
               'vr.description',
-              'Burada evdən çölə çıxmadan istədiyin konfort zonanı seçə və orada zaman keçirərək sakitləşə bilərsən.'
+              'Özünü rahat hiss etdiyin virtual mühiti seç və psixoloqla seansını həmin məkanda keçir.'
             )}
           </p>
 

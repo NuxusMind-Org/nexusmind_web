@@ -175,7 +175,7 @@ export const VrConsultationModal = ({
           <div className="flex flex-col gap-1.5 min-w-0">
             <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#6700FF]/25 border border-[#00F2FF]/35 text-[#00F2FF] text-[11px] sm:text-[12px] font-semibold uppercase tracking-widest">
               <span className="w-2 h-2 rounded-full bg-[#00F2FF] animate-pulse" />
-              <span>{t('vr.title', 'VR konsultasiya')}</span>
+              <span>{t('vr.title', 'VR seansları')}</span>
             </div>
 
             <h1

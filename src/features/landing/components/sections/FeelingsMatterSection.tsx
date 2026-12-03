@@ -38,7 +38,7 @@ export const FeelingsMatterSection = () => {
           sizes="100vw"
           width={1920}
           height={1072}
-          alt={t('features.card1Title', 'Sənin hisslərin önəmlidir.')}
+          alt={t('features.card1Title', 'Hisslərin önəmlidir.')}
           loading="lazy"
           className="w-full h-full object-cover object-center"
         />
@@ -57,13 +57,13 @@ export const FeelingsMatterSection = () => {
       <ScrollReveal className="relative z-20 w-full max-w-[1300px] mx-auto px-6 sm:px-10 md:px-14 lg:px-16 flex flex-col items-start justify-center">
         <div className="flex flex-col items-start text-left w-full md:w-1/2">
           <h2 className="font-title font-normal text-[34px] sm:text-[48px] md:text-[56px] lg:text-[64px] xl:text-[68px] text-white leading-[1.08] mb-4 sm:mb-6 tracking-wide drop-shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
-            {t('features.card1Title', 'Sənin hisslərin önəmlidir.')}
+            {t('features.card1Title', 'Hisslərin önəmlidir.')}
           </h2>
 
           <p className="text-[16px] sm:text-[19px] md:text-[21px] lg:text-[22px] text-white/95 font-normal leading-relaxed mb-8 sm:mb-10 max-w-[540px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] ponnala-nudge">
             {t(
               'features.card1Desc',
-              'Bu platforma düşüncələrini anlamaq, emosiyalarını idarə etmək və gündəlik streslə daha sağlam şəkildə başa çıxmaq üçün hazırlanıb. Sən burada tək deyilsən. Sevdiyin bir məkan seç və terapiyaya başla.'
+              'Bu platforma düşüncə və emosiyalarını daha yaxşı anlamağa, sağlam yollarla gündəlik stresin öhdəsindən gəlməyə dəstək olmaq üçün hazırlanıb. Özünü rahat hiss etdiyin virtual məkanı seç və psixoloqla seansına başla.'
             )}
           </p>
 
