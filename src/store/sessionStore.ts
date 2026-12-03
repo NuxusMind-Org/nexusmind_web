@@ -13,6 +13,9 @@ interface SessionState {
   clearSessions: () => void;
 }
 
+let inFlightDefaultFetch: Promise<void> | null = null;
+let fetchGeneration = 0;
+
 export const useSessionStore = create<SessionState>()(
   persist(
     (set) => ({
@@ -21,13 +24,33 @@ export const useSessionStore = create<SessionState>()(
       error: null,
 
       fetchSessions: async (range?: string) => {
-        set({ loading: true, error: null });
-        try {
-          const sessions = await appointmentsApi.getMyAppointments(range);
-          set({ sessions, loading: false });
-        } catch {
-          set({ error: 'Seansları yükləmək mümkün olmadı.', loading: false });
+        if (!range && inFlightDefaultFetch) {
+          return inFlightDefaultFetch;
         }
+
+        const currentGeneration = fetchGeneration;
+        const request = (async () => {
+          set({ loading: true, error: null });
+          try {
+            const sessions = await appointmentsApi.getMyAppointments(range);
+            if (currentGeneration === fetchGeneration) {
+              set({ sessions, loading: false });
+            }
+          } catch {
+            if (currentGeneration === fetchGeneration) {
+              set({ error: 'Seansları yükləmək mümkün olmadı.', loading: false });
+            }
+          }
+        })().finally(() => {
+          if (!range && currentGeneration === fetchGeneration) {
+            inFlightDefaultFetch = null;
+          }
+        });
+
+        if (!range) {
+          inFlightDefaultFetch = request;
+        }
+        return request;
       },
 
       bookSession: async (data: CreateAppointmentRequest) => {
@@ -45,7 +68,11 @@ export const useSessionStore = create<SessionState>()(
         }));
       },
 
-      clearSessions: () => set({ sessions: [] }),
+      clearSessions: () => {
+        fetchGeneration += 1;
+        inFlightDefaultFetch = null;
+        set({ sessions: [], loading: false, error: null });
+      },
     }),
     {
       name: 'session-storage',

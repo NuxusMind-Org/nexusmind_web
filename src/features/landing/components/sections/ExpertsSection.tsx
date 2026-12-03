@@ -82,12 +82,9 @@ export const ExpertsSection = () => {
       {/* Section Header */}
       <div className="w-full max-w-[1200px] mx-auto flex flex-col items-center px-4 sm:px-8 text-center mb-2 sm:mb-3 md:mb-4">
         <ScrollReveal className="w-full text-center">
-          <h2 className="text-[26px] sm:text-[36px] md:text-[44px] font-bold text-[#4A1FA8] mb-2 sm:mb-3 tracking-tight ponnala-nudge">
+          <h2 className="text-[26px] sm:text-[36px] md:text-[44px] font-bold text-[#4A1FA8] tracking-tight ponnala-nudge">
             {t('experts.title', 'Mütəxəssislərimiz :')}
           </h2>
-          <p className="text-[16px] sm:text-[20px] md:text-[24px] text-[#4A1FA8] font-medium max-w-[280px] sm:max-w-3xl mx-auto ponnala-nudge text-balance">
-            {t('experts.subtitle1', 'Psixoloqlar, Həyat bələdçiləri, Mindfulness terapistləri və s.')}
-          </p>
         </ScrollReveal>
       </div>
 

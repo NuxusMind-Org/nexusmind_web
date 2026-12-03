@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { clearTokens, cancelProactiveRefresh, registerOnLogoutCallback, hasValidSession } from '@/api/tokenManager';
 import { authApi } from '@/features/auth/api/auth.api';
 import { clearPendingPaymentCheckout } from '@/features/payment/utils/paymentCheckoutStorage';
+import { useSessionStore } from './sessionStore';
 
 interface AuthState {
   user: Record<string, unknown> | null;
@@ -14,6 +15,7 @@ export const useAuthStore = create<AuthState>((set) => {
   // Register callback so tokenManager can reset Zustand state on auth failure
   registerOnLogoutCallback(() => {
     clearPendingPaymentCheckout();
+    useSessionStore.getState().clearSessions();
     set({ user: null, isAuthenticated: false });
   });
 
@@ -27,6 +29,7 @@ export const useAuthStore = create<AuthState>((set) => {
       cancelProactiveRefresh();
       clearTokens();
       clearPendingPaymentCheckout();
+      useSessionStore.getState().clearSessions();
       set({ user: null, isAuthenticated: false });
     },
   };

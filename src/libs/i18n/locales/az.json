@@ -32,13 +32,15 @@
     "subtitle": "Peşəkar psixoloqla online seansı seç, daxili rahatlığı tap.",
     "cta": "İndi başla",
     "secondary_cta": "Psixoloqunu seç",
+    "startSession": "Seansa başla",
+    "joinNextSession": "Seansa qoşul",
+    "goToNextSession": "Növbəti seansa keç",
     "feature1": "Mütəxəssislər köməyilə çətinliklərdən azad ol!",
     "feature2": "Vr konsultasiya ilə evdən çıxmağa belə ehtiyac yoxdur!",
     "feature3": "Günlük notlar qeyd edərək səndə öz inkişafını gör!"
   },
   "experts": {
     "title": "Mütəxəssislərimiz:",
-    "subtitle1": "Psixoloqlar, həyat bələdçiləri, mindfulness terapevtlər və s.",
     "subtitle2": "Sən də bizimlə həyatdan yenidən zövq almağı öyrən!",
     "perSession": "/seans",
     "getStarted": "Başlayaq",

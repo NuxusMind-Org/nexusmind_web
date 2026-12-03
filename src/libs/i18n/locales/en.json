@@ -32,13 +32,15 @@
     "subtitle": "Choose an online session with a professional psychologist, find inner peace.",
     "cta": "Get started",
     "secondary_cta": "Choose your psychologist",
+    "startSession": "Start session",
+    "joinNextSession": "Join session",
+    "goToNextSession": "Go to next session",
     "feature1": "Overcome difficulties with the help of experts!",
     "feature2": "With VR consultation, you don't even need to leave home!",
     "feature3": "Notice your progress by writing daily notes!"
   },
   "experts": {
     "title": "Our experts:",
-    "subtitle1": "Psychologists, life guides, mindfulness therapists, and more.",
     "subtitle2": "Learn to enjoy life again with us!",
     "perSession": "/session",
     "getStarted": "Get started",

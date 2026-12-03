@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
 import nexiePointer from '@/assets/nexie/nexie_pointer_new.webp';
 import { ScrollReveal } from '../ScrollReveal';
+import { HeroCtaButton } from './HeroCtaButton';
 
 export const HeroSection = () => {
   const { t } = useTranslation();
@@ -31,55 +32,13 @@ export const HeroSection = () => {
            * sm+: auto width, side-by-side row.
            */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 w-[58%] sm:w-auto">
-            <button
-              type="button"
-              onClick={() => navigate(PATHS.REGISTER)}
-              className="group relative w-full sm:w-auto sm:min-w-[200px] h-[52px] sm:h-[54px] bg-[#4A148F] text-white text-center px-6 sm:px-8 rounded-[100px] text-[16px] sm:text-[20px] font-semibold flex items-center justify-center transition-transform duration-300 ease-out active:scale-[0.95] cursor-pointer shadow-[0_4px_20px_rgba(74,20,143,0.4)]"
-            >
-              {/* Animated Border */}
-              <div
-                className="absolute inset-0 rounded-[100px] pointer-events-none overflow-hidden"
-                style={{
-                  padding: '2px',
-                  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                  WebkitMaskComposite: 'xor',
-                  maskComposite: 'exclude',
-                }}
-              >
-                <div
-                  className="absolute left-1/2 top-1/2 w-[200%] aspect-square -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 ease-out group-hover:rotate-90"
-                  style={{
-                    background: 'conic-gradient(from 315deg, #6700FF 0%, rgba(255, 255, 255, 0.04) 25%, #FFFFFF 50%, rgba(255, 255, 255, 0.07) 75%, #6700FF 100%)'
-                  }}
-                />
-              </div>
-              <span className="relative z-10 ponnala-nudge">{t('hero.cta', 'İndi başla')}</span>
-            </button>
+            <HeroCtaButton variant="primary" onClick={() => navigate(PATHS.REGISTER)}>
+              {t('hero.cta', 'İndi başla')}
+            </HeroCtaButton>
 
-            <button
-              type="button"
-              onClick={() => navigate(PATHS.EXPERTS)}
-              className="group relative w-full sm:w-auto sm:min-w-[200px] h-[52px] sm:h-[54px] bg-white text-[#4A148F] text-center px-6 sm:px-8 rounded-[100px] text-[16px] sm:text-[20px] font-semibold flex items-center justify-center transition-transform duration-300 ease-out active:scale-[0.95] cursor-pointer shadow-[0_4px_15px_rgba(255,255,255,0.15)]"
-            >
-              {/* Animated Border */}
-              <div
-                className="absolute inset-0 rounded-[100px] pointer-events-none overflow-hidden"
-                style={{
-                  padding: '2px',
-                  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                  WebkitMaskComposite: 'xor',
-                  maskComposite: 'exclude',
-                }}
-              >
-                <div
-                  className="absolute left-1/2 top-1/2 w-[200%] aspect-square -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 ease-out group-hover:rotate-90"
-                  style={{
-                    background: 'conic-gradient(from 315deg, #6700FF 0%, rgba(255, 255, 255, 0.04) 25%, #FFFFFF 50%, rgba(255, 255, 255, 0.07) 75%, #6700FF 100%)'
-                  }}
-                />
-              </div>
-              <span className="relative z-10 ponnala-nudge">{t('hero.secondary_cta', 'Psixoloqunu seç')}</span>
-            </button>
+            <HeroCtaButton variant="secondary" onClick={() => navigate(PATHS.EXPERTS)}>
+              {t('hero.secondary_cta', 'Psixoloqunu seç')}
+            </HeroCtaButton>
           </div>
         </div>
       </ScrollReveal>
