@@ -5,7 +5,7 @@ import { ScrollReveal } from '../ScrollReveal';
 import { WaveDivider } from '@/components/WaveDivider';
 import { VrConsultationModal } from './VrConsultationModal';
 
-const VR_CONSULTATION_VIDEO_ID = 'WUpqV8gN-d4';
+const VR_CONSULTATION_VIDEO_ID = 'HDqqgNl1HvM';
 
 export const VrConsultationSection = () => {
   const { t } = useTranslation();
