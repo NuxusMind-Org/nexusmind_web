@@ -44,17 +44,22 @@ export interface TitleDto {
   ru?: string;
 }
 
+export type LocalizedStringMap = TitleDto & Record<string, string | undefined>;
+
+export type LocalizedText = string | LocalizedStringMap;
+
 export interface LocalizedStringList {
   az?: string[];
   en?: string[];
   ru?: string[];
+  [lang: string]: string[] | undefined;
 }
 
 export type LocalizedListValue =
   | string[]
   | TitleDto[]
   | LocalizedStringList
-  | TitleDto
+  | LocalizedStringMap
   | string
   | null
   | undefined;
@@ -70,6 +75,7 @@ export interface LocalTime {
 
 export type Role = 'SUPER_ADMIN' | 'BPM' | 'DOCTOR' | 'PATIENT' | 'SEO';
 export type PatientMood = 'SAD' | 'HAPPY' | 'TIRED' | 'CALM' | 'NORMAL';
+export type PatientGender = 'MALE' | 'FEMALE';
 
 export interface LoginRequest {
   email: string;
@@ -93,7 +99,6 @@ export interface RefreshTokenRequest {
 }
 
 export interface PasientRegisterDto {
-  id?: number;
   name: string;
   surname: string;
   age: number;
@@ -143,8 +148,9 @@ export interface PasientRegisterEntity {
   moodUpdatedDate?: string;
   profileImageUrl?: string;
   registrationImageUrl?: string;
-  status?: string;
-  language?: string;
+  status?: ProfileStatus | string;
+  language?: ProfileLanguage | string;
+  gender?: PatientGender;
   twoFactorEnabled?: boolean;
   appointments?: AppointmentEntity[];
   verified?: boolean;
@@ -553,22 +559,20 @@ export interface DoctorRegisterDto {
 export interface DoctorDto {
   id?: number;
   username?: string;
-  fullName?: string | TitleDto;
-  name?: string | TitleDto;
-  surname?: string | TitleDto;
-  title?: string | TitleDto;
-  major?: string | TitleDto;
-  university?: string | TitleDto;
-  price?: number;
+  fullName?: LocalizedText;
+  name?: LocalizedText;
+  surname?: LocalizedText;
+  title?: LocalizedText;
+  major?: LocalizedText;
+  university?: LocalizedText;
+  bio?: LocalizedText;
   experienceYear?: number;
-  rating?: number;
-  bio?: string | TitleDto;
   imageUrl?: string;
   languages?: LocalizedListValue;
   education?: LocalizedListValue;
   certificates?: LocalizedListValue;
   specializations?: LocalizedListValue;
-  trainings?: LocalizedListValue;
+  trainings?: string[];
 }
 
 export interface DoctorPriceDto {
@@ -609,32 +613,39 @@ export interface DoctorPriceRequest {
 export interface DoctorResponseDto {
   id?: number;
   username?: string;
-  fullName?: string | TitleDto;
-  name?: string | TitleDto;
-  surname?: string | TitleDto;
+  name?: LocalizedText;
+  surname?: LocalizedText;
   profileImageUrl?: string;
-  bio?: string | TitleDto;
-  major?: string | TitleDto;
+  title?: LocalizedText;
+  bio?: LocalizedText;
+  major?: LocalizedText;
+  university?: LocalizedText;
+  education?: LocalizedListValue;
+  languages?: LocalizedListValue;
+  specializations?: LocalizedListValue;
+  certificates?: LocalizedListValue;
   prices?: DoctorPriceDto[];
 }
 
 export interface DoctorEntity {
   id?: number;
   username?: string;
-  name?: string;
-  surname?: string;
-  university?: string;
-  major?: string | TitleDto;
+  name?: LocalizedText;
+  surname?: LocalizedText;
+  title?: LocalizedText;
+  major?: LocalizedText;
+  university?: LocalizedText;
+  bio?: LocalizedText;
   imageURl?: string;
-  bio?: string | TitleDto;
   experienceYear?: number;
   profileImageUrl?: string;
   email?: string;
   password?: string;
   role?: Role;
-  languages?: string[];
-  education?: string[];
-  specializations?: string[];
+  languages?: LocalizedListValue;
+  education?: LocalizedListValue;
+  certificates?: LocalizedListValue;
+  specializations?: LocalizedListValue;
   trainings?: string[];
   prices?: DoctorPriceEntity[];
 }

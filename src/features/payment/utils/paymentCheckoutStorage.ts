@@ -32,6 +32,7 @@ export const savePendingPaymentCheckout = (payload: PendingPaymentCheckout): voi
 export const getPendingPaymentCheckout = (options?: {
   appointmentId?: number;
   patientId?: number;
+  doctorId?: number;
 }): PendingPaymentCheckout | null => {
   if (!isBrowserStorageAvailable()) return null;
 
@@ -78,6 +79,14 @@ export const getPendingPaymentCheckout = (options?: {
       return null;
     }
 
+    // If caller scopes lookup to a particular psychologist, ensure it matches
+    if (
+      options?.doctorId !== undefined &&
+      parsed.doctorId !== options.doctorId
+    ) {
+      return null;
+    }
+
     const { savedAt: _ignored, ...checkout } = parsed as StoredCheckoutRecord;
     void _ignored;
     return checkout;
@@ -120,6 +129,20 @@ export const clearPendingPaymentCheckout = (): void => {
   if (!isBrowserStorageAvailable()) return;
   try {
     window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+};
+
+export const clearPendingPaymentCheckoutIfMatches = (appointmentId: number): void => {
+  if (!isBrowserStorageAvailable()) return;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Partial<StoredCheckoutRecord> | null;
+    if (parsed && parsed.appointmentId === appointmentId) {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
   } catch {
     // Ignore storage errors
   }

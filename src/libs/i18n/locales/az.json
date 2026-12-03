@@ -486,7 +486,11 @@
       "recommendedExpertsSubtitle": "Psixoloji rifahınız üçün ən uyğun mütəxəssislər",
       "viewAllExperts": "Bütün mütəxəssislər",
       "showAllHistory": "Bütün tarixçəni göstər",
-      "hideHistory": "Daha az göstər"
+      "hideHistory": "Daha az göstər",
+      "pendingPayment": "Ödəniş gözlənilir",
+      "completePayment": "Ödənişi tamamla",
+      "cancelPending": "Ləğv et",
+      "cancelPendingFailed": "Seansı ləğv etmək mümkün olmadı. Zəhmət olmasa yenidən cəhd edin."
     },
     "sessionCall": {
       "connecting": "Seansa qoşulur...",
@@ -749,28 +753,182 @@
   },
   "aboutPage": {
     "badge": "HAQQIMIZDA",
-    "title": "ETİBAR EDƏ BİLƏCƏYİNİZ PEŞƏKAR VƏ İXTİSASLAŞMIŞ RƏQƏMSAL PSİXOLOGİYA PLATFORMASI",
-    "intro": "Sağlam düşüncə tərzi və daxili balans insanların psixoloji sağlamlığını və həyat keyfiyyətini müəyyən edir. Peşəkar komandamız gündəlik həyatın çətinlikləri ilə üzləşən, daxili rahatlığını bərpa etmək, yaxud özünü daha dərindən kəşf etmək istəyən fərdlərə ən etibarlı online seans dəstəyini təqdim etmək üçün çalışır. Emosional və psixoloji rifahınızı inkişaf etdirməniz üçün müasir rəqəmsal mühitdə yanınızdayıq.",
+    "title": "İstənilən yerdən, istənilən vəziyyətdə etibar edə biləcəyiniz peşəkar onlayn psixologiya platforması",
+    "intro": "NexusMind MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır. Biz insanlara öz rahat mühitlərindən ayrılmadan — evdə, işdə və ya səfərdə olarkən — etibarlı, məxfi və sistemli psixoloji xidmətlərdən yararlanmaq imkanı yaradırıq.",
     "teamImageAlt": "NexusMind peşəkar komandası",
-    "teamImageLabel": "Komandamızın şəkli",
-    "teamImageHint": "Komanda şəkli sahəsi",
-    "missionTitle": "1. MİSSİYAMIZ",
-    "missionDesc": "Fərdlərə həyatın müxtəlif mərhələlərində peşəkar psixoloji bələdçilik etmək, rəqəmsal texnologiyaların gücü ilə psixi sağlamlıq xidmətlərini hər kəs üçün əlçatan etmək. Biz həyat boyu inkişaf və daxili harmoniya prinsipi ilə psixososial rifahın yaxşılaşdırılması üçün çalışırıq.",
-    "visionTitle": "2. VİZYONUMUZ",
+    "whoWeAre": {
+      "title": "Biz Kimik?",
+      "desc": "NexusMind MMC rəqəmsal psixologiya sahəsində beynəlxalq standartlara əsaslanan, rəsmi dövlət qeydiyyatından keçmiş və əqli mülkiyyət hüquqları qorunan innovativ platformadır. Biz peşəkar mütəxəssis təcrübəsini müasir texnologiyalarla (o cümlədən VR konsultasiya imkanları ilə) birləşdirərək fərdlər və təşkilatlar üçün əlçatan rəqəmsal ekosistem qurmuşuq.",
+      "advantagesTitle": "Platformamızın əsas infrastruktur üstünlükləri:",
+      "items": [
+        {
+          "title": "Sərhədsiz və rahat giriş",
+          "desc": "Dünyanın hər yerindən, istənilən cihaz vasitəsilə və istənilən vəziyyətdə rahat qoşulma imkanı."
+        },
+        {
+          "title": "3 dildə tam ekosistem",
+          "desc": "Azərbaycan, İngilis və Rus dillərində resurslar, elmi-praktik mənbələr və çoxvalyutalı ödəniş sistemi."
+        },
+        {
+          "title": "Sürətli və təhlükəsiz ödəniş",
+          "desc": "E-Point ödəniş sistemi ilə tam inteqrasiya olunmuş şəffaf və rahat əməliyyat infrastrukturu."
+        },
+        {
+          "title": "Tam hüquqi və etik zəmanət",
+          "desc": "Bütün hüquqi prinsiplərə, məlumatların məxfiliyi standartlarına və peşəkar etik kodekslərə ciddi riayət edən rəsmi korporativ fəaliyyət."
+        }
+      ]
+    },
+    "services": {
+      "title": "Xidmətlərimiz (Tam Onlayn Formatda)",
+      "intro": "Strateji tərəfdaşlığımız və peşəkar mütəxəssis bazamız sayəsində ənənəvi psixologiya mərkəzlərində təqdim olunan geniş spektrli xidmətləri tam onlayn formatda istifadəçilərimiz üçün əlçatan edirik:",
+      "items": [
+        {
+          "title": "Fərdi konsultasiya və psixoterapiya",
+          "desc": "Şəxsi çətinliklər, emosional gərginlik, özünüdərk və daxili balansın bərpası üzrə təkbətək peşəkar dəstək."
+        },
+        {
+          "title": "Uşaq və yeniyetmə terapiyası",
+          "desc": "İnkişaf mərhələlərinə uyğun emosional, davranış və adaptasiya dəstəyi."
+        },
+        {
+          "title": "Psixoloji qiymətləndirmə və psixoloji diaqnostika",
+          "desc": "Elmi əsaslı metodikalarla fərdi psixoloji vəziyyətin və ehtiyacların peşəkar təhlili."
+        },
+        {
+          "title": "Ailə və cütlük terapiyası",
+          "desc": "Münasibətlərdə ünsiyyətin gücləndirilməsi, böhranların həlli və sağlam ailə dinamikasının qurulması."
+        },
+        {
+          "title": "Cinsi terapiya",
+          "desc": "Məxfilik və peşəkar etika çərçivəsində intim və münasibət yönümlü çətinliklərin həlli."
+        },
+        {
+          "title": "Karyera konsultasiyası",
+          "desc": "Peşə seçimi, karyera planlaması, tükənmişlik sindromu və peşəkar inkişaf istiqamətlərinin müəyyənləşdirilməsi."
+        },
+        {
+          "title": "Korporativ konsultasiya",
+          "desc": "Şirkətlər və komandalar üçün iş mühitində psixoloji rifahın artırılması və məhsuldarlığın dəstəklənməsi."
+        },
+        {
+          "title": "Qrup terapiyaları",
+          "desc": "Oxşar təcrübə və məqsədləri bölüşən iştirakçılar üçün mütəxəssis nəzarətində strukturlaşdırılmış qrup seansları."
+        },
+        {
+          "title": "Təlim",
+          "desc": "Psixoloji savadlılıq, emosional zəka və şəxsi inkişaf mövzularında praktiki onlayn proqramlar."
+        },
+        {
+          "title": "Superviziya",
+          "desc": "Psixoloqlar və sahə mütəxəssisləri üçün peşəkar təcrübə mübadiləsi və keys təhlili dəstəyi."
+        }
+      ]
+    },
+    "partnership": {
+      "overline": "STRATEJİ ORTAQLIQ",
+      "title": "Strateji Ortaqlıq: Bakı Psixologiya Mərkəzi (BPM) ilə Əməkdaşlığımız",
+      "intro": "Bakı Psixologiya Mərkəzi (BPM) ilə strateji ortaqlığımız NexusMind-ın peşəkar keyfiyyət standartlarını və xidmət dərinliyini gücləndirən əsas dayaqdır. Bu əməkdaşlıq sayəsində:",
+      "items": [
+        {
+          "title": "Təcrübə və texnologiya birləşir",
+          "desc": "BPM-in klinik və praktik psixologiya təcrübəsi NexusMind-ın müasir rəqəmsal infrastrukturu ilə vəhdət təşkil edir."
+        },
+        {
+          "title": "Geniş xidmət spektri onlayn mühitə daşınır",
+          "desc": "Fərdi, ailə, uşaq, korporativ konsultasiyadan tutmuş təlim və superviziyaya qədər bütün peşəkar xidmətlər məkan məhdudiyyəti olmadan təqdim olunur."
+        },
+        {
+          "title": "Yüksək peşəkar nəzarət təmin edilir",
+          "desc": "Hər bir seans və proqram beynəlxalq etik standartlara və sübuta əsaslanan yanaşmalara uyğun şəkildə həyata keçirilir."
+        }
+      ]
+    },
+    "missionVisionTitle": "Missiyamız və Vizyonumuz",
+    "missionTitle": "Missiyamız",
+    "missionDesc": "Fərdlərə həyatın müxtəlif mərhələlərində peşəkar psixoloji bələdçilik etmək, rəqəmsal texnologiyaların gücü ilə keyfiyyətli psixoloji xidmətləri hər kəs üçün — harada olmasından asılı olmayaraq — əlçatan etmək. Biz hüquqi şəffaflıq, etik məsuliyyət və daxili harmoniya prinsipi ilə fərdi və korporativ rifahın yüksəldilməsi üçün çalışırıq.",
+    "visionTitle": "Vizyonumuz",
     "visionItems": [
-      "Beynəlxalq standartlara uyğun və sübuta əsaslanan xidmətləri əlçatan etmək.",
-      "Cəmiyyətdə psixi sağlamlıq üzrə maarifləndirmə və psixososial rifahın dəstəklənməsində aktiv rol oynamaq.",
-      "Mütəxəssislərin peşəkar inkişafını və təcrübə mübadiləsini dəstəkləmək."
+      {
+        "title": "Beynəlxalq standartlara uyğun və sübuta əsaslanan xidmətlər",
+        "desc": "Qlobal rəqəmsal standartlarla fərdi və təşkilati ehtiyaclara cavab verən dayanıqlı onlayn psixologiya ekosistemi qurmaq."
+      },
+      {
+        "title": "Cəmiyyətdə maarifləndirmə",
+        "desc": "Psixoloji sağlamlıq, emosional savadlılıq və psixososial rifah üzrə elmi və praktik maarifləndirmədə aktiv rol oynamaq."
+      },
+      {
+        "title": "Peşəkar ekosistem və inkişaf",
+        "desc": "Mütəxəssislərin peşəkar inkişafını, superviziya və təcrübə mübadiləsini rəqəmsal mühitdə dəstəkləmək."
+      }
     ],
-    "differenceTitle": "Fərqimiz nədir?",
+    "differenceTitle": "Fərqimiz Nədir?",
     "differenceItems": [
-      "Güvənli və rahat online mühit",
-      "Etik kodekslərə sadiqlik və məxfilik",
-      "Peşəkar və ixtisaslı komanda",
-      "Fərdi yanaşma",
-      "Müasir rəqəmsal standartlar"
+      {
+        "title": "İstənilən yerdən və vəziyyətdən qoşulma rahatlığı",
+        "desc": "Yol və zaman itkisi olmadan, özünüzü ən rahat hiss etdiyiniz məkandan peşəkar dəstək almaq imkanı."
+      },
+      {
+        "title": "Güvənli, məxfi və hüquqi əsaslı mühit",
+        "desc": "Bütün hüquqi prinsiplərə, məlumat təhlükəsizliyinə və etik kodekslərə tam uyğunluq."
+      },
+      {
+        "title": "3 dildə resurs, mənbə və valyuta sistemi",
+        "desc": "AZ / EN / RU dillərində vahid xidmət və ödəniş rahatlığı."
+      },
+      {
+        "title": "E-Point inteqrasiyası",
+        "desc": "Müasir və təhlükəsiz rəqəmsal ödəniş infrastrukturu."
+      },
+      {
+        "title": "BPM tərəfdaşlığı və peşəkar kadr bazası",
+        "desc": "İxtisaslaşmış psixoloqlar və multidissiplinar texnologiya komandasının birgə fəaliyyəti."
+      },
+      {
+        "title": "Müasir rəqəmsal və VR standartları",
+        "desc": "Rəqəmsal konsultasiya alətləri və VR simulyasiya həlləri ilə yenilikçi yanaşma."
+      }
     ],
-    "ctaStart": "İndi başla"
+    "achievements": {
+      "title": "Uğurlarımız və Tanınmalarımız",
+      "items": [
+        {
+          "date": "Fevral 2026",
+          "title": "IDEALISE 1.0",
+          "desc": "ADNSU və İRİA-nın təşkilatçılığı ilə keçirilən startap inkubasiya proqramında 1-ci yer və 5,000 AZN qrant."
+        },
+        {
+          "date": "İyul 2026",
+          "title": "Rəsmi Hüquqi Status və Əqli Mülkiyyət",
+          "desc": "NexusMind MMC kimi rəsmi qeydiyyatdan keçmiş, hüquqi bazası formalaşdırılmış və Əqli Mülkiyyət Agentliyi tərəfindən platforma üçün Müəlliflik Hüququnun Qeydiyyatı Şəhadətnaməsi əldə edilmişdir."
+        },
+        {
+          "date": "Avqust 2026",
+          "title": "11-ci İstanbul Beynəlxalq İxtiralar Sərgisi — ISIF",
+          "desc": "Əqli mülkiyyət qeydiyyatı əsasında ADNSU-nu beynəlxalq sərgidə təmsil etmək hüququ."
+        },
+        {
+          "date": "Sentyabr 2026",
+          "title": "QS Reimagine Education Awards & Conference 2026",
+          "desc": "NexusMind üçün beynəlxalq Tanınma Sertifikatı (Certificate of Recognition)."
+        },
+        {
+          "date": "2026",
+          "title": "Qlobal Forum və Ekosistem İştirakı",
+          "desc": "Global Future Forum seçim mərhələsi və müsahibəsi, eləcə də beynəlxalq innovasiya təşəbbüslərində iştirak."
+        }
+      ]
+    },
+    "channels": {
+      "title": "Rəsmi Kanallarımız və Bizimlə Əlaqə",
+      "desc": "Dünyanın istənilən nöqtəsindən platformamıza qoşulmaq, mütəxəssislərimizlə seans planlamaq və yeniliklərimizi izləmək üçün rəsmi hesablarımızdan yararlana bilərsiniz:",
+      "instagramLabel": "Instagram",
+      "instagramHandle": "@nexusmind",
+      "linkedinLabel": "LinkedIn",
+      "linkedinHandle": "NexusMind MMC"
+    },
+    "ctaStart": "İndi başla",
+    "ctaServices": "Xidmətlərə keçid"
   },
   "faqPage": {
     "badge": "Kömək mərkəzi",
@@ -866,7 +1024,10 @@
     "retrying": "Ödənişə yönləndirilir...",
     "retryFailed": "Ödənişi yenidən başlatmaq mümkün olmadı. Zəhmət olmasa bir az sonra cəhd edin.",
     "stillPendingTitle": "Ödəniş təsdiqi gözlənilir",
-    "stillPendingSubtitle": "Ödənişiniz hələ də bank tərəfindən emal olunur. Bir neçə saniyə sonra statusu yeniləyin."
+    "stillPendingSubtitle": "Ödənişiniz hələ də bank tərəfindən emal olunur. Bir neçə saniyə sonra statusu yeniləyin.",
+    "abandonedSlotReleased": "Tamamlanmamış ödəniş ləğv edildi və seçdiyiniz vaxt yenidən təqvimdə azad olundu.",
+    "cancelBooking": "Rezervi ləğv et və vaxtı azad et",
+    "cancellingBooking": "Rezerv ləğv edilir..."
   },
   "termsPage": {
     "metaTitle": "İstifadə şərtləri və qaydaları | NexusMind",

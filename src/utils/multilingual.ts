@@ -1,4 +1,4 @@
-import type { LocalizedListValue, TitleDto } from '@/api/types';
+import type { LocalizedListValue, LocalizedText, TitleDto } from '@/api/types';
 
 export type SupportedLang = 'az' | 'en' | 'ru';
 
@@ -14,12 +14,33 @@ export function normalizeLang(language?: string | null): SupportedLang {
   return 'az';
 }
 
+const getRecordValueForLang = (
+  record: Record<string, unknown>,
+  lang: SupportedLang
+): unknown => {
+  if (lang in record && record[lang] !== undefined && record[lang] !== null) {
+    return record[lang];
+  }
+  const upper = lang.toUpperCase();
+  if (upper in record && record[upper] !== undefined && record[upper] !== null) {
+    return record[upper];
+  }
+
+  for (const [key, val] of Object.entries(record)) {
+    if (val !== undefined && val !== null && key.trim().slice(0, 2).toLowerCase() === lang) {
+      return val;
+    }
+  }
+
+  return undefined;
+};
+
 /**
  * Safely extracts a localized string from a field that may be either
- * a plain string or a TitleDto object ({ az?: string, en?: string, ru?: string }).
+ * a plain string or a localized map / TitleDto ({ az?: string, en?: string, ru?: string, ... }).
  */
 export function getLocalizedTitle(
-  title?: string | TitleDto | null,
+  title?: LocalizedText | TitleDto | null,
   lang: SupportedLang | string = 'az',
   fallback: string = ''
 ): string {
@@ -31,16 +52,24 @@ export function getLocalizedTitle(
   }
 
   if (typeof title === 'object') {
+    const record = title as Record<string, unknown>;
     const targetLang = normalizeLang(lang);
-    const directVal = title[targetLang];
+    const directVal = getRecordValueForLang(record, targetLang);
     if (typeof directVal === 'string' && directVal.trim().length > 0) {
       return directVal.trim();
     }
 
     for (const fallbackLang of LANG_FALLBACK_ORDER) {
-      const candidate = title[fallbackLang];
+      if (fallbackLang === targetLang) continue;
+      const candidate = getRecordValueForLang(record, fallbackLang);
       if (typeof candidate === 'string' && candidate.trim().length > 0) {
         return candidate.trim();
+      }
+    }
+
+    for (const val of Object.values(record)) {
+      if (typeof val === 'string' && val.trim().length > 0) {
+        return val.trim();
       }
     }
   }
@@ -59,7 +88,7 @@ const normalizeRawList = (raw: unknown, lang: SupportedLang): string[] => {
   if (Array.isArray(raw)) {
     const result: string[] = [];
     for (const item of raw) {
-      const text = getLocalizedTitle(item as string | TitleDto | null | undefined, lang, '');
+      const text = getLocalizedTitle(item as LocalizedText | null | undefined, lang, '');
       if (text) {
         result.push(text);
       }
@@ -73,7 +102,7 @@ const normalizeRawList = (raw: unknown, lang: SupportedLang): string[] => {
 /**
  * Safely extracts a localized string array from a backend field that may be:
  * - a plain string[] or TitleDto[]
- * - a localized object { az?: string[], en?: string[], ru?: string[] } (or empty {})
+ * - a localized map { az?: string[], en?: string[], ru?: string[], ... } (or empty {})
  * - a single string or TitleDto
  * - null / undefined
  */
@@ -91,16 +120,26 @@ export function getLocalizedList(
 
   if (typeof value === 'object') {
     const record = value as Record<string, unknown>;
-    const directList = normalizeRawList(record[targetLang], targetLang);
+    const directList = normalizeRawList(getRecordValueForLang(record, targetLang), targetLang);
     if (directList.length > 0) {
       return directList;
     }
 
     for (const fallbackLang of LANG_FALLBACK_ORDER) {
       if (fallbackLang === targetLang) continue;
-      const fallbackList = normalizeRawList(record[fallbackLang], targetLang);
+      const fallbackList = normalizeRawList(
+        getRecordValueForLang(record, fallbackLang),
+        targetLang
+      );
       if (fallbackList.length > 0) {
         return fallbackList;
+      }
+    }
+
+    for (const val of Object.values(record)) {
+      const anyList = normalizeRawList(val, targetLang);
+      if (anyList.length > 0) {
+        return anyList;
       }
     }
   }

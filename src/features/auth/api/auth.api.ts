@@ -1,6 +1,7 @@
 import { apiClient } from '@/api/client';
 import type {
   LoginRequest,
+  DoctorLoginRequest,
   AuthResponse,
   PasientRegisterDto,
   ChangePasswordRequest,
@@ -115,7 +116,7 @@ export const authApi = {
     return response.data;
   },
 
-  doctorPanelLogin: async (data: AdminLoginRequest): Promise<AuthResponse> => {
+  doctorPanelLogin: async (data: DoctorLoginRequest): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/doctor-panel-login', data);
     return response.data;
   },
@@ -125,7 +126,7 @@ export const authApi = {
     return response.data;
   },
 
-  bpmLogin: async (data: LoginRequest): Promise<AuthResponse> => {
+  bpmLogin: async (data: AdminLoginRequest): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/bpm-login', data);
     return response.data;
   },

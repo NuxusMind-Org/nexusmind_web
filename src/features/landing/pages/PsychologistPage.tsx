@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, SmartImage } from '@/components';
@@ -8,11 +8,15 @@ import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { psychologists } from '../data/psychologists';
 import { PATHS } from '@/routes/paths';
+import { appointmentsApi } from '@/api/appointments.api';
 import { doctorsApi } from '@/api/doctors.api';
 import { paymentsApi } from '@/api/payments.api';
+import { getUserId } from '@/api/tokenManager';
 import {
+  clearPendingPaymentCheckoutIfMatches,
   extractPaymentOrderId,
   extractPaymentRedirectUrl,
+  getPendingPaymentCheckout,
   savePendingPaymentCheckout,
 } from '@/features/payment';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
@@ -37,8 +41,12 @@ export const PsychologistPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
-  const { bookSession } = useSessionStore();
+  const { bookSession, cancelSession } = useSessionStore();
   const { data: currentUser } = useCurrentUser();
+
+  const rawUserId = currentUser?.id ?? getUserId();
+  const currentUserId =
+    typeof rawUserId === 'number' && Number.isFinite(rawUserId) ? rawUserId : undefined;
 
   const userAge = currentUser?.age ? Number(currentUser.age) : undefined;
   const patientName =
@@ -70,6 +78,81 @@ export const PsychologistPage = () => {
   const [showPaymentModal, setShowPaymentModal] = useState<boolean>(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [calendarRefreshKey, setCalendarRefreshKey] = useState<number>(0);
+  const [abandonedNotice, setAbandonedNotice] = useState<string | null>(null);
+  const reconcilingAppointmentIdRef = useRef<number | null>(null);
+
+  // If the user redirected to e-point and returned here (via browser Back or refresh) without paying,
+  // verify the appointment is still PENDING_PAYMENT and release the slot immediately.
+  const reconcileAbandonedCheckout = useCallback(async () => {
+    if (!isAuthenticated) return;
+
+    const pendingCheckout = getPendingPaymentCheckout({
+      doctorId: psychologistId,
+      patientId: currentUserId,
+    });
+
+    if (
+      !pendingCheckout ||
+      pendingCheckout.outcome !== 'pending' ||
+      !pendingCheckout.redirectedToGatewayAt
+    ) {
+      return;
+    }
+
+    const { appointmentId } = pendingCheckout;
+    if (reconcilingAppointmentIdRef.current === appointmentId) return;
+    reconcilingAppointmentIdRef.current = appointmentId;
+
+    try {
+      const sessions = await appointmentsApi.getMyAppointments();
+      useSessionStore.setState({ sessions, loading: false, error: null });
+
+      // Clear any stale bfcache modal / spinner state on return
+      setIsProcessingPayment(false);
+      setShowPaymentModal(false);
+      setPendingBooking(null);
+      setPaymentError(null);
+
+      const matched = sessions.find((s) => s.id === appointmentId);
+
+      if (matched?.status === 'PENDING_PAYMENT') {
+        await cancelSession(appointmentId);
+        clearPendingPaymentCheckoutIfMatches(appointmentId);
+        setCalendarRefreshKey((prev) => prev + 1);
+        setAbandonedNotice(
+          t(
+            'payment.abandonedSlotReleased',
+            'Tamamlanmamış ödəniş ləğv edildi və seçdiyiniz vaxt yenidən təqvimdə azad olundu.'
+          )
+        );
+      } else {
+        // Already confirmed, cancelled, or no longer present on backend
+        clearPendingPaymentCheckoutIfMatches(appointmentId);
+        setCalendarRefreshKey((prev) => prev + 1);
+      }
+    } catch (err) {
+      console.warn('Failed to reconcile abandoned checkout appointment:', err);
+    } finally {
+      if (reconcilingAppointmentIdRef.current === appointmentId) {
+        reconcilingAppointmentIdRef.current = null;
+      }
+    }
+  }, [cancelSession, currentUserId, isAuthenticated, psychologistId, t]);
+
+  useEffect(() => {
+    void reconcileAbandonedCheckout();
+  }, [reconcileAbandonedCheckout]);
+
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        void reconcileAbandonedCheckout();
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [reconcileAbandonedCheckout]);
 
   useEffect(() => {
     setShowCalendar(Boolean((location.state as { autoOpenBooking?: boolean } | null)?.autoOpenBooking));
@@ -181,11 +264,24 @@ export const PsychologistPage = () => {
   };
 
   // Called when user clicks "Ləğv et" (Cancel) on the pop up card
-  // Cancels the session purchase order immediately before any backend call
-  const handleCancelPaymentModal = () => {
+  // Releases any PENDING_PAYMENT appointment already created (e.g. if payments/start failed)
+  const handleCancelPaymentModal = async () => {
+    if (isProcessingPayment) return;
+
+    const orphanedAppointmentId = pendingBooking?.appointmentId;
     setShowPaymentModal(false);
     setPendingBooking(null);
     setPaymentError(null);
+
+    if (typeof orphanedAppointmentId === 'number') {
+      try {
+        await cancelSession(orphanedAppointmentId);
+        clearPendingPaymentCheckoutIfMatches(orphanedAppointmentId);
+        setCalendarRefreshKey((prev) => prev + 1);
+      } catch (err) {
+        console.warn('Could not cancel unpaid appointment on modal close:', err);
+      }
+    }
   };
 
   // Called when user clicks "Ödənişə keç" (Checkout) on the pop up card
@@ -249,6 +345,7 @@ export const PsychologistPage = () => {
           currency: effectiveCurrency,
           description,
           createdAt: new Date().toISOString(),
+          ...(redirectUrl ? { redirectedToGatewayAt: new Date().toISOString() } : {}),
           outcome: 'pending',
         });
       }
@@ -386,6 +483,23 @@ export const PsychologistPage = () => {
             {/* Right Column */}
             <div className="w-full lg:w-[350px] xl:w-[400px] flex flex-col gap-6 sticky top-28">
 
+              {abandonedNotice && (
+                <div className="bg-cyan-500/15 border border-cyan-400/35 rounded-xl p-4 text-xs sm:text-[13px] text-cyan-100 flex items-start justify-between gap-3 backdrop-blur-md">
+                  <div className="flex items-start gap-2.5">
+                    <AppIcon icon="lucide:info" size={16} className="text-cyan-300 shrink-0 mt-0.5" />
+                    <span>{abandonedNotice}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAbandonedNotice(null)}
+                    aria-label={t('common.close', 'Bağla')}
+                    className="text-cyan-200/70 hover:text-white transition-colors cursor-pointer shrink-0"
+                  >
+                    <AppIcon icon="lucide:x" size={15} />
+                  </button>
+                </div>
+              )}
+
               {/* Interactive Calendar or Summary Booking Box */}
               {showCalendar ? (
                 <div className="flex flex-col gap-4">
@@ -393,6 +507,7 @@ export const PsychologistPage = () => {
                     <CalendarWidget
                       psychologistId={psych.id}
                       psychologistName={psych.name}
+                      refreshKey={calendarRefreshKey}
                       onBack={() => setShowCalendar(false)}
                       onConfirm={handleSelectSession}
                     />

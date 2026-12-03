@@ -98,6 +98,7 @@ export const SmartImage = ({
         alt={alt}
         decoding={decoding}
         data-critical-image={critical ? 'true' : undefined}
+        data-route-loading={critical && !isLoaded ? 'true' : undefined}
         onLoad={handleLoad}
         onError={handleError}
         className={`${className} transition-opacity duration-300 ${

@@ -23,8 +23,18 @@ import { ExpertCard } from '@/features/experts/components/ExpertCard';
 import { ExpertCardGridSkeleton } from '@/features/experts/components/ExpertCardSkeleton';
 import { SessionListSkeleton } from '../components/SessionListSkeleton';
 import { doctorsApi } from '@/api/doctors.api';
-import { mapDoctorToPsychologist } from '@/utils/mappers';
+import { paymentsApi } from '@/api/payments.api';
+import type { AppointmentDto, DoctorPriceResponse } from '@/api/types';
+import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
 import { normalizeLang } from '@/utils/multilingual';
+import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
+import {
+  clearPendingPaymentCheckoutIfMatches,
+  extractPaymentOrderId,
+  extractPaymentRedirectUrl,
+  getPendingPaymentCheckout,
+  savePendingPaymentCheckout,
+} from '@/features/payment';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 
 export const SessionsPage = () => {
@@ -35,13 +45,22 @@ export const SessionsPage = () => {
   const [showAllPastSessions, setShowAllPastSessions] = useState(false);
   const [recommendedExperts, setRecommendedExperts] = useState<Psychologist[]>([]);
   const [loadingExperts, setLoadingExperts] = useState(true);
-  const { sessions, loading, fetchSessions } = useSessionStore();
+  const [cancellingSessionId, setCancellingSessionId] = useState<number | null>(null);
+  const [payingSessionId, setPayingSessionId] = useState<number | null>(null);
+  const [sessionActionError, setSessionActionError] = useState<string | null>(null);
+  const { sessions, loading, fetchSessions, cancelSession } = useSessionStore();
+  const { data: currentUser } = useCurrentUser();
+  const userAge = currentUser?.age ? Number(currentUser.age) : undefined;
+  const patientName =
+    [currentUser?.name, currentUser?.surname].filter(Boolean).join(' ') ||
+    currentUser?.email ||
+    t('payment.patient', 'Pasient');
 
   useEffect(() => {
     fetchSessions();
   }, [fetchSessions]);
 
-  // Fetch recommended experts (from DB or fallback)
+  // Fetch recommended experts (from DB or fallback) along with dynamic prices
   useEffect(() => {
     let isMounted = true;
     const fetchExperts = async () => {
@@ -50,14 +69,38 @@ export const SessionsPage = () => {
         const doctors = await doctorsApi.getAll();
         if (isMounted && doctors && doctors.length > 0) {
           const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
-          const mapped = doctors.map((doc) => mapDoctorToPsychologist(doc, currentLang));
-          const topFour = mapped.slice(0, 4);
-          const testDoctor = mapped.find((doc) => doc.id === 2);
-          if (testDoctor && !topFour.some((doc) => doc.id === 2)) {
-            setRecommendedExperts([...topFour.slice(0, 3), testDoctor]);
-          } else {
-            setRecommendedExperts(topFour);
+          const topFourDocs = doctors.slice(0, 4);
+          const testDoctorDoc = doctors.find((doc) => doc.id === 2);
+          const selectedDocs =
+            testDoctorDoc && !topFourDocs.some((doc) => doc.id === 2)
+              ? [...topFourDocs.slice(0, 3), testDoctorDoc]
+              : topFourDocs;
+
+          const priceResults = await Promise.allSettled(
+            selectedDocs.map(async (doc) => {
+              if (!doc.id) return null;
+              let prices = await doctorsApi.getPrices(doc.id, userAge);
+              if ((!prices || prices.length === 0) && userAge !== undefined) {
+                prices = await doctorsApi.getPrices(doc.id);
+              }
+              return { id: doc.id, price: resolveDoctorPrice(prices, userAge) };
+            })
+          );
+
+          if (!isMounted) return;
+
+          const priceMap = new Map<number, DoctorPriceResponse | null>();
+          for (const result of priceResults) {
+            if (result.status === 'fulfilled' && result.value) {
+              priceMap.set(result.value.id, result.value.price);
+            }
           }
+
+          setRecommendedExperts(
+            selectedDocs.map((doc) =>
+              mapDoctorToPsychologist(doc, currentLang, doc.id ? priceMap.get(doc.id) : null)
+            )
+          );
         } else if (isMounted) {
           setRecommendedExperts(psychologists.slice(0, 4));
         }
@@ -76,7 +119,7 @@ export const SessionsPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [i18n.resolvedLanguage, i18n.language]);
+  }, [i18n.resolvedLanguage, i18n.language, userAge]);
 
   // Periodically refresh current time every 30 seconds
   useEffect(() => {
@@ -88,6 +131,127 @@ export const SessionsPage = () => {
   }, []);
 
   const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
+
+  const handleCancelPendingSession = async (appointmentId?: number) => {
+    if (typeof appointmentId !== 'number') return;
+    setCancellingSessionId(appointmentId);
+    setSessionActionError(null);
+    try {
+      await cancelSession(appointmentId);
+      clearPendingPaymentCheckoutIfMatches(appointmentId);
+    } catch (err) {
+      console.error('Failed to cancel pending payment session:', err);
+      setSessionActionError(
+        t(
+          'webapp.sessions.cancelPendingFailed',
+          'Seansı ləğv etmək mümkün olmadı. Zəhmət olmasa yenidən cəhd edin.'
+        )
+      );
+    } finally {
+      setCancellingSessionId(null);
+    }
+  };
+
+  const handleCompletePendingPayment = async (session: AppointmentDto) => {
+    if (typeof session.id !== 'number') return;
+    setPayingSessionId(session.id);
+    setSessionActionError(null);
+
+    try {
+      const storedCheckout = getPendingPaymentCheckout({
+        appointmentId: session.id,
+        patientId: currentUser?.id,
+      });
+
+      let amount = storedCheckout?.amount;
+      let currency = storedCheckout?.currency ?? 'AZN';
+      let durationMinutes = storedCheckout?.durationMinutes ?? 45;
+      let sessionsType = storedCheckout?.sessionsType ?? 'INDIVIDUAL';
+
+      if ((amount === undefined || !Number.isFinite(amount)) && typeof session.doctorId === 'number') {
+        try {
+          let prices = await doctorsApi.getPrices(session.doctorId, userAge);
+          if ((!prices || prices.length === 0) && userAge !== undefined) {
+            prices = await doctorsApi.getPrices(session.doctorId);
+          }
+          const resolvedPrice = resolveDoctorPrice(prices, userAge);
+          if (resolvedPrice?.amount !== undefined) {
+            amount = resolvedPrice.amount;
+          }
+          if (resolvedPrice?.currency) {
+            currency = resolvedPrice.currency;
+          }
+          durationMinutes = resolvedPrice?.durationMin ?? resolvedPrice?.durationMax ?? 45;
+          sessionsType =
+            resolvedPrice?.sessionType?.toUpperCase() === 'COUPLE' ? 'COUPLE' : 'INDIVIDUAL';
+        } catch (priceErr) {
+          console.warn('Could not fetch doctor price for pending session payment:', priceErr);
+        }
+      }
+
+      const finalAmount = Number(amount ?? 50);
+      const docName = storedCheckout?.doctorName || session.doctorName || psychologists[0].name;
+      const formattedDate = formatSessionDate(session.appointmentDate, sessionLang);
+      const timeOnly = formatSessionTime(session.appointmentTime, session.appointmentDate);
+      const description =
+        storedCheckout?.description ||
+        `Seans: ${formattedDate}, ${timeOnly}, Həkim: ${docName}, Pasient: ${patientName}`;
+
+      const paymentResponse = await paymentsApi.start({
+        appointmentId: session.id,
+        amount: finalAmount,
+        description,
+      });
+
+      const orderId = extractPaymentOrderId(paymentResponse);
+      const redirectUrl = extractPaymentRedirectUrl(paymentResponse);
+
+      savePendingPaymentCheckout({
+        appointmentId: session.id,
+        orderId,
+        doctorId: storedCheckout?.doctorId ?? session.doctorId ?? 0,
+        doctorName: docName,
+        doctorTitle: storedCheckout?.doctorTitle,
+        doctorImage: storedCheckout?.doctorImage ?? session.doctorProfileImageUrl,
+        patientId: currentUser?.id,
+        patientName: storedCheckout?.patientName ?? patientName,
+        appointmentDate: storedCheckout?.appointmentDate ?? session.appointmentDate ?? '',
+        appointmentTime: storedCheckout?.appointmentTime ?? session.appointmentTime ?? '',
+        mode: storedCheckout?.mode ?? session.mode ?? 'VIDEO_CALL',
+        durationMinutes,
+        sessionsType,
+        amount: finalAmount,
+        currency,
+        description,
+        createdAt: new Date().toISOString(),
+        ...(redirectUrl ? { redirectedToGatewayAt: new Date().toISOString() } : {}),
+        outcome: 'pending',
+      });
+
+      if (redirectUrl) {
+        window.location.assign(redirectUrl);
+      } else {
+        const query = new URLSearchParams({
+          appointmentId: String(session.id),
+          amount: String(finalAmount),
+          currency,
+        });
+        if (orderId) {
+          query.set('orderId', orderId);
+        }
+        navigate(`${PATHS.PAYMENT_RESULT}?${query.toString()}`);
+      }
+    } catch (err) {
+      console.error('Failed to resume payment for pending session:', err);
+      setSessionActionError(
+        t(
+          'payment.retryFailed',
+          'Ödənişi yenidən başlatmaq mümkün olmadı. Zəhmət olmasa bir az sonra cəhd edin.'
+        )
+      );
+      setPayingSessionId(null);
+    }
+  };
 
   const getModeLabel = (mode?: string) => {
     switch (mode) {
@@ -197,6 +361,23 @@ export const SessionsPage = () => {
             </span>
           </h2>
 
+          {sessionActionError && (
+            <div className="bg-rose-500/15 border border-rose-500/35 rounded-2xl p-3.5 text-xs sm:text-sm text-rose-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <AppIcon icon="lucide:alert-circle" size={16} className="text-rose-400 shrink-0" />
+                <span>{sessionActionError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSessionActionError(null)}
+                aria-label={t('common.close', 'Bağla')}
+                className="text-rose-200/70 hover:text-white transition-colors cursor-pointer shrink-0"
+              >
+                <AppIcon icon="lucide:x" size={15} />
+              </button>
+            </div>
+          )}
+
           {loading ? (
             <SessionListSkeleton />
           ) : upcomingSessions.length > 0 ? (
@@ -283,14 +464,39 @@ export const SessionsPage = () => {
                       </div>
 
                       {isPendingPayment ? (
-                        <button
-                          type="button"
-                          disabled
-                          className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap bg-amber-500/15 text-amber-200/90 border border-amber-500/30 cursor-not-allowed opacity-80"
-                        >
-                          <AppIcon icon="lucide:credit-card" size={16} />
-                          <span>{t('webapp.sessions.pendingPayment', 'Ödəniş gözlənilir')}</span>
-                        </button>
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            disabled={
+                              cancellingSessionId === session.id || payingSessionId === session.id
+                            }
+                            onClick={() => void handleCompletePendingPayment(session)}
+                            className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {payingSessionId === session.id ? (
+                              <div className="w-4 h-4 border-2 border-amber-200/30 border-t-amber-200 rounded-full animate-spin" />
+                            ) : (
+                              <AppIcon icon="lucide:credit-card" size={16} />
+                            )}
+                            <span>{t('webapp.sessions.completePayment', 'Ödənişi tamamla')}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={
+                              cancellingSessionId === session.id || payingSessionId === session.id
+                            }
+                            onClick={() => void handleCancelPendingSession(session.id)}
+                            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {cancellingSessionId === session.id ? (
+                              <div className="w-4 h-4 border-2 border-rose-200/30 border-t-rose-200 rounded-full animate-spin" />
+                            ) : (
+                              <AppIcon icon="lucide:x" size={15} />
+                            )}
+                            <span>{t('webapp.sessions.cancelPending', 'Ləğv et')}</span>
+                          </button>
+                        </div>
                       ) : (
                         <button
                           onClick={() => navigate(PATHS.SESSION_VERIFY_FACE.replace(':id', String(session.id)))}

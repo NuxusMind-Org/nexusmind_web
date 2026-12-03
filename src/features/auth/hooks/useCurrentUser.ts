@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api';
 import { getAccessToken, getJwtPayload, getUserId, setUserId } from '@/api/tokenManager';
-import type { PasientRegisterDto, PasientRegisterEntity } from '@/api/types';
+import type { PasientRegisterDto, PasientRegisterEntity, PatientGender } from '@/api/types';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export interface CurrentUser extends PasientRegisterDto {
@@ -9,6 +9,7 @@ export interface CurrentUser extends PasientRegisterDto {
   profileImageUrl?: string;
   status?: string;
   language?: string;
+  gender?: PatientGender;
   twoFactorEnabled?: boolean;
   mood?: string;
 }
@@ -50,6 +51,7 @@ export const useCurrentUser = () => {
               profileImageUrl: resolveMediaUrl(entity.profileImageUrl),
               status: entity.status,
               language: entity.language,
+              gender: entity.gender,
               twoFactorEnabled: entity.twoFactorEnabled,
             };
           }
@@ -64,6 +66,7 @@ export const useCurrentUser = () => {
             profileImageUrl: resolveMediaUrl(entity.profileImageUrl),
             status: entity.status,
             language: entity.language,
+            gender: entity.gender,
             twoFactorEnabled: entity.twoFactorEnabled,
           };
         }

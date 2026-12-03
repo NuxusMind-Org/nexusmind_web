@@ -13,6 +13,7 @@ import {
 interface CalendarWidgetProps {
   psychologistId: number;
   psychologistName: string;
+  refreshKey?: number;
   onBack: () => void;
   onConfirm: (appointmentDate: string, appointmentTime: string, mode: AppointmentMode) => void;
 }
@@ -97,7 +98,13 @@ const getMonday = (d: Date): Date => {
   return date;
 };
 
-export const CalendarWidget = ({ psychologistId, psychologistName, onBack, onConfirm }: CalendarWidgetProps) => {
+export const CalendarWidget = ({
+  psychologistId,
+  psychologistName,
+  refreshKey = 0,
+  onBack,
+  onConfirm,
+}: CalendarWidgetProps) => {
   const { t, i18n } = useTranslation();
   const today = useMemo(() => new Date(), []);
   const todayIso = useMemo(() => formatISODate(today), [today]);
@@ -109,6 +116,18 @@ export const CalendarWidget = ({ psychologistId, psychologistName, onBack, onCon
   const [selectedMode, setSelectedMode] = useState<AppointmentMode>('VIDEO_CALL');
   const [slots, setSlots] = useState<AvailableSlotDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [bfcacheRefreshTick, setBfcacheRefreshTick] = useState<number>(0);
+
+  // Force a fresh slot fetch if the browser restores this page from bfcache (e.g., Back from e-point)
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setBfcacheRefreshTick((prev) => prev + 1);
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
 
@@ -208,7 +227,7 @@ export const CalendarWidget = ({ psychologistId, psychologistName, onBack, onCon
     return () => {
       isCancelled = true;
     };
-  }, [psychologistId, currentWeekMonday, today, todayIso, thisWeekMonday]);
+  }, [psychologistId, currentWeekMonday, today, todayIso, thisWeekMonday, refreshKey, bfcacheRefreshTick]);
 
   // Week navigation
   const handlePrevWeek = () => {

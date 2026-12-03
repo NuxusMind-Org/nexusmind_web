@@ -77,6 +77,7 @@ export const PaymentResultPage = () => {
         ...checkout,
         ...(newOrderId ? { orderId: newOrderId } : {}),
         createdAt: new Date().toISOString(),
+        ...(redirectUrl ? { redirectedToGatewayAt: new Date().toISOString() } : {}),
         outcome: 'pending',
       });
 

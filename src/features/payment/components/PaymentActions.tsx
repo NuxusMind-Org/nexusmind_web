@@ -9,8 +9,10 @@ interface PaymentActionsProps {
   status: PaymentStatus;
   onRetry?: () => void;
   onRefresh?: () => void;
+  onCancelBooking?: () => void;
   isRetrying?: boolean;
   isRefreshing?: boolean;
+  isCancelling?: boolean;
   fallbackRetryTo?: string;
   showPrint?: boolean;
 }
@@ -19,8 +21,10 @@ export const PaymentActions: React.FC<PaymentActionsProps> = ({
   status,
   onRetry,
   onRefresh,
+  onCancelBooking,
   isRetrying = false,
   isRefreshing = false,
+  isCancelling = false,
   fallbackRetryTo = PATHS.EXPERTS,
   showPrint = true,
 }) => {
@@ -93,7 +97,7 @@ export const PaymentActions: React.FC<PaymentActionsProps> = ({
           {onRetry ? (
             <button
               type="button"
-              disabled={isRetrying}
+              disabled={isRetrying || isCancelling}
               onClick={onRetry}
               className="w-full h-[50px] sm:h-[54px] rounded-xl flex items-center justify-center font-semibold text-[15px] sm:text-[16px] text-white shadow-[0_4px_24px_rgba(244,63,94,0.35)] transition-transform duration-300 active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 gap-2"
             >
@@ -117,6 +121,27 @@ export const PaymentActions: React.FC<PaymentActionsProps> = ({
               <AppIcon icon="lucide:rotate-ccw" size={18} />
               {t('payment.retryPayment', 'Yenidən cəhd edin')}
             </Link>
+          )}
+
+          {onCancelBooking && (
+            <button
+              type="button"
+              disabled={isRetrying || isCancelling}
+              onClick={onCancelBooking}
+              className="w-full h-[46px] rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-400/30 text-rose-200 hover:text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isCancelling ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-rose-200/30 border-t-rose-200 rounded-full animate-spin" />
+                  <span>{t('payment.cancellingBooking', 'Rezerv ləğv edilir...')}</span>
+                </>
+              ) : (
+                <>
+                  <AppIcon icon="lucide:calendar-x" size={16} />
+                  <span>{t('payment.cancelBooking', 'Rezervi ləğv et və vaxtı azad et')}</span>
+                </>
+              )}
+            </button>
           )}
 
           {/* Secondary Actions Row */}

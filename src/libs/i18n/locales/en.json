@@ -486,7 +486,11 @@
       "recommendedExpertsSubtitle": "Top recommended experts for your psychological well-being",
       "viewAllExperts": "View all experts",
       "showAllHistory": "Show all history",
-      "hideHistory": "Show less"
+      "hideHistory": "Show less",
+      "pendingPayment": "Awaiting payment",
+      "completePayment": "Complete payment",
+      "cancelPending": "Cancel",
+      "cancelPendingFailed": "Could not cancel the session. Please try again."
     },
     "sessionCall": {
       "connecting": "Joining session...",
@@ -749,28 +753,182 @@
   },
   "aboutPage": {
     "badge": "ABOUT US",
-    "title": "A PROFESSIONAL AND SPECIALIZED DIGITAL PSYCHOLOGY PLATFORM YOU CAN TRUST",
-    "intro": "A healthy mindset and inner balance define people's psychological well-being and quality of life. Our professional team works to provide the most reliable online session support to individuals facing daily life challenges, seeking to restore their inner peace, or wishing to discover themselves more deeply. We are by your side in a modern digital environment to help you nurture your emotional and psychological well-being.",
+    "title": "A professional online psychology platform you can trust anywhere, in any situation",
+    "intro": "NexusMind LLC is a modern online psychology platform that removes time and location barriers, providing access to professional psychological support from anywhere in the world and under any circumstances. We enable people to benefit from reliable, confidential, and structured psychological services without leaving their comfortable environment — at home, at work, or while traveling.",
     "teamImageAlt": "NexusMind professional team",
-    "teamImageLabel": "Our team photo",
-    "teamImageHint": "Team photo area",
-    "missionTitle": "1. OUR MISSION",
-    "missionDesc": "To provide individuals with professional psychological guidance at various stages of life, making mental health services accessible to everyone through the power of digital technology. Guided by the principles of lifelong growth and inner harmony, we work to improve psychosocial well-being.",
-    "visionTitle": "2. OUR VISION",
+    "whoWeAre": {
+      "title": "Who Are We?",
+      "desc": "NexusMind LLC is an innovative platform built on international standards in digital psychology, officially state-registered, with protected intellectual property rights. By combining professional specialist expertise with modern technologies (including VR consultation capabilities), we have created an accessible digital ecosystem for both individuals and organizations.",
+      "advantagesTitle": "Core infrastructure advantages of our platform:",
+      "items": [
+        {
+          "title": "Borderless and convenient access",
+          "desc": "Easy connection from anywhere in the world, on any device, and in any situation."
+        },
+        {
+          "title": "Full trilingual ecosystem",
+          "desc": "Resources, scientific-practical materials, and a multi-currency payment system in Azerbaijani, English, and Russian."
+        },
+        {
+          "title": "Fast and secure payments",
+          "desc": "A transparent and seamless transaction infrastructure fully integrated with the E-Point payment system."
+        },
+        {
+          "title": "Full legal and ethical assurance",
+          "desc": "Official corporate operations strictly adhering to all legal principles, data confidentiality standards, and professional codes of ethics."
+        }
+      ]
+    },
+    "services": {
+      "title": "Our Services (Fully Online Format)",
+      "intro": "Through our strategic partnership and base of qualified specialists, we bring the full spectrum of services offered at traditional psychology centers to our users completely online:",
+      "items": [
+        {
+          "title": "Individual counseling and psychotherapy",
+          "desc": "One-on-one professional support for personal challenges, emotional strain, self-awareness, and restoring inner balance."
+        },
+        {
+          "title": "Child and adolescent therapy",
+          "desc": "Age-appropriate emotional, behavioral, and adaptation support tailored to developmental stages."
+        },
+        {
+          "title": "Psychological assessment and diagnostics",
+          "desc": "Professional evaluation of individual psychological state and needs using scientifically validated methodologies."
+        },
+        {
+          "title": "Family and couples therapy",
+          "desc": "Strengthening communication in relationships, resolving crises, and building healthy family dynamics."
+        },
+        {
+          "title": "Sex therapy",
+          "desc": "Addressing intimate and relationship-related challenges within strict confidentiality and professional ethics."
+        },
+        {
+          "title": "Career counseling",
+          "desc": "Career selection, career planning, burnout recovery, and identifying pathways for professional growth."
+        },
+        {
+          "title": "Corporate consulting",
+          "desc": "Enhancing workplace psychological well-being and supporting productivity for companies and teams."
+        },
+        {
+          "title": "Group therapy",
+          "desc": "Structured, specialist-led group sessions for participants sharing similar experiences and goals."
+        },
+        {
+          "title": "Training programs",
+          "desc": "Practical online programs on psychological literacy, emotional intelligence, and personal development."
+        },
+        {
+          "title": "Supervision",
+          "desc": "Professional knowledge exchange and case analysis support for psychologists and field practitioners."
+        }
+      ]
+    },
+    "partnership": {
+      "overline": "STRATEGIC PARTNERSHIP",
+      "title": "Strategic Partnership: Our Collaboration with Baku Psychology Center (BPM)",
+      "intro": "Our strategic partnership with Baku Psychology Center (BPM) is the core pillar strengthening NexusMind's professional quality standards and depth of care. Through this collaboration:",
+      "items": [
+        {
+          "title": "Expertise meets technology",
+          "desc": "BPM's clinical and practical psychology experience unites with NexusMind's modern digital infrastructure."
+        },
+        {
+          "title": "A broad range of services moves online",
+          "desc": "From individual, family, child, and corporate counseling to trainings and supervision, all professional services are delivered without location limits."
+        },
+        {
+          "title": "High professional oversight is ensured",
+          "desc": "Every session and program is delivered in accordance with international ethical standards and evidence-based approaches."
+        }
+      ]
+    },
+    "missionVisionTitle": "Our Mission and Vision",
+    "missionTitle": "Our Mission",
+    "missionDesc": "To provide professional psychological guidance to individuals across different stages of life, making quality psychological services accessible to everyone — regardless of where they are — through the power of digital technology. Guided by legal transparency, ethical responsibility, and inner harmony, we work to elevate both individual and corporate well-being.",
+    "visionTitle": "Our Vision",
     "visionItems": [
-      "To make evidence-based services that meet international standards accessible to all.",
-      "To play an active role in raising mental health awareness and supporting psychosocial well-being in society.",
-      "To support the professional development and knowledge exchange of specialists."
+      {
+        "title": "Evidence-based services aligned with international standards",
+        "desc": "Building a sustainable online psychology ecosystem that meets individual and organizational needs through global digital standards."
+      },
+      {
+        "title": "Public awareness and education",
+        "desc": "Playing an active role in scientific and practical awareness around mental health, emotional literacy, and psychosocial well-being."
+      },
+      {
+        "title": "Professional ecosystem and growth",
+        "desc": "Supporting specialists' professional development, supervision, and knowledge exchange in a digital environment."
+      }
     ],
-    "differenceTitle": "What makes us different?",
+    "differenceTitle": "What Makes Us Different?",
     "differenceItems": [
-      "Safe and comfortable online environment",
-      "Commitment to ethical codes and confidentiality",
-      "Professional and qualified team",
-      "Personalized approach",
-      "Modern digital standards"
+      {
+        "title": "Convenient access from anywhere, in any situation",
+        "desc": "Receive professional support from the space where you feel most comfortable — without commute or lost time."
+      },
+      {
+        "title": "Safe, confidential, and legally grounded environment",
+        "desc": "Full compliance with legal principles, data security, and professional codes of ethics."
+      },
+      {
+        "title": "Trilingual resources, sources, and currency system",
+        "desc": "Unified service and seamless payment convenience in AZ / EN / RU."
+      },
+      {
+        "title": "E-Point integration",
+        "desc": "Modern and secure digital payment infrastructure."
+      },
+      {
+        "title": "BPM partnership and qualified specialist base",
+        "desc": "Joint collaboration of specialized psychologists and a multidisciplinary technology team."
+      },
+      {
+        "title": "Modern digital and VR standards",
+        "desc": "An innovative approach powered by digital consultation tools and VR simulation solutions."
+      }
     ],
-    "ctaStart": "Get started"
+    "achievements": {
+      "title": "Our Achievements and Recognitions",
+      "items": [
+        {
+          "date": "February 2026",
+          "title": "IDEALISE 1.0",
+          "desc": "1st place and 5,000 AZN grant in the startup incubation program organized by ASOIU and IDDA."
+        },
+        {
+          "date": "July 2026",
+          "title": "Official Legal Status & Intellectual Property",
+          "desc": "Officially registered as NexusMind LLC with a complete legal framework, and awarded a Copyright Registration Certificate for the platform by the Intellectual Property Agency."
+        },
+        {
+          "date": "August 2026",
+          "title": "11th Istanbul International Inventions Fair — ISIF",
+          "desc": "Selected to represent ASOIU at the international exhibition based on registered intellectual property."
+        },
+        {
+          "date": "September 2026",
+          "title": "QS Reimagine Education Awards & Conference 2026",
+          "desc": "International Certificate of Recognition awarded to NexusMind."
+        },
+        {
+          "date": "2026",
+          "title": "Global Forum & Ecosystem Participation",
+          "desc": "Global Future Forum selection stage and interview, alongside active participation in international innovation initiatives."
+        }
+      ]
+    },
+    "channels": {
+      "title": "Official Channels & Contact Us",
+      "desc": "Use our official accounts to join our platform from anywhere in the world, schedule sessions with our specialists, and follow our latest updates:",
+      "instagramLabel": "Instagram",
+      "instagramHandle": "@nexusmind",
+      "linkedinLabel": "LinkedIn",
+      "linkedinHandle": "NexusMind MMC"
+    },
+    "ctaStart": "Get started",
+    "ctaServices": "Explore services"
   },
   "faqPage": {
     "badge": "Help center",
@@ -866,7 +1024,10 @@
     "retrying": "Redirecting to payment...",
     "retryFailed": "Could not restart the payment. Please try again in a moment.",
     "stillPendingTitle": "Awaiting payment confirmation",
-    "stillPendingSubtitle": "Your payment is still being processed by the bank. Please refresh the status in a few seconds."
+    "stillPendingSubtitle": "Your payment is still being processed by the bank. Please refresh the status in a few seconds.",
+    "abandonedSlotReleased": "The unfinished payment was cancelled and your selected time slot has been released on the calendar.",
+    "cancelBooking": "Cancel reservation & release slot",
+    "cancellingBooking": "Cancelling reservation..."
   },
   "termsPage": {
     "metaTitle": "Terms & conditions | NexusMind",

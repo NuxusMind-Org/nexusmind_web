@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { paymentsApi } from '@/api/payments.api';
 import { PATHS } from '@/routes/paths';
+import { useSessionStore } from '@/store/sessionStore';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
 import { GradientBackground, SEO, AppIcon } from '@/components';
@@ -15,15 +16,20 @@ import {
   extractPaymentOrderId,
   extractPaymentRedirectUrl,
 } from '../utils/parsePaymentParams';
-import { savePendingPaymentCheckout } from '../utils/paymentCheckoutStorage';
+import {
+  clearPendingPaymentCheckoutIfMatches,
+  savePendingPaymentCheckout,
+} from '../utils/paymentCheckoutStorage';
 
 export const PaymentErrorPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { cancelSession } = useSessionStore();
   const { details, checkout, appointment, isLoading, updateOrderId } =
     usePaymentReturnData('error');
 
   const [isRetrying, setIsRetrying] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
 
   const canDirectRetry = Boolean(
@@ -33,6 +39,12 @@ export const PaymentErrorPage = () => {
       appointment?.status !== 'CANCELLED' &&
       appointment?.status !== 'SCHEDULED' &&
       appointment?.status !== 'COMPLETED'
+  );
+
+  const pendingAppointmentId = appointment?.id ?? checkout?.appointmentId;
+  const canCancelBooking = Boolean(
+    typeof pendingAppointmentId === 'number' &&
+      appointment?.status === 'PENDING_PAYMENT'
   );
 
   const doctorId = details.session?.doctorId ?? checkout?.doctorId;
@@ -59,6 +71,7 @@ export const PaymentErrorPage = () => {
         ...checkout,
         ...(newOrderId ? { orderId: newOrderId } : {}),
         createdAt: new Date().toISOString(),
+        ...(redirectUrl ? { redirectedToGatewayAt: new Date().toISOString() } : {}),
         outcome: 'pending',
       });
 
@@ -97,6 +110,27 @@ export const PaymentErrorPage = () => {
           )
       );
       setIsRetrying(false);
+    }
+  };
+
+  const handleCancelBooking = async () => {
+    if (typeof pendingAppointmentId !== 'number') return;
+    setIsCancelling(true);
+    setRetryError(null);
+
+    try {
+      await cancelSession(pendingAppointmentId);
+      clearPendingPaymentCheckoutIfMatches(pendingAppointmentId);
+      navigate(fallbackRetryTo, { replace: true });
+    } catch (err) {
+      console.error('Failed to cancel pending booking on payment error page:', err);
+      setRetryError(
+        t(
+          'webapp.sessions.cancelPendingFailed',
+          'Seansı ləğv etmək mümkün olmadı. Zəhmət olmasa yenidən cəhd edin.'
+        )
+      );
+      setIsCancelling(false);
     }
   };
 
@@ -169,7 +203,9 @@ export const PaymentErrorPage = () => {
             <PaymentActions
               status="error"
               onRetry={canDirectRetry ? handleRetryPayment : undefined}
+              onCancelBooking={canCancelBooking ? handleCancelBooking : undefined}
               isRetrying={isRetrying}
+              isCancelling={isCancelling}
               fallbackRetryTo={fallbackRetryTo}
             />
           </PaymentStatusCard>

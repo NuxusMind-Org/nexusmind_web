@@ -11,6 +11,7 @@ export {
 } from './utils/parsePaymentParams';
 export {
   clearPendingPaymentCheckout,
+  clearPendingPaymentCheckoutIfMatches,
   getPendingPaymentCheckout,
   markPendingPaymentOutcome,
   savePendingPaymentCheckout,

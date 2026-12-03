@@ -65,5 +65,6 @@ export interface PendingPaymentCheckout {
   currency: string;
   description: string;
   createdAt: string;
+  redirectedToGatewayAt?: string;
   outcome?: 'pending' | 'success' | 'error';
 }

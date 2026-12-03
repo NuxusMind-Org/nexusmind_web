@@ -205,6 +205,30 @@ const ContentDetailRouteSkeleton = () => (
   </div>
 );
 
+const AboutRouteSkeleton = () => (
+  <div className="min-h-screen w-full flex flex-col bg-landing-gradient">
+    <NavbarBarSkeleton />
+    <div className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[38px] sm:pt-[50px] md:pt-[62px] pb-[80px] flex flex-col items-center">
+      <div className="w-full max-w-[1160px] flex flex-col gap-10 sm:gap-12">
+        <Skeleton className="w-full aspect-[16/9] max-h-[580px] !rounded-2xl" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-4 w-32 !rounded-full" />
+          <Skeleton className="h-9 sm:h-11 w-11/12 max-w-[820px] !rounded-xl" />
+          <Skeleton className="h-9 sm:h-11 w-2/3 max-w-[540px] !rounded-xl" />
+          <Skeleton className="h-0.5 w-16 my-1" />
+          <Skeleton variant="text" className="w-full max-w-[940px] !h-4" />
+          <Skeleton variant="text" className="w-5/6 max-w-[820px] !h-4" />
+        </div>
+        <div className="w-full border-t border-white/15" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Skeleton className="h-[140px] !rounded-2xl" />
+          <Skeleton className="h-[140px] !rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const GenericPageRouteSkeleton = () => (
   <div className="min-h-screen w-full flex flex-col bg-landing-gradient">
     <NavbarBarSkeleton />
@@ -277,6 +301,10 @@ export const RouteSkeletonForPath = ({ pathname }: { pathname: string }) => {
     pathname.startsWith('/blog/')
   ) {
     return <ContentDetailRouteSkeleton />;
+  }
+
+  if (pathname === '/about') {
+    return <AboutRouteSkeleton />;
   }
 
   return <GenericPageRouteSkeleton />;

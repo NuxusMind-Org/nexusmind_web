@@ -4,10 +4,12 @@ export type {
   VerifyOtpRequest,
   ResetPasswordWithOtpRequest,
   LoginRequest,
+  DoctorLoginRequest,
   ForgotPasswordRequest,
   RefreshTokenRequest,
   AdminLoginRequest,
   AuthResponse,
   PatientMood,
+  PatientGender,
   PasientRegisterEntity,
 } from '@/api/types';
