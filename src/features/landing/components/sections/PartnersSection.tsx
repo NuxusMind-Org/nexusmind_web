@@ -32,11 +32,11 @@ export const PartnersSection = () => {
             aria-label={t('partners.subtitle', 'NexusMind / Baku Psychological Center')}
           >
             <img
-              src={nexusmindPurpleLogo}
-              alt="NexusMind"
-              width={720}
-              height={237}
-              className="h-7 sm:h-9 md:h-11 w-auto max-w-[140px] sm:max-w-[190px] md:max-w-[230px] object-contain select-none"
+              src={bpmPurpleLogo}
+              alt="Bakı Psixologiya Mərkəzi"
+              width={560}
+              height={184}
+              className="h-8 sm:h-10 md:h-12 w-auto max-w-[140px] sm:max-w-[190px] md:max-w-[230px] object-contain mix-blend-multiply select-none"
               loading="lazy"
               decoding="async"
             />
@@ -45,11 +45,11 @@ export const PartnersSection = () => {
               aria-hidden="true"
             />
             <img
-              src={bpmPurpleLogo}
-              alt="Bakı Psixologiya Mərkəzi"
-              width={560}
-              height={184}
-              className="h-8 sm:h-10 md:h-12 w-auto max-w-[140px] sm:max-w-[190px] md:max-w-[230px] object-contain mix-blend-multiply select-none"
+              src={nexusmindPurpleLogo}
+              alt="NexusMind"
+              width={720}
+              height={237}
+              className="h-7 sm:h-9 md:h-11 w-auto max-w-[140px] sm:max-w-[190px] md:max-w-[230px] object-contain select-none"
               loading="lazy"
               decoding="async"
             />

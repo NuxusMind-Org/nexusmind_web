@@ -298,19 +298,19 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
       type: 'dropdown',
       items: [
         {
+          id: 'nexusmind',
+          label: t('nav.nexusmind', 'NexusMind'),
+          type: 'route',
+          path: PATHS.ABOUT,
+          page: 'about',
+        },
+        {
           id: 'experts',
           label: t('nav.experts', 'Mütəxəssislər'),
           type: 'route',
           path: PATHS.EXPERTS,
           page: 'experts',
           activePages: ['experts', 'psychologist'],
-        },
-        {
-          id: 'nexusmind',
-          label: t('nav.nexusmind', 'NexusMind'),
-          type: 'route',
-          path: PATHS.ABOUT,
-          page: 'about',
         },
         {
           id: 'partners',
