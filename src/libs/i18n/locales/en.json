@@ -10,7 +10,6 @@
     "gallery": "Gallery",
     "education": "Education",
     "blog": "Blog",
-    "articles": "Articles",
     "trainings": "Trainings",
     "journal": "My notes",
     "vrConsultation": "VR consultation",
@@ -18,7 +17,7 @@
   },
   "search": {
     "openAriaLabel": "Search",
-    "placeholder": "Search experts, articles, trainings...",
+    "placeholder": "Search experts, blogs, trainings...",
     "quickSearches": "Quick search:",
     "popularPosts": "Popular blogs & news",
     "results": "Results",
@@ -280,16 +279,6 @@
     "pastNotes": "Past notes",
     "seeAll": "VIEW ALL"
   },
-  "articles": {
-    "title": "Articles",
-    "subtitle": "Articles published by our psychologists",
-    "searchPlaceholder": "Search articles...",
-    "readTime": "min read",
-    "notFoundTitle": "Article not found",
-    "notFoundDesc": "The scientific article you are looking for may have been removed, renamed, or is currently unavailable.",
-    "backToList": "Back to articles list",
-    "loading": "Loading article details..."
-  },
   "blog": {
     "title": "Blogs",
     "subtitle": "Insights and articles on psychology",
@@ -306,7 +295,8 @@
     "podcastTitle": "Sanctuary podcast",
     "weeklyRelease": "Weekly release",
     "podcastDesc": "“Being human in a digital world” - listen to an insightful conversation with this week's guest Dr. Leyla Aliyeva.",
-    "listenNow": "Listen now"
+    "listenNow": "Listen now",
+    "notFoundDesc": "The blog post you are looking for may have been removed, renamed, or is currently unavailable."
   },
   "news": {
     "title": "News",
@@ -328,6 +318,7 @@
     "loadMore": "Load more",
     "otherNews": "Other news",
     "views": "views",
+    "readTime": "min read",
     "readMore": "Read more",
     "noNewsFound": "No news found in this category.",
     "loading": "Loading news details...",
@@ -371,7 +362,6 @@
       "media": "Media",
       "enlightenment": "Education",
       "settings": "Settings",
-      "articles": "Articles",
       "blogs": "Blogs",
       "trainings": "Trainings",
       "gallery": "Gallery",
@@ -747,7 +737,7 @@
     },
     "enlightenmentPage": {
       "title": "Education & enlightenment",
-      "subtitle": "Discover yourself, explore insightful articles, and broaden your horizons.",
+      "subtitle": "Discover yourself, explore insightful blogs, and broaden your horizons.",
       "comingSoon": "Education section will be available soon."
     }
   },

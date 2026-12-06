@@ -291,12 +291,11 @@ export const RouteSkeletonForPath = ({ pathname }: { pathname: string }) => {
     return <ContentCollectionRouteSkeleton withHero />;
   }
 
-  if (pathname === '/articles' || pathname === '/gallery') {
+  if (pathname === '/gallery') {
     return <ContentCollectionRouteSkeleton />;
   }
 
   if (
-    pathname.startsWith('/articles/') ||
     pathname.startsWith('/news/') ||
     pathname.startsWith('/blog/')
   ) {

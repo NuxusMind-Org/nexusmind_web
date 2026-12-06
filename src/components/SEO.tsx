@@ -7,13 +7,13 @@ export interface SEOProps {
   slug?: string | number | null;
   schemaMarkup?: string | object | null;
   metaKeywords?: string[] | null;
-  contentType?: 'news' | 'blog' | 'article' | 'gallery' | string;
+  contentType?: 'news' | 'blog' | 'gallery' | string;
   image?: string | null;
 }
 
 const DEFAULT_TITLE = 'NexusMind - Psixoloji Dəstək və Maarifləndirmə Platforması';
 const DEFAULT_DESCRIPTION =
-  'NexusMind - Psixoloji sağlamlıq, peşəkar konsultasiya, elmi məqalələr və maarifləndirici resurslar platforması.';
+  'NexusMind - Psixoloji sağlamlıq, peşəkar konsultasiya, bloqlar və maarifləndirici resurslar platforması.';
 
 /**
  * Reusable SEO component that injects dynamic head meta tags, Open Graph,
@@ -25,7 +25,7 @@ export const SEO = ({
   slug,
   schemaMarkup,
   metaKeywords,
-  contentType = 'article',
+  contentType,
   image,
 }: SEOProps) => {
   // 1. Resolve site base URL (from env or browser origin)
@@ -55,8 +55,6 @@ export const SEO = ({
         return 'news';
       case 'blog':
         return 'blog';
-      case 'article':
-        return 'articles';
       case 'gallery':
         return 'gallery';
       default:
@@ -71,8 +69,8 @@ export const SEO = ({
       : (routePrefix ? `/${routePrefix}` : '/');
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
 
-  // 5. Open Graph Type: "article" for news/blog/article, "website" for gallery/other
-  const ogType = contentType === 'gallery' ? 'website' : 'article';
+  // 5. Open Graph Type: "article" for news/blog posts, "website" for gallery/other pages
+  const ogType = contentType === 'news' || contentType === 'blog' ? 'article' : 'website';
 
   // 6. Resolve Image URL to absolute URL if provided
   let formattedImage: string | undefined = undefined;

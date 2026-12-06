@@ -162,7 +162,7 @@ export const BlogDetailPage = () => {
               </div>
               <h2 className="text-2xl font-bold text-white">{t('search.emptyTitle', 'Bloq tapılmadı')}</h2>
               <p className="text-sm text-white/70">
-                {t('articles.notFoundDesc')}
+                {t('blog.notFoundDesc')}
               </p>
               <button
                 type="button"

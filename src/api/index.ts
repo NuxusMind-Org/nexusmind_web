@@ -6,7 +6,6 @@ export { onboardingApi } from '@/features/onboarding/api/onboarding.api';
 export * from './profile.api';
 export * from './news.api';
 export * from './trainings.api';
-export * from './articles.api';
 export * from './blogs.api';
 export * from './gallery.api';
 export * from './journal.api';

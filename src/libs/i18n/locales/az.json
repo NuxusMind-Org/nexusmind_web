@@ -10,7 +10,6 @@
     "gallery": "Qalereya",
     "education": "Maariflənmə",
     "blog": "Blog",
-    "articles": "Məqalələr",
     "trainings": "Təlimlər",
     "journal": "Qeydlərim",
     "vrConsultation": "Vr konsultasiya",
@@ -18,7 +17,7 @@
   },
   "search": {
     "openAriaLabel": "Axtarış",
-    "placeholder": "Mütəxəssislər, məqalələr, təlimlər axtarın...",
+    "placeholder": "Mütəxəssislər, bloqlar, təlimlər axtarın...",
     "quickSearches": "Sürətli axtarış:",
     "popularPosts": "Populyar bloq və xəbərlər",
     "results": "Nəticələr",
@@ -280,16 +279,6 @@
     "pastNotes": "Keçmiş qeydlər",
     "seeAll": "HAMISINI GÖR"
   },
-  "articles": {
-    "title": "Məqalələr",
-    "subtitle": "Psixoloqlarımızın məqalələri",
-    "searchPlaceholder": "Məqalələrdə axtar...",
-    "readTime": "dəq oxu",
-    "notFoundTitle": "Məqalə tapılmadı",
-    "notFoundDesc": "Axtardığınız elmi məqalə silinmiş, ünvanı dəyişdirilmiş və ya mövcud olmaya bilər.",
-    "backToList": "Məqalələr siyahısına qayıt",
-    "loading": "Məqalə məlumatları yüklənir..."
-  },
   "blog": {
     "title": "Bloqlar",
     "subtitle": "Psixologiya ilə bağlı bloqlar",
@@ -306,7 +295,8 @@
     "podcastTitle": "Sanctuary podkast",
     "weeklyRelease": "Həftəlik buraxılış",
     "podcastDesc": "“Rəqəmsal dünyada insan olmaq” - bu həftəlik qonağımız Dr. Leyla Əliyeva ilə maraqlı söhbəti dinləyin.",
-    "listenNow": "İndi dinlə"
+    "listenNow": "İndi dinlə",
+    "notFoundDesc": "Axtardığınız bloq yazısı silinmiş, ünvanı dəyişdirilmiş və ya mövcud olmaya bilər."
   },
   "news": {
     "title": "Xəbərlər",
@@ -328,6 +318,7 @@
     "loadMore": "Daha çox göstər",
     "otherNews": "Digər xəbərlər",
     "views": "baxış",
+    "readTime": "dəq oxu",
     "readMore": "Davamını oxu",
     "noNewsFound": "Müvafiq kateqoriyada xəbər tapılmadı.",
     "loading": "Xəbər məlumatları yüklənir...",
@@ -371,7 +362,6 @@
       "media": "Media",
       "enlightenment": "Maariflənmə",
       "settings": "Tənzimləmələr",
-      "articles": "Məqalələr",
       "blogs": "Bloqlar",
       "trainings": "Təlimlər",
       "gallery": "Qalereya",
@@ -747,7 +737,7 @@
     },
     "enlightenmentPage": {
       "title": "Maarifləndirmə",
-      "subtitle": "Özünüzü kəşf edin, məqalələr oxuyun və müdrik fikirlərlə tanış olun.",
+      "subtitle": "Özünüzü kəşf edin, bloqlar oxuyun və müdrik fikirlərlə tanış olun.",
       "comingSoon": "Maarifləndirmə bölməsi tezliklə aktiv olacaq."
     }
   },

@@ -96,7 +96,6 @@ src/
 | `/journal` | Journal |
 | `/psychologist/:id` | Psychologist Detail |
 | `/blog` | Blog |
-| `/articles` | Articles |
 | `/news` | News |
 | `/news/:id` | News Detail |
 | `/gallery` | Gallery |
@@ -329,7 +328,7 @@ Two standard container widths are used. Choose based on context:
 
 | Width | Token | Usage |
 |---|---|---|
-| `max-w-[1100px]` | **Standard** | Most sections: Features, Roadmap, Auth layout, Blog/Articles content |
+| `max-w-[1100px]` | **Standard** | Most sections: Features, Roadmap, Auth layout, Blog content |
 | `max-w-[1200px]` | **Wide** | Sections with large imagery: VR, Experts grid, Footer inner, News Detail |
 
 Additional specific max-widths (do not generalize these):
@@ -478,7 +477,7 @@ This is the base background visible through all glass surfaces.
 style={{ background: 'linear-gradient(320deg, #914899 -4.41%, #263151 51.97%, #245D68 100%)' }}
 ```
 
-Every inner page (Journal, Blog, Articles, News, Gallery, Psychologist) must use this exact value.
+Every inner page (Journal, Blog, News, Gallery, Psychologist) must use this exact value.
 
 #### G3 — Dynamic Landing Page Layers
 
@@ -986,7 +985,7 @@ Selected:   bg-white/20 border-2 border-[#9f5bff] shadow-[0_0_15px_rgba(159,91,2
 
 ### 12.2 Standard Inner Page
 
-All inner pages (Journal, Blog, Articles, News, Gallery, Psychologist) must use this exact shell:
+All inner pages (Journal, Blog, News, Gallery, Psychologist) must use this exact shell:
 
 ```jsx
 <div
@@ -1168,7 +1167,7 @@ Used in PillarsSection:
 | `activeSection` | `number?` | Landing-page section index (0–9) |
 | `scrollToSection` | `(id: string) => void?` | Scroll handler for landing |
 
-**ActivePage:** `'landing' | 'journal' | 'psychologist' | 'blog' | 'articles' | 'news' | 'gallery'`
+**ActivePage:** `'landing' | 'journal' | 'psychologist' | 'blog' | 'news' | 'gallery'`
 
 #### Header Element
 
@@ -1189,7 +1188,7 @@ Nav items and their `activePage` mapping:
 |---|---|---|
 | Əsas səhifə | scroll | index 0 |
 | Mütəxəssislər | scroll | index 9 |
-| Media | dropdown | `blog` / `articles` / `news` / `gallery` |
+| Media | dropdown | `blog` / `news` / `gallery` |
 | Maariflənmə | scroll | index 2 |
 | Qeydlərim | navigate → `/journal` | `journal` |
 | Vr konsultasiya | scroll | index 7 |
@@ -1198,7 +1197,7 @@ Nav items and their `activePage` mapping:
 
 **Default state:** `text-white/60 hover:text-white transition-colors duration-300`
 
-**Media dropdown:** `glass-card` container, `w-48`, `group-hover` reveal, items navigate to `/blog`, `/articles`, `/news`, `/gallery`.
+**Media dropdown:** `glass-card` container, `w-48`, `group-hover` reveal, items navigate to `/blog`, `/news`, `/gallery`.
 
 **Login button:** Gradient border mask technique with `from-[#9f5bff] via-[#00f2ff] to-white/90`. Inner button: `px-8 py-2.5 text-[15px] bg-transparent hover:bg-white/5`.
 

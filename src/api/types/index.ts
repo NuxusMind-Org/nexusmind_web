@@ -324,84 +324,6 @@ export interface TrainingTypeCountResponse {
   count?: number;
 }
 
-// ── Article (Meqale) DTOs ────────────────────────────────────
-
-export interface MeqaleSectionRequestDto {
-  title?: string | TitleDto;
-  text?: string | TitleDto;
-  sectionOrder?: number;
-}
-
-export interface MeqaleSectionResponseDto {
-  title?: string | TitleDto;
-  text?: string | TitleDto;
-  sectionOrder?: number;
-}
-
-export interface MeqaleHighlightCardRequestDto {
-  icon?: string;
-  title?: string;
-  text?: string;
-}
-
-export interface MeqaleHighlightCardResponseDto {
-  id?: number;
-  icon?: string;
-  title?: string;
-  text?: string;
-  cardOrder?: number;
-}
-
-export interface MeqaleRequestDto {
-  title?: string | TitleDto;
-  shortDescription?: string | TitleDto;
-  introText?: string | TitleDto;
-  sections?: MeqaleSectionRequestDto[];
-  quote?: string;
-  highlightCards?: MeqaleHighlightCardRequestDto[];
-  imageUrl?: string;
-  category?: string;
-  doctorId?: number;
-  status?: XeberStatus;
-  keywords?: string;
-  schemaMarkup?: string;
-  metaKeywords?: string[];
-  metaTitle?: string;
-  metaDescription?: string | TitleDto;
-  slug?: string;
-  // Legacy alias
-  highlightCard?: MeqaleHighlightCardRequestDto;
-  readTimeMinutes?: number;
-}
-
-export interface MeqaleResponseDto {
-  id?: number;
-  title?: string | TitleDto;
-  titleDto?: TitleDto; // legacy helper
-  shortDescription?: string | TitleDto;
-  introText?: string | TitleDto;
-  sections?: MeqaleSectionResponseDto[];
-  quote?: string;
-  highlightCards?: MeqaleHighlightCardResponseDto[];
-  imageUrl?: string;
-  category?: string;
-  doctorId?: number;
-  status?: XeberStatus;
-  createdAt?: string;
-  updatedAt?: string;
-  keywords?: string;
-  schemaMarkup?: string;
-  metaKeywords?: string[];
-  metaTitle?: string;
-  metaDescription?: string | TitleDto;
-  slug?: string;
-  // Legacy alias
-  highlightCard?: MeqaleHighlightCardResponseDto;
-  readTimeMinutes?: number;
-}
-
-export type PageMeqaleResponseDto = PaginatedResponse<MeqaleResponseDto>;
-
 // ── Blog DTOs ────────────────────────────────────────────────
 
 export interface BlogSectionRequest {
@@ -782,7 +704,7 @@ export interface ChatMessageResponseDto {
 
 // ── Site Settings DTOs ───────────────────────────────────────
 
-export type PostKeywordType = 'ARTICLE' | 'BLOG' | 'NEWS';
+export type PostKeywordType = 'BLOG' | 'NEWS';
 
 export interface SiteSettingsRequestDto {
   customHeadScripts?: string;

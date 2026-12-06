@@ -4,7 +4,6 @@ export type SearchLanguage = 'az' | 'en' | 'ru';
 
 export type SearchItemCategory =
   | 'experts'
-  | 'articles'
   | 'blog'
   | 'news'
   | 'trainings'
@@ -169,23 +168,6 @@ export const STATIC_SEARCH_ITEMS: SearchResultItem[] = [
     path: `${PATHS.EXPERTS}/2`,
     icon: 'lucide:user-round',
     keywords: ['psixoloq', 'psychologist', 'психолог', 'kdt', 'cbt', 'anxiety', 'təşviş', 'depressiya'],
-  },
-  {
-    id: 'article-vr-trauma',
-    category: 'articles',
-    title: {
-      az: 'VR Terapiyasının Travma Müalicəsində Effektivliyi',
-      en: 'Effectiveness of VR Therapy in Trauma Treatment',
-      ru: 'Эффективность VR-терапии в лечении травм',
-    },
-    description: {
-      az: 'Virtual reallıq texnologiyalarının post-travmatik stress reabilitasiyasında nəticələri.',
-      en: 'Clinical outcomes of virtual reality technologies in post-traumatic stress rehabilitation.',
-      ru: 'Клинические результаты применения виртуальной реальности при реабилитации ПТСР.',
-    },
-    path: `${PATHS.ARTICLE}/1`,
-    icon: 'lucide:book-open',
-    keywords: ['vr', 'travma', 'trauma', 'stress', 'стресс', 'terapiya', 'məqalə'],
   },
   {
     id: 'training-meditation',

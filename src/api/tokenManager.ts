@@ -189,7 +189,6 @@ export const handleAuthFailure = (redirect = true): void => {
       PATHS.NEWS,
       PATHS.GALLERY,
       PATHS.TRAININGS,
-      PATHS.ARTICLE,
       PATHS.BLOG,
       PATHS.JOURNAL,
     ];

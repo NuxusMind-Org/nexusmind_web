@@ -21,14 +21,6 @@ const BlogPage = lazy(() =>
 const BlogDetailPage = lazy(() =>
   import('@/features/landing/pages/BlogDetailPage').then((m) => ({ default: m.BlogDetailPage }))
 );
-const ArticlesPage = lazy(() =>
-  import('@/features/landing/pages/ArticlesPage').then((m) => ({ default: m.ArticlesPage }))
-);
-const ArticleDetailPage = lazy(() =>
-  import('@/features/landing/pages/ArticleDetailPage').then((m) => ({
-    default: m.ArticleDetailPage,
-  }))
-);
 const NewsPage = lazy(() =>
   import('@/features/landing/pages/NewsPage').then((m) => ({ default: m.NewsPage }))
 );
@@ -172,14 +164,6 @@ const router = createBrowserRouter([
       {
         path: PATHS.BLOG_DETAIL,
         element: <BlogDetailPage />,
-      },
-      {
-        path: PATHS.ARTICLE,
-        element: <ArticlesPage />,
-      },
-      {
-        path: PATHS.ARTICLE_DETAIL,
-        element: <ArticleDetailPage />,
       },
       {
         path: PATHS.NEWS,

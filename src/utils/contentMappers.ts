@@ -1,12 +1,10 @@
 import type {
   XeberResponseDto,
-  MeqaleResponseDto,
   BlogResponse,
   GalleryItemResponse,
   MediaType,
 } from '@/api/types';
 import type { NewsItem } from '@/features/landing/constants/news';
-import type { ArticleItem } from '@/features/landing/constants/articles';
 import type { SimilarBlogCard } from '@/features/landing/constants/blog';
 import type { GalleryItem } from '@/features/landing/constants/gallery';
 import { getLocalizedTitle } from './multilingual';
@@ -14,7 +12,6 @@ import { resolveMediaUrl, resolveMediaUrlWithFallback } from './mediaUrl';
 
 // Fallback images
 import newsConference from '@/assets/news/news_conference.webp';
-import couple from '@/assets/couple.webp';
 import newsBrainArt from '@/assets/news/news_brain_art.webp';
 import galleryMeditation from '@/assets/gallery/gallery_meditation.webp';
 
@@ -84,12 +81,6 @@ export function parseTimestamp(rawDate?: string, fallbackDate?: string): number 
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-const READ_TIME_SUFFIX: Record<ContentLang, string> = {
-  az: 'dəq oxu',
-  en: 'min read',
-  ru: 'мин чтения',
-};
-
 export function mapXeberToNewsItem(
   dto: XeberResponseDto,
   lang: ContentLang = 'az'
@@ -118,31 +109,6 @@ export function mapXeberToNewsItem(
     description: getLocalizedTitle(dto.shortDescription || dto.introText, lang, ''),
     views: dto.viewCount ?? 0,
     isFeatured: false,
-  };
-}
-
-export function mapMeqaleToArticleItem(
-  dto: MeqaleResponseDto,
-  lang: ContentLang = 'az'
-): ArticleItem {
-  const minutes = dto.readTimeMinutes || 5;
-
-  return {
-    id: dto.id ?? 0,
-    image: resolveMediaUrlWithFallback(dto.imageUrl, couple),
-    category: (dto.category || 'psixologiya').toLowerCase(),
-    categoryLabel: dto.category || 'Psixologiya',
-    date: formatLocalizedDate(dto.createdAt, lang, true),
-    rawDate: dto.createdAt,
-    readTime: `${minutes} ${READ_TIME_SUFFIX[lang]}`,
-    views: 0,
-    title: getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind'),
-    description: getLocalizedTitle(dto.shortDescription || dto.introText, lang, ''),
-    doctorId: dto.doctorId,
-    author: {
-      name: 'NexusMind',
-      title: lang === 'en' ? 'Clinical Psychology' : lang === 'ru' ? 'Клиническая психология' : 'Klinik Psixologiya',
-    },
   };
 }
 

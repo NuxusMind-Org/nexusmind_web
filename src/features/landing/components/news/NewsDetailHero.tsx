@@ -56,7 +56,7 @@ export const NewsDetailHero = ({ item }: NewsDetailHeroProps) => {
               <div className="flex items-center gap-1.5 text-white/70 text-[13px] font-medium">
                 <AppIcon icon="lucide:clock" size={14} className="text-white/40" />
                 <span>
-                  {item.readTimeMinutes} {t('articles.readTime', 'dəq oxu')}
+                  {item.readTimeMinutes} {t('news.readTime', 'dəq oxu')}
                 </span>
               </div>
             </>

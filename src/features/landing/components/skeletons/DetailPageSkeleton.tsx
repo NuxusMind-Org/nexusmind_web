@@ -1,6 +1,6 @@
 import { Skeleton, SkeletonGroup } from '@/components/skeleton';
 
-/** Layout-accurate skeleton for Blog / News / Article detail pages. */
+/** Layout-accurate skeleton for Blog / News detail pages. */
 export const DetailPageSkeleton = () => (
   <SkeletonGroup className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[40px] sm:pt-[60px] pb-[80px] flex flex-col items-center gap-8">
     {/* Header + breadcrumbs */}

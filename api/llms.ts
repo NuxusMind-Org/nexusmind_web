@@ -12,7 +12,7 @@ const SAFE_DEFAULT = `# NexusMind
 
 > NexusMind - onlayn psixologiya və mental sağlamlıq platformasıdır.
 
-Bu sayt AI modellərinə saytın məzmununu (məqalələr, bloqlar) icazə əsasında xülasə etmək üçün açıqdır.
+Bu sayt AI modellərinə saytın məzmununu (bloqlar, xəbərlər) icazə əsasında xülasə etmək üçün açıqdır.
 
 Sitemap: https://nexusmind.com/sitemap.xml
 `;

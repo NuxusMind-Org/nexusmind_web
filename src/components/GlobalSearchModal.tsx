@@ -139,7 +139,7 @@ const GlobalSearchModalContent = ({
             }}
             placeholder={t(
               'search.placeholder',
-              'Mütəxəssislər, məqalələr, təlimlər axtarın...'
+              'Mütəxəssislər, bloqlar, təlimlər axtarın...'
             )}
             className="flex-1 bg-transparent border-0 outline-none text-white placeholder:text-white/45 text-[15px] sm:text-[16px] min-w-0"
           />

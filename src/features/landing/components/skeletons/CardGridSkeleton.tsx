@@ -9,7 +9,7 @@ interface CardGridSkeletonProps {
   className?: string;
 }
 
-/** Generic image-card grid used by Articles, News, Blog, Gallery and Trainings lists. */
+/** Generic image-card grid used by News, Blog, Gallery and Trainings lists. */
 export const CardGridSkeleton = ({
   count = 6,
   imageAspect = 'aspect-[16/10]',
