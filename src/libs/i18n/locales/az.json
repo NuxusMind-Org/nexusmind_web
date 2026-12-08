@@ -515,7 +515,16 @@
       "noPermission": "Bu seansa qoşulmaq üçün hələ icazəniz yoxdur və ya vaxtı çatmayıb.",
       "connectionError": "Bağlantı xətası baş verdi. Zəhmət olmasa yenidən cəhd edin.",
       "retry": "Yenidən yoxla",
-      "back": "Geri qayıt"
+      "back": "Geri qayıt",
+      "rebook": {
+        "badge": "Seans başa çatdı",
+        "title": "Daha bir seansa ehtiyacınız var?",
+        "subtitle": "Əgər seans vaxtı kifayət etmədisə və ya psixoloqunuz davam etməyi təklif etdisə, ən yaxın boş vaxtı dərhal seçə bilərsiniz.",
+        "nearestSlotLabel": "Ən yaxın boş vaxt",
+        "selectNearest": "Seç",
+        "noSlots": "Yaxın günlərdə boş vaxt tapılmadı",
+        "dismiss": "Xeyr, seanslarıma qayıt"
+      }
     },
     "experts": {
       "title": "Mütəxəssislərimiz ilə tanış olun!",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Skeleton, SkeletonGroup, SmartImage } from '@/components';
@@ -8,34 +8,21 @@ import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { psychologists } from '../data/psychologists';
 import { PATHS } from '@/routes/paths';
-import { appointmentsApi } from '@/api/appointments.api';
 import { doctorsApi } from '@/api/doctors.api';
-import { paymentsApi } from '@/api/payments.api';
 import { getUserId } from '@/api/tokenManager';
-import {
-  clearPendingPaymentCheckoutIfMatches,
-  extractPaymentOrderId,
-  extractPaymentRedirectUrl,
-  getPendingPaymentCheckout,
-  savePendingPaymentCheckout,
-} from '@/features/payment';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
 import { normalizeLang } from '@/utils/multilingual';
-import {
-  formatSessionDate,
-  formatSessionTime,
-  resolveSessionLang,
-} from '@/utils/sessionDate';
+import { resolveSessionLang } from '@/utils/sessionDate';
 import { formatNearestSlotSummary } from '@/utils/slotAvailability';
 import type { Psychologist } from '../types/psychologist.types';
 import { CalendarWidget } from '@/features/experts/components/CalendarWidget';
 import { PsychologistSkeleton } from '@/features/experts/components/PsychologistSkeleton';
 import { SessionPaymentModal } from '@/features/experts/components/SessionPaymentModal';
 import { useNearestAvailableSlot } from '@/features/experts/hooks/useNearestAvailableSlot';
+import { useSessionBookingCheckout } from '@/features/experts/hooks/useSessionBookingCheckout';
 import { useAuthStore } from '@/store/authStore';
-import { useSessionStore } from '@/store/sessionStore';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
-import type { AppointmentMode, DoctorPriceResponse, SessionType } from '@/api/types';
+import type { DoctorPriceResponse, SessionType } from '@/api/types';
 
 export const PsychologistPage = () => {
   const { t, i18n } = useTranslation();
@@ -43,7 +30,6 @@ export const PsychologistPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
-  const { bookSession, cancelSession } = useSessionStore();
   const { data: currentUser } = useCurrentUser();
 
   const rawUserId = currentUser?.id ?? getUserId();
@@ -69,92 +55,6 @@ export const PsychologistPage = () => {
   const [showCalendar, setShowCalendar] = useState<boolean>(() => {
     return Boolean((location.state as { autoOpenBooking?: boolean } | null)?.autoOpenBooking);
   });
-
-  // Pending booking & payment modal state
-  const [pendingBooking, setPendingBooking] = useState<{
-    appointmentDate: string;
-    appointmentTime: string;
-    mode: AppointmentMode;
-    appointmentId?: number;
-  } | null>(null);
-  const [showPaymentModal, setShowPaymentModal] = useState<boolean>(false);
-  const [isProcessingPayment, setIsProcessingPayment] = useState<boolean>(false);
-  const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [calendarRefreshKey, setCalendarRefreshKey] = useState<number>(0);
-  const [abandonedNotice, setAbandonedNotice] = useState<string | null>(null);
-  const reconcilingAppointmentIdRef = useRef<number | null>(null);
-
-  // If the user redirected to e-point and returned here (via browser Back or refresh) without paying,
-  // verify the appointment is still PENDING_PAYMENT and release the slot immediately.
-  const reconcileAbandonedCheckout = useCallback(async () => {
-    if (!isAuthenticated) return;
-
-    const pendingCheckout = getPendingPaymentCheckout({
-      doctorId: psychologistId,
-      patientId: currentUserId,
-    });
-
-    if (
-      !pendingCheckout ||
-      pendingCheckout.outcome !== 'pending' ||
-      !pendingCheckout.redirectedToGatewayAt
-    ) {
-      return;
-    }
-
-    const { appointmentId } = pendingCheckout;
-    if (reconcilingAppointmentIdRef.current === appointmentId) return;
-    reconcilingAppointmentIdRef.current = appointmentId;
-
-    try {
-      const sessions = await appointmentsApi.getMyAppointments();
-      useSessionStore.setState({ sessions, loading: false, error: null });
-
-      // Clear any stale bfcache modal / spinner state on return
-      setIsProcessingPayment(false);
-      setShowPaymentModal(false);
-      setPendingBooking(null);
-      setPaymentError(null);
-
-      const matched = sessions.find((s) => s.id === appointmentId);
-
-      if (matched?.status === 'PENDING_PAYMENT') {
-        await cancelSession(appointmentId);
-        clearPendingPaymentCheckoutIfMatches(appointmentId);
-        setCalendarRefreshKey((prev) => prev + 1);
-        setAbandonedNotice(
-          t(
-            'payment.abandonedSlotReleased',
-            'Tamamlanmamış ödəniş ləğv edildi və seçdiyiniz vaxt yenidən təqvimdə azad olundu.'
-          )
-        );
-      } else {
-        // Already confirmed, cancelled, or no longer present on backend
-        clearPendingPaymentCheckoutIfMatches(appointmentId);
-        setCalendarRefreshKey((prev) => prev + 1);
-      }
-    } catch (err) {
-      console.warn('Failed to reconcile abandoned checkout appointment:', err);
-    } finally {
-      if (reconcilingAppointmentIdRef.current === appointmentId) {
-        reconcilingAppointmentIdRef.current = null;
-      }
-    }
-  }, [cancelSession, currentUserId, isAuthenticated, psychologistId, t]);
-
-  useEffect(() => {
-    void reconcileAbandonedCheckout();
-  }, [reconcileAbandonedCheckout]);
-
-  useEffect(() => {
-    const handlePageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) {
-        void reconcileAbandonedCheckout();
-      }
-    };
-    window.addEventListener('pageshow', handlePageShow);
-    return () => window.removeEventListener('pageshow', handlePageShow);
-  }, [reconcileAbandonedCheckout]);
 
   useEffect(() => {
     setShowCalendar(Boolean((location.state as { autoOpenBooking?: boolean } | null)?.autoOpenBooking));
@@ -243,6 +143,45 @@ export const PsychologistPage = () => {
 
   const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
 
+  const checkoutPsychologist = useMemo(
+    () =>
+      psych
+        ? {
+            id: psych.id,
+            name: psych.name,
+            title: psych.title,
+            image: psych.image,
+          }
+        : {
+            id: psychologistId,
+            name: '',
+          },
+    [psych, psychologistId]
+  );
+
+  const {
+    pendingBooking,
+    showPaymentModal,
+    isProcessingPayment,
+    paymentError,
+    calendarRefreshKey,
+    abandonedNotice,
+    clearAbandonedNotice,
+    handleSelectSession,
+    handleCancelPaymentModal,
+    handleProceedToCheckout,
+  } = useSessionBookingCheckout({
+    psychologist: checkoutPsychologist,
+    patientName,
+    patientId: currentUserId,
+    isAuthenticated,
+    effectivePrice: Number(effectivePrice),
+    effectiveCurrency,
+    effectiveDurationMinutes,
+    effectiveSessionsType,
+    reconcileEnabled: true,
+  });
+
   const {
     nearestSlot,
     isLoading: isNearestSlotLoading,
@@ -273,138 +212,6 @@ export const PsychologistPage = () => {
       return;
     }
     setShowCalendar(true);
-  };
-
-  // Called when user clicks "Qəbul et və davam et" in the CalendarWidget
-  const handleSelectSession = (
-    appointmentDate: string,
-    appointmentTime: string,
-    mode: AppointmentMode
-  ) => {
-    if (!psych) return;
-    setPendingBooking({
-      appointmentDate,
-      appointmentTime,
-      mode,
-    });
-    setPaymentError(null);
-    setShowPaymentModal(true);
-  };
-
-  // Called when user clicks "Ləğv et" (Cancel) on the pop up card
-  // Releases any PENDING_PAYMENT appointment already created (e.g. if payments/start failed)
-  const handleCancelPaymentModal = async () => {
-    if (isProcessingPayment) return;
-
-    const orphanedAppointmentId = pendingBooking?.appointmentId;
-    setShowPaymentModal(false);
-    setPendingBooking(null);
-    setPaymentError(null);
-
-    if (typeof orphanedAppointmentId === 'number') {
-      try {
-        await cancelSession(orphanedAppointmentId);
-        clearPendingPaymentCheckoutIfMatches(orphanedAppointmentId);
-        setCalendarRefreshKey((prev) => prev + 1);
-      } catch (err) {
-        console.warn('Could not cancel unpaid appointment on modal close:', err);
-      }
-    }
-  };
-
-  // Called when user clicks "Ödənişə keç" (Checkout) on the pop up card
-  const handleProceedToCheckout = async () => {
-    if (!psych || !pendingBooking) return;
-    setIsProcessingPayment(true);
-    setPaymentError(null);
-
-    const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
-    const formattedDate = formatSessionDate(pendingBooking.appointmentDate, sessionLang);
-    const timeOnly = formatSessionTime(
-      pendingBooking.appointmentTime,
-      pendingBooking.appointmentDate
-    );
-    const description = `Seans: ${formattedDate}, ${timeOnly}, Həkim: ${psych.name}, Pasient: ${patientName}`;
-    const amount = Number(effectivePrice);
-
-    try {
-      // 1. Create the appointment first (or reuse the pending appointment ID on retry)
-      let appointmentId = pendingBooking.appointmentId;
-      if (!appointmentId) {
-        const createdAppointment = await bookSession({
-          doctorId: psych.id,
-          appointmentDate: pendingBooking.appointmentDate,
-          appointmentTime: pendingBooking.appointmentTime,
-          mode: pendingBooking.mode,
-          durationMinutes: effectiveDurationMinutes,
-          sessionsType: effectiveSessionsType,
-        });
-        appointmentId = createdAppointment.id;
-        setPendingBooking((prev) => (prev ? { ...prev, appointmentId } : prev));
-      }
-
-      // 2. Call payments/start controller with appointmentId
-      const paymentResponse = await paymentsApi.start({
-        appointmentId,
-        amount,
-        description,
-      });
-
-      const orderId = extractPaymentOrderId(paymentResponse);
-      const redirectUrl = extractPaymentRedirectUrl(paymentResponse);
-
-      // 3. Persist real checkout session details before redirecting off-site to e-point
-      if (typeof appointmentId === 'number') {
-        savePendingPaymentCheckout({
-          appointmentId,
-          orderId,
-          doctorId: psych.id,
-          doctorName: psych.name,
-          doctorTitle: psych.title,
-          doctorImage: psych.image,
-          patientId: currentUser?.id,
-          patientName,
-          appointmentDate: pendingBooking.appointmentDate,
-          appointmentTime: pendingBooking.appointmentTime,
-          mode: pendingBooking.mode,
-          durationMinutes: effectiveDurationMinutes,
-          sessionsType: effectiveSessionsType,
-          amount,
-          currency: effectiveCurrency,
-          description,
-          createdAt: new Date().toISOString(),
-          ...(redirectUrl ? { redirectedToGatewayAt: new Date().toISOString() } : {}),
-          outcome: 'pending',
-        });
-      }
-
-      if (redirectUrl) {
-        // Redirect user to the external e-point payment page
-        window.location.href = redirectUrl;
-      } else {
-        // Fallback: navigate to internal payment result page
-        setShowPaymentModal(false);
-        const query = new URLSearchParams();
-        if (typeof appointmentId === 'number') {
-          query.set('appointmentId', String(appointmentId));
-        }
-        if (orderId) {
-          query.set('orderId', orderId);
-        }
-        query.set('amount', String(amount));
-        query.set('currency', effectiveCurrency);
-        navigate(`${PATHS.PAYMENT_RESULT}?${query.toString()}`);
-      }
-    } catch (err: any) {
-      console.error('Failed to initiate payment with payments/start:', err);
-      const errMsg =
-        err?.response?.data?.message ||
-        err?.message ||
-        t('payment.startFailed', 'Ödəniş başladılarkən xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.');
-      setPaymentError(errMsg);
-    } finally {
-      setIsProcessingPayment(false);
-    }
   };
 
   return (
@@ -519,7 +326,7 @@ export const PsychologistPage = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setAbandonedNotice(null)}
+                    onClick={clearAbandonedNotice}
                     aria-label={t('common.close', 'Bağla')}
                     className="text-cyan-200/70 hover:text-white transition-colors cursor-pointer shrink-0"
                   >

@@ -515,7 +515,16 @@
       "noPermission": "You do not have permission to join this session yet or it has not started.",
       "connectionError": "Connection error occurred. Please try again.",
       "retry": "Try again",
-      "back": "Go back"
+      "back": "Go back",
+      "rebook": {
+        "badge": "Session ended",
+        "title": "Do you need one more session?",
+        "subtitle": "If the session wasn't long enough or your psychologist offered to continue, you can book their nearest open slot right away.",
+        "nearestSlotLabel": "Nearest available slot",
+        "selectNearest": "Select",
+        "noSlots": "No open slots available soon",
+        "dismiss": "No thanks, go to my sessions"
+      }
     },
     "experts": {
       "title": "Meet our experts!",

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useImperativeHandle, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Skeleton, SkeletonGroup } from '@/components';
 import { doctorsApi } from '@/api/doctors.api';
@@ -7,19 +7,31 @@ import {
   formatSessionDate,
   formatSessionWeekRange,
   formatWeekdayShort,
+  parsePlainDate,
   resolveSessionLang,
 } from '@/utils/sessionDate';
 import {
   formatISODate,
   isSlotInPast,
+  MIN_BOOKING_LEAD_MINUTES,
   normalizeAvailableSlots,
 } from '@/utils/slotAvailability';
+
+export interface CalendarWidgetHandle {
+  selectSlot: (dateIso: string, timeStr: string) => void;
+}
 
 interface CalendarWidgetProps {
   psychologistId: number;
   psychologistName: string;
   refreshKey?: number;
-  onBack: () => void;
+  minLeadMinutes?: number;
+  defaultMode?: AppointmentMode;
+  initialDate?: string | null;
+  initialTime?: string | null;
+  hideHeader?: boolean;
+  actionRef?: RefObject<CalendarWidgetHandle | null>;
+  onBack?: () => void;
   onConfirm: (appointmentDate: string, appointmentTime: string, mode: AppointmentMode) => void;
 }
 
@@ -45,6 +57,12 @@ export const CalendarWidget = ({
   psychologistId,
   psychologistName,
   refreshKey = 0,
+  minLeadMinutes = MIN_BOOKING_LEAD_MINUTES,
+  defaultMode = 'VIDEO_CALL',
+  initialDate = null,
+  initialTime = null,
+  hideHeader = false,
+  actionRef,
   onBack,
   onConfirm,
 }: CalendarWidgetProps) => {
@@ -53,13 +71,44 @@ export const CalendarWidget = ({
   const todayIso = useMemo(() => formatISODate(today), [today]);
   const thisWeekMonday = useMemo(() => getMonday(today), [today]);
 
-  const [currentWeekMonday, setCurrentWeekMonday] = useState<Date>(() => getMonday(today));
-  const [selectedDate, setSelectedDate] = useState<string | null>(todayIso);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [selectedMode, setSelectedMode] = useState<AppointmentMode>('VIDEO_CALL');
+  const [currentWeekMonday, setCurrentWeekMonday] = useState<Date>(() => {
+    if (initialDate) {
+      const parts = parsePlainDate(initialDate);
+      if (parts) {
+        const parsed = new Date(parts.year, parts.month - 1, parts.day);
+        const monday = getMonday(parsed);
+        if (monday.getTime() >= thisWeekMonday.getTime()) {
+          return monday;
+        }
+      }
+    }
+    return getMonday(today);
+  });
+  const [selectedDate, setSelectedDate] = useState<string | null>(initialDate || todayIso);
+  const [selectedTime, setSelectedTime] = useState<string | null>(initialTime || null);
+  const [selectedMode, setSelectedMode] = useState<AppointmentMode>(defaultMode);
   const [slots, setSlots] = useState<AvailableSlotDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [bfcacheRefreshTick, setBfcacheRefreshTick] = useState<number>(0);
+
+  useImperativeHandle(
+    actionRef,
+    () => ({
+      selectSlot: (dateIso: string, timeStr: string) => {
+        const parts = parsePlainDate(dateIso);
+        if (parts) {
+          const targetDate = new Date(parts.year, parts.month - 1, parts.day);
+          const targetMonday = getMonday(targetDate);
+          if (targetMonday.getTime() >= thisWeekMonday.getTime()) {
+            setCurrentWeekMonday(targetMonday);
+          }
+        }
+        setSelectedDate(dateIso);
+        setSelectedTime(timeStr);
+      },
+    }),
+    [thisWeekMonday]
+  );
 
   // Force a fresh slot fetch if the browser restores this page from bfcache (e.g., Back from e-point)
   useEffect(() => {
@@ -120,7 +169,9 @@ export const CalendarWidget = ({
             }
 
             const firstAvailable = daysInWeek.find((isoDate) =>
-              normalized.some((s) => s.date === isoDate && !s.booked && !isSlotInPast(isoDate, s.time))
+              normalized.some(
+                (s) => s.date === isoDate && !s.booked && !isSlotInPast(isoDate, s.time, undefined, minLeadMinutes)
+              )
             );
 
             if (firstAvailable) {
@@ -166,7 +217,7 @@ export const CalendarWidget = ({
     return () => {
       isCancelled = true;
     };
-  }, [psychologistId, currentWeekMonday, today, todayIso, thisWeekMonday, refreshKey, bfcacheRefreshTick]);
+  }, [psychologistId, currentWeekMonday, today, todayIso, thisWeekMonday, minLeadMinutes, refreshKey, bfcacheRefreshTick]);
 
   // Week navigation
   const handlePrevWeek = () => {
@@ -193,24 +244,33 @@ export const CalendarWidget = ({
   // Check if a date has any available unbooked future slots
   const hasSlotsForDate = (dateObj: Date): boolean => {
     const iso = formatISODate(dateObj);
-    return slots.some((s) => s.date === iso && !s.booked && !isSlotInPast(iso, s.time));
+    return slots.some(
+      (s) => s.date === iso && !s.booked && !isSlotInPast(iso, s.time, undefined, minLeadMinutes)
+    );
   };
 
   const getSlotsCountForDate = (dateObj: Date): number => {
     const iso = formatISODate(dateObj);
-    return slots.filter((s) => s.date === iso && !s.booked && !isSlotInPast(iso, s.time)).length;
+    return slots.filter(
+      (s) => s.date === iso && !s.booked && !isSlotInPast(iso, s.time, undefined, minLeadMinutes)
+    ).length;
   };
 
   // Available hours for currently selected date
   const availableHours = useMemo(() => {
     if (!selectedDate) return [];
     const times = slots
-      .filter((s) => s.date === selectedDate && !s.booked && !isSlotInPast(selectedDate, s.time))
+      .filter(
+        (s) =>
+          s.date === selectedDate &&
+          !s.booked &&
+          !isSlotInPast(selectedDate, s.time, undefined, minLeadMinutes)
+      )
       .map((s) => s.time);
 
     const uniqueTimes = Array.from(new Set(times));
     return uniqueTimes.sort((a, b) => a.localeCompare(b));
-  }, [slots, selectedDate]);
+  }, [slots, selectedDate, minLeadMinutes]);
 
   const todayStartOfDay = useMemo(() => {
     const d = new Date(today);
@@ -221,26 +281,36 @@ export const CalendarWidget = ({
   const isFormValid = Boolean(selectedDate && selectedTime && !isLoading);
 
   return (
-    <div className="w-full glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5">
+    <div
+      className={
+        hideHeader
+          ? 'w-full text-white flex flex-col gap-4'
+          : 'w-full glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5'
+      }
+    >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <div>
-          <h3 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
-            {t('webapp.calendar.title', 'Görüş vaxtını seçin')}
-          </h3>
-          <p className="text-xs text-white/60 mt-1 font-medium">
-            {psychologistName}
-          </p>
+      {!hideHeader && (
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <h3 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
+              {t('webapp.calendar.title', 'Görüş vaxtını seçin')}
+            </h3>
+            <p className="text-xs text-white/60 mt-1 font-medium">
+              {psychologistName}
+            </p>
+          </div>
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="text-xs font-medium text-white/80 hover:text-white px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <AppIcon icon="lucide:arrow-left" size={14} />
+              <span>{t('common.back', 'Geri')}</span>
+            </button>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-xs font-medium text-white/80 hover:text-white px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
-        >
-          <AppIcon icon="lucide:arrow-left" size={14} />
-          <span>{t('common.back', 'Geri')}</span>
-        </button>
-      </div>
+      )}
 
       {/* Week Navigator */}
       <div className="flex items-center justify-between px-1">

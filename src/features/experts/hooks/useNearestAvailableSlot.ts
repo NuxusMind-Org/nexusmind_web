@@ -7,6 +7,7 @@ import {
   addDaysToDate,
   findNearestAvailableSlot,
   formatISODate,
+  MIN_BOOKING_LEAD_MINUTES,
   normalizeAvailableSlots,
 } from '@/utils/slotAvailability';
 
@@ -18,6 +19,7 @@ export interface UseNearestAvailableSlotOptions {
   enabled?: boolean;
   todayOnly?: boolean;
   lookaheadDays?: number;
+  minLeadMinutes?: number;
   refreshKey?: number;
   refreshIntervalMs?: number;
 }
@@ -44,6 +46,7 @@ export const useNearestAvailableSlot = ({
   enabled = true,
   todayOnly = false,
   lookaheadDays = DEFAULT_LOOKAHEAD_DAYS,
+  minLeadMinutes = MIN_BOOKING_LEAD_MINUTES,
   refreshKey = 0,
   refreshIntervalMs = DEFAULT_REFRESH_INTERVAL_MS,
 }: UseNearestAvailableSlotOptions): UseNearestAvailableSlotResult => {
@@ -98,8 +101,8 @@ export const useNearestAvailableSlot = ({
   }, [queryEnabled, refetch]);
 
   const nearestSlot = useMemo(
-    () => findNearestAvailableSlot(slots, { now, todayOnly }),
-    [slots, now, todayOnly]
+    () => findNearestAvailableSlot(slots, { now, todayOnly, leadMinutes: minLeadMinutes }),
+    [slots, now, todayOnly, minLeadMinutes]
   );
 
   const isAuthError = isError && isAuthStatusError(error);

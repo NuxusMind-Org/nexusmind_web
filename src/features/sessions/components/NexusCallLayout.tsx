@@ -14,6 +14,7 @@ import { AppIcon } from '@/components';
 
 interface NexusCallLayoutProps {
   roomName?: string;
+  onEndCall?: () => void;
 }
 
 // ── Duration Timer ──────────────────────────────────────────
@@ -85,11 +86,16 @@ function CameraButton() {
 }
 
 // ── End Call Button ──────────────────────────────────────────
-function EndCallButton() {
+function EndCallButton({ onEndCall }: { onEndCall?: () => void }) {
   const { buttonProps } = useDisconnectButton({ stopTracks: true });
+  const { onClick: disconnectOnClick, ...restButtonProps } = buttonProps;
   return (
     <button
-      {...buttonProps}
+      {...restButtonProps}
+      onClick={(event) => {
+        onEndCall?.();
+        disconnectOnClick?.(event);
+      }}
       aria-label="End call"
       className="w-[60px] h-[60px] rounded-full bg-red-500 hover:bg-red-600 active:bg-red-700 active:scale-90 text-white flex items-center justify-center transition-all duration-200 border-0 cursor-pointer shadow-lg shadow-red-500/30 focus:outline-none"
     >
@@ -195,7 +201,7 @@ function NotesSheet({ open, onClose }: NotesSheetProps) {
 }
 
 // ── Main Layout ──────────────────────────────────────────────
-export function NexusCallLayout({ roomName }: NexusCallLayoutProps) {
+export function NexusCallLayout({ roomName, onEndCall }: NexusCallLayoutProps) {
   const duration = useDuration();
   const [notesOpen, setNotesOpen] = useState(false);
 
@@ -348,7 +354,7 @@ export function NexusCallLayout({ roomName }: NexusCallLayoutProps) {
         <div className="flex items-center justify-center gap-7 py-4">
           <MicButton />
           <CameraButton />
-          <EndCallButton />
+          <EndCallButton onEndCall={onEndCall} />
         </div>
 
         <div
