@@ -16,6 +16,7 @@ export type CanonicalSearchKind =
   | 'trainings'
   | 'gallery'
   | 'faq'
+  | 'journal'
   | 'content'
   | 'pages'
   | 'other';
@@ -61,6 +62,7 @@ const KIND_ICONS: Record<CanonicalSearchKind, string> = {
   trainings: 'lucide:graduation-cap',
   gallery: 'lucide:image',
   faq: 'lucide:help-circle',
+  journal: 'lucide:notebook-pen',
   content: 'lucide:file-text',
   pages: 'lucide:compass',
   other: 'lucide:file-text',
@@ -75,8 +77,21 @@ export function isExcludedSearchType(typeKey: string): boolean {
   return EXCLUDED_SEARCH_TYPES.has(normalizeKey(typeKey));
 }
 
-export function filterSupportedSearchTypes(types: string[]): string[] {
-  return types.filter((typeKey) => !isExcludedSearchType(typeKey));
+// Types that the backend only serves to authenticated users (401 otherwise)
+const AUTH_ONLY_SEARCH_TYPES = new Set(['journal', 'journals']);
+
+export function isAuthOnlySearchType(typeKey: string): boolean {
+  return AUTH_ONLY_SEARCH_TYPES.has(normalizeKey(typeKey));
+}
+
+export function filterSupportedSearchTypes(
+  types: string[],
+  isAuthenticated = true
+): string[] {
+  return types.filter(
+    (typeKey) =>
+      !isExcludedSearchType(typeKey) && (isAuthenticated || !isAuthOnlySearchType(typeKey))
+  );
 }
 
 const mapKeyToCanonicalKind = (rawKey: string): CanonicalSearchKind | null => {
@@ -122,6 +137,9 @@ const mapKeyToCanonicalKind = (rawKey: string): CanonicalSearchKind | null => {
   }
   if (key === 'faq' || key === 'faqs') {
     return 'faq';
+  }
+  if (key === 'journal' || key === 'journals' || key === 'gundelik') {
+    return 'journal';
   }
   if (key === 'content' || key === 'contents') {
     return 'content';
@@ -249,6 +267,8 @@ const resolveItemPath = (
       return PATHS.GALLERY;
     case 'faq':
       return PATHS.FAQ;
+    case 'journal':
+      return PATHS.JOURNAL;
     default:
       return PATHS.HOME;
   }
@@ -288,6 +308,14 @@ const extractItemTitle = (
     if (resolved) return resolved;
   }
 
+  if (kind === 'journal') {
+    const journalTitle =
+      extractLocalizedField(item.moodLabel, lang) ||
+      extractLocalizedField(item.entryDate, lang) ||
+      extractLocalizedField(item.thoughts, lang);
+    if (journalTitle) return journalTitle;
+  }
+
   return '';
 };
 
@@ -325,6 +353,7 @@ const extractItemDescription = (
     item.introText,
     item.excerpt,
     item.answer,
+    item.thoughts,
     item.subtitle,
     item.location,
     item.categoryLabel,
@@ -489,6 +518,7 @@ export function getSearchTypeLabel(typeKey: string, t: TFunction): string {
     gallery: 'Qalereya',
     content: 'Məzmun',
     faq: 'FAQ',
+    journal: 'Gündəlik',
     pages: 'Səhifələr',
   };
 

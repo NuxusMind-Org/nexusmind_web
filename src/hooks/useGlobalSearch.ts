@@ -5,6 +5,7 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { searchApi } from '@/api/search.api';
+import { useAuthStore } from '@/store/authStore';
 import type { UniversalSearchResponse } from '@/api/types';
 import {
   STATIC_SEARCH_ITEMS,
@@ -12,6 +13,7 @@ import {
 } from '@/data/staticSearchData';
 import {
   filterSupportedSearchTypes,
+  isAuthOnlySearchType,
   mergeSearchResponsePages,
   responsePageHasMore,
   type CanonicalSearchKind,
@@ -82,6 +84,7 @@ export const useGlobalSearch = ({
   debounceMs = DEFAULT_DEBOUNCE_MS,
   enabled = true,
 }: UseGlobalSearchOptions): UseGlobalSearchResult => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const trimmedQuery = query.trim();
   const [debouncedQuery, setDebouncedQuery] = useState<string>(trimmedQuery);
 
@@ -100,9 +103,11 @@ export const useGlobalSearch = ({
         selectedTypes
           .map((typeKey) => typeKey.trim())
           .filter(Boolean)
+          // Guests get 401 for auth-only types (e.g. journal) — never send them
+          .filter((typeKey) => isAuthenticated || !isAuthOnlySearchType(typeKey))
       )
     ).sort();
-  }, [selectedTypes]);
+  }, [selectedTypes, isAuthenticated]);
 
   const selectedTypesKey = normalizedSelectedTypes.join(',');
 
@@ -116,8 +121,8 @@ export const useGlobalSearch = ({
   });
 
   const availableTypes = useMemo(
-    () => filterSupportedSearchTypes(typesQuery.data ?? []),
-    [typesQuery.data]
+    () => filterSupportedSearchTypes(typesQuery.data ?? [], isAuthenticated),
+    [typesQuery.data, isAuthenticated]
   );
 
   const isShowingPopular = trimmedQuery.length === 0;
