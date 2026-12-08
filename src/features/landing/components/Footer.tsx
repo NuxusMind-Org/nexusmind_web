@@ -249,8 +249,6 @@ export const Footer = () => {
           <p className="text-white/70 text-[14px] sm:text-[15px] ponnala-nudge">
             {t('footer.copyright', '© 2026 NexusMind | Bütün hüquqlar qorunur')}
           </p>
-          {/* MilliNet Banner */}
-          <div ref={millinetRef} className="flex items-center shrink-0 mr-0 sm:mr-6 lg:mr-[48px]" />
         </div>
       </div>
 
