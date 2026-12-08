@@ -17,3 +17,4 @@ export * from './working-hours.api';
 export * from './chat.api';
 export * from './admin.api';
 export * from './payments.api';
+export * from './search.api';

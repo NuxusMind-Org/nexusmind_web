@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AppIcon, SmartImage } from '@/components';
+import { AppIcon, Skeleton, SkeletonGroup, SmartImage } from '@/components';
 import defaultAvatar from '@/assets/avatar1.webp';
 import vrConsultation from '@/assets/vr_consultation.webp';
 import { Footer } from '../components/Footer';
@@ -26,10 +26,12 @@ import {
   formatSessionTime,
   resolveSessionLang,
 } from '@/utils/sessionDate';
+import { formatNearestSlotSummary } from '@/utils/slotAvailability';
 import type { Psychologist } from '../types/psychologist.types';
 import { CalendarWidget } from '@/features/experts/components/CalendarWidget';
 import { PsychologistSkeleton } from '@/features/experts/components/PsychologistSkeleton';
 import { SessionPaymentModal } from '@/features/experts/components/SessionPaymentModal';
+import { useNearestAvailableSlot } from '@/features/experts/hooks/useNearestAvailableSlot';
 import { useAuthStore } from '@/store/authStore';
 import { useSessionStore } from '@/store/sessionStore';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
@@ -238,6 +240,32 @@ export const PsychologistPage = () => {
     activePriceObj?.durationMin ?? activePriceObj?.durationMax ?? 45;
   const effectiveSessionsType: SessionType =
     activePriceObj?.sessionType?.toUpperCase() === 'COUPLE' ? 'COUPLE' : 'INDIVIDUAL';
+
+  const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
+
+  const {
+    nearestSlot,
+    isLoading: isNearestSlotLoading,
+    isError: isNearestSlotError,
+    isAuthError: isNearestSlotAuthError,
+    now: slotClockNow,
+  } = useNearestAvailableSlot({
+    doctorId: psych?.id ?? psychologistId,
+    enabled: Boolean(psych && !showCalendar),
+    todayOnly: false,
+    refreshKey: calendarRefreshKey,
+  });
+
+  const nearestSlotSummary = useMemo(() => {
+    if (!nearestSlot) return null;
+    return formatNearestSlotSummary(nearestSlot, {
+      now: slotClockNow,
+      durationMinutes: effectiveDurationMinutes,
+      lang: sessionLang,
+      todayLabel: t('psychologist.today', 'Bu gün'),
+      tomorrowLabel: t('psychologist.tomorrow', 'Sabah'),
+    });
+  }, [nearestSlot, slotClockNow, effectiveDurationMinutes, sessionLang, t]);
 
   const handleScheduleClick = () => {
     if (!isAuthenticated) {
@@ -519,11 +547,36 @@ export const PsychologistPage = () => {
                   <h3 className="text-white text-[20px] font-medium mb-6">{t('psychologist.bookingTitle', 'Məsləhət Təyin Edin')}</h3>
 
                   <div className="bg-white/5 border border-white/10 rounded-lg p-4 mb-6 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 bg-[#03C6B2]/20 text-[#03C6B2] text-[10px] font-light px-2 py-1 rounded-bl-lg tracking-wider">
-                      {t('psychologist.soon', 'TEZLİKLƏ')}
-                    </div>
-                    <p className="text-white/60 text-[13px] mb-1">{t('psychologist.nextAvailable', 'Növbəti mövcud vaxt:')}</p>
-                    <p className="text-white font-medium text-[16px]">{t('psychologist.nextTime', 'Sabah, 14:00 - 15:00')}</p>
+                    {!isNearestSlotLoading && nearestSlotSummary && (
+                      <div className="absolute top-0 right-0 bg-[#03C6B2]/20 text-[#03C6B2] text-[10px] font-light px-2 py-1 rounded-bl-lg tracking-wider uppercase">
+                        {t('psychologist.soon', 'TEZLİKLƏ')}
+                      </div>
+                    )}
+                    {!isNearestSlotLoading && !isNearestSlotError && !nearestSlotSummary && (
+                      <div className="absolute top-0 right-0 bg-white/10 text-white/50 text-[10px] font-light px-2 py-1 rounded-bl-lg tracking-wider uppercase">
+                        {t('psychologist.unavailable', 'MÖVCUD DEYİL')}
+                      </div>
+                    )}
+                    <p className="text-white/60 text-[13px] mb-1 pr-20">{t('psychologist.nextAvailable', 'Növbəti mövcud vaxt:')}</p>
+                    {isNearestSlotLoading ? (
+                      <SkeletonGroup label={t('psychologist.loadingSlot', 'Mövcud vaxt yoxlanılır...')}>
+                        <Skeleton variant="text" className="h-[22px] w-44 mt-0.5" />
+                      </SkeletonGroup>
+                    ) : nearestSlotSummary ? (
+                      <p className="text-white font-medium text-[16px]">{nearestSlotSummary.formatted}</p>
+                    ) : isNearestSlotAuthError ? (
+                      <p className="text-white/75 font-medium text-[15px]">
+                        {t('psychologist.signInToViewSlots', 'Mövcud saatları görmək üçün daxil olun')}
+                      </p>
+                    ) : isNearestSlotError ? (
+                      <p className="text-white/75 font-medium text-[15px]">
+                        {t('psychologist.checkCalendar', 'Uyğun vaxtları təqvimdən yoxlayın')}
+                      </p>
+                    ) : (
+                      <p className="text-white/70 font-medium text-[15px]">
+                        {t('psychologist.noSlots', 'Mövcud seans vaxtı yoxdur')}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-4 mb-8">
@@ -533,7 +586,11 @@ export const PsychologistPage = () => {
                     </div>
                     <div className="flex items-center gap-3">
                       <AppIcon icon="lucide:clock" size={18} className="text-white/70" />
-                      <span className="text-white/80 text-[14px]">{t('psychologist.duration', '45 dəqiqəlik görüş')}</span>
+                      <span className="text-white/80 text-[14px]">
+                        {t('psychologist.durationMinutes', '{{minutes}} dəqiqəlik görüş', {
+                          minutes: effectiveDurationMinutes,
+                        })}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3">
                       <AppIcon icon="lucide:lock" size={18} className="text-white/70" />

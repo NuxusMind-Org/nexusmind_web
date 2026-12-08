@@ -8,7 +8,7 @@ import type { NewsItem } from '@/features/landing/constants/news';
 import type { SimilarBlogCard } from '@/features/landing/constants/blog';
 import type { GalleryItem } from '@/features/landing/constants/gallery';
 import { getLocalizedTitle } from './multilingual';
-import { resolveMediaUrl, resolveMediaUrlWithFallback } from './mediaUrl';
+import { resolveMediaUrl, resolveMediaUrls } from './mediaUrl';
 
 // Fallback images
 import newsConference from '@/assets/news/news_conference.webp';
@@ -97,9 +97,12 @@ export function mapXeberToNewsItem(
     defaultCategoryLabel = 'TƏCRÜBƏ';
   }
 
+  const images = resolveMediaUrls(dto.imageUrl);
+
   return {
     id: dto.id ?? 0,
-    image: resolveMediaUrlWithFallback(dto.imageUrl, newsConference),
+    image: images[0] || newsConference,
+    images,
     category,
     categoryLabel: dto.category || defaultCategoryLabel,
     date: formatLocalizedDate(dto.createdAt, lang),
@@ -118,10 +121,13 @@ export function mapBlogToSimilarBlogCard(
   dto: BlogResponse,
   lang: ContentLang = 'az'
 ): SimilarBlogCard {
+  const images = resolveMediaUrls(dto.imageUrl);
+
   return {
     id: dto.id ?? 0,
     badge: dto.category || 'Psixologiya',
-    image: resolveMediaUrlWithFallback(dto.imageUrl, newsBrainArt),
+    image: images[0] || newsBrainArt,
+    images,
     title: getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind'),
     description: getLocalizedTitle(dto.shortDescription || dto.introText, lang, ''),
     date: formatLocalizedDate(dto.createdAt, lang),

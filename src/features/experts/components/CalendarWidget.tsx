@@ -9,6 +9,11 @@ import {
   formatWeekdayShort,
   resolveSessionLang,
 } from '@/utils/sessionDate';
+import {
+  formatISODate,
+  isSlotInPast,
+  normalizeAvailableSlots,
+} from '@/utils/slotAvailability';
 
 interface CalendarWidgetProps {
   psychologistId: number;
@@ -18,51 +23,6 @@ interface CalendarWidgetProps {
   onConfirm: (appointmentDate: string, appointmentTime: string, mode: AppointmentMode) => void;
 }
 
-const formatISODate = (date: Date): string => {
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-};
-
-const normalizeSlotDate = (dateVal: unknown): string => {
-  if (!dateVal) return '';
-  if (typeof dateVal === 'string') {
-    return dateVal.split('T')[0].trim();
-  }
-  if (dateVal instanceof Date) {
-    return formatISODate(dateVal);
-  }
-  return String(dateVal).split('T')[0].trim();
-};
-
-const normalizeSlotTime = (timeVal: unknown): string => {
-  if (!timeVal) return '';
-  if (typeof timeVal === 'string') {
-    const parts = timeVal.split(':');
-    if (parts.length >= 2) {
-      const h = parts[0].padStart(2, '0');
-      const m = parts[1].padStart(2, '0');
-      return `${h}:${m}`;
-    }
-    return timeVal.slice(0, 5);
-  }
-  if (Array.isArray(timeVal) && timeVal.length >= 2) {
-    const h = String(timeVal[0]).padStart(2, '0');
-    const m = String(timeVal[1]).padStart(2, '0');
-    return `${h}:${m}`;
-  }
-  if (typeof timeVal === 'object' && timeVal !== null) {
-    const obj = timeVal as { hour?: number; minute?: number };
-    if (typeof obj.hour === 'number' && typeof obj.minute === 'number') {
-      const h = String(obj.hour).padStart(2, '0');
-      const m = String(obj.minute).padStart(2, '0');
-      return `${h}:${m}`;
-    }
-  }
-  return String(timeVal).slice(0, 5);
-};
-
 const toAppointmentTime = (timeStr: string): string => {
   if (!timeStr) return '';
   const parts = timeStr.split(':');
@@ -70,23 +30,6 @@ const toAppointmentTime = (timeStr: string): string => {
     return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}:00`;
   }
   return timeStr;
-};
-
-const isSlotInPast = (dateIso: string, timeStr: string): boolean => {
-  const now = new Date();
-  const todayIso = formatISODate(now);
-  if (dateIso < todayIso) return true;
-  if (dateIso > todayIso) return false;
-
-  const [h, m] = timeStr.split(':').map(Number);
-  if (isNaN(h) || isNaN(m)) return false;
-
-  const slotDate = new Date();
-  slotDate.setHours(h, m, 0, 0);
-
-  // Require booking at least 15 minutes in advance if today
-  const minValidTime = new Date(now.getTime() + 15 * 60 * 1000);
-  return slotDate <= minValidTime;
 };
 
 const getMonday = (d: Date): Date => {
@@ -160,12 +103,8 @@ export const CalendarWidget = ({
         const data = await doctorsApi.getAvailableWorkingHours(psychologistId, from, to);
         if (isCancelled) return;
 
-        if (Array.isArray(data) && data.length > 0) {
-          const normalized: AvailableSlotDto[] = data.map((s) => ({
-            date: normalizeSlotDate(s.date),
-            time: normalizeSlotTime(s.time),
-            booked: Boolean(s.booked),
-          }));
+        const normalized = normalizeAvailableSlots(data);
+        if (normalized.length > 0) {
           setSlots(normalized);
 
           // Update selectedDate if not in active week or to pick first available slot

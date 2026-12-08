@@ -4185,7 +4185,10 @@
                         "type": "string"
                     },
                     "imageUrl": {
-                        "type": "string"
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "category": {
                         "type": "string"
@@ -4268,7 +4271,10 @@
                         "type": "string"
                     },
                     "imageUrl": {
-                        "type": "string"
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "category": {
                         "type": "string"
@@ -4930,7 +4936,10 @@
                         }
                     },
                     "imageUrl": {
-                        "type": "string"
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "category": {
                         "type": "string"
@@ -4999,7 +5008,10 @@
                         }
                     },
                     "imageUrl": {
-                        "type": "string"
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "category": {
                         "type": "string"

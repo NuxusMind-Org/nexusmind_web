@@ -224,7 +224,7 @@ export interface XeberRequestDto {
   sections?: XeberSectionRequestDto[];
   quote?: string;
   quoteAuthor?: string;
-  imageUrl?: string;
+  imageUrl?: string[];
   category?: string;
   readTimeMinutes?: number;
   status?: XeberStatus;
@@ -245,7 +245,7 @@ export interface XeberResponseDto {
   quote?: string;
   quoteAuthor?: string;
   keywords?: string;
-  imageUrl?: string;
+  imageUrl?: string[] | string;
   category?: string;
   readTimeMinutes?: number;
   viewCount?: number;
@@ -342,7 +342,7 @@ export interface BlogRequest {
   shortDescription?: string | TitleDto;
   introText?: string | TitleDto;
   sections?: BlogSectionRequest[];
-  imageUrl?: string;
+  imageUrl?: string[];
   category?: string;
   authorName?: string;
   schemaMarkup?: string;
@@ -359,7 +359,7 @@ export interface BlogResponse {
   shortDescription?: string | TitleDto;
   introText?: string | TitleDto;
   sections?: BlogSectionResponse[];
-  imageUrl?: string;
+  imageUrl?: string[] | string;
   category?: string;
   authorName?: string;
   createdAt?: string;
@@ -761,4 +761,21 @@ export interface StartPaymentResponse {
   trans_id?: string;
   paymentId?: string;
   [key: string]: unknown;
+}
+
+// ── Universal Search DTOs ────────────────────────────────────
+
+export type SearchResultRawItem = Record<string, unknown>;
+
+export interface UniversalSearchParams {
+  q: string;
+  lang?: 'az' | 'en' | 'ru';
+  types?: string[];
+  page?: number;
+  size?: number;
+}
+
+export interface UniversalSearchResponse {
+  query?: string;
+  results?: Record<string, SearchResultRawItem[]>;
 }

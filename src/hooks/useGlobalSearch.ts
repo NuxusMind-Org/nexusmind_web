@@ -1,62 +1,246 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from '@tanstack/react-query';
+import { searchApi } from '@/api/search.api';
+import type { UniversalSearchResponse } from '@/api/types';
 import {
   STATIC_SEARCH_ITEMS,
   type SearchLanguage,
-  type SearchResultItem,
 } from '@/data/staticSearchData';
+import {
+  filterSupportedSearchTypes,
+  mergeSearchResponsePages,
+  responsePageHasMore,
+  type CanonicalSearchKind,
+  type MappedSearchItem,
+  type SearchResultGroup,
+} from '@/utils/searchMapper';
 
-export interface UseGlobalSearchResult {
-  results: SearchResultItem[];
-  isLoading: boolean;
-  totalCount: number;
-  isShowingPopular: boolean;
+export const MIN_SEARCH_QUERY_LENGTH = 2;
+const DEFAULT_PAGE_SIZE = 10;
+const DEFAULT_DEBOUNCE_MS = 300;
+
+export interface UseGlobalSearchOptions {
+  query: string;
+  lang: SearchLanguage;
+  selectedTypes?: string[];
+  pageSize?: number;
+  debounceMs?: number;
+  enabled?: boolean;
 }
 
+export interface UseGlobalSearchResult {
+  groups: SearchResultGroup[];
+  flatResults: MappedSearchItem[];
+  availableTypes: string[];
+  isTypesLoading: boolean;
+  isLoading: boolean;
+  isFetching: boolean;
+  isFetchingNextPage: boolean;
+  isPlaceholderData: boolean;
+  isError: boolean;
+  isQueryTooShort: boolean;
+  isShowingPopular: boolean;
+  hasMore: boolean;
+  totalCount: number;
+  loadMore: () => void;
+  refetch: () => void;
+}
+
+const mapStaticCategoryToKind = (category: string): CanonicalSearchKind => {
+  switch (category) {
+    case 'experts':
+      return 'doctors';
+    case 'blog':
+      return 'blogs';
+    case 'news':
+      return 'news';
+    case 'trainings':
+      return 'trainings';
+    case 'pages':
+      return 'pages';
+    default:
+      return 'other';
+  }
+};
+
 /**
- * Abstraction for universal site-wide search.
- * Currently backed by client-side filtering over STATIC_SEARCH_ITEMS.
+ * Universal site-wide search hook backed by:
+ * - GET /search/types (cached searchable categories)
+ * - GET /search (debounced, abortable, paginated live search)
  *
- * TODO: Swap the implementation to call the backend universal search controller
- * (e.g. via TanStack Query) once the endpoint is available.
+ * When the query is empty, displays curated popular items instantaneously.
  */
-export const useGlobalSearch = (
-  query: string,
-  lang: SearchLanguage
-): UseGlobalSearchResult => {
-  return useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+export const useGlobalSearch = ({
+  query,
+  lang,
+  selectedTypes = [],
+  pageSize = DEFAULT_PAGE_SIZE,
+  debounceMs = DEFAULT_DEBOUNCE_MS,
+  enabled = true,
+}: UseGlobalSearchOptions): UseGlobalSearchResult => {
+  const trimmedQuery = query.trim();
+  const [debouncedQuery, setDebouncedQuery] = useState<string>(trimmedQuery);
 
-    if (!normalizedQuery) {
-      const popularItems = STATIC_SEARCH_ITEMS.filter((item) => item.popular);
-      return {
-        results: popularItems,
-        isLoading: false,
-        totalCount: popularItems.length,
-        isShowingPopular: true,
-      };
-    }
+  useEffect(() => {
+    const delay = trimmedQuery.length === 0 ? 0 : debounceMs;
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(trimmedQuery);
+    }, delay);
 
-    const matched = STATIC_SEARCH_ITEMS.filter((item) => {
-      const searchableParts = [
-        item.title[lang],
-        item.title.az,
-        item.title.en,
-        item.title.ru,
-        item.description[lang],
-        item.category,
-        ...(item.keywords ?? []),
-      ];
+    return () => window.clearTimeout(timer);
+  }, [trimmedQuery, debounceMs]);
 
-      return searchableParts.some((part) =>
-        part.toLowerCase().includes(normalizedQuery)
-      );
-    });
+  const normalizedSelectedTypes = useMemo(() => {
+    return Array.from(
+      new Set(
+        selectedTypes
+          .map((typeKey) => typeKey.trim())
+          .filter(Boolean)
+      )
+    ).sort();
+  }, [selectedTypes]);
 
+  const selectedTypesKey = normalizedSelectedTypes.join(',');
+
+  // 1. Fetch available searchable types from GET /search/types
+  const typesQuery = useQuery<string[]>({
+    queryKey: ['search', 'types'],
+    enabled,
+    staleTime: 10 * 60 * 1000,
+    retry: 1,
+    queryFn: ({ signal }) => searchApi.getTypes(signal),
+  });
+
+  const availableTypes = useMemo(
+    () => filterSupportedSearchTypes(typesQuery.data ?? []),
+    [typesQuery.data]
+  );
+
+  const isShowingPopular = trimmedQuery.length === 0;
+  const isQueryTooShort =
+    trimmedQuery.length > 0 && trimmedQuery.length < MIN_SEARCH_QUERY_LENGTH;
+  const shouldSearchBackend =
+    enabled && !isShowingPopular && !isQueryTooShort && debouncedQuery.length >= MIN_SEARCH_QUERY_LENGTH;
+  const isDebouncing =
+    enabled &&
+    trimmedQuery.length >= MIN_SEARCH_QUERY_LENGTH &&
+    trimmedQuery !== debouncedQuery;
+
+  // 2. Fetch paginated search results from GET /search
+  const searchQuery = useInfiniteQuery<UniversalSearchResponse>({
+    queryKey: ['search', 'results', debouncedQuery, lang, selectedTypesKey, pageSize],
+    enabled: shouldSearchBackend,
+    initialPageParam: 0,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    retry: 1,
+    queryFn: ({ pageParam, signal }) =>
+      searchApi.search(
+        {
+          q: debouncedQuery,
+          lang,
+          types: normalizedSelectedTypes.length > 0 ? normalizedSelectedTypes : undefined,
+          page: typeof pageParam === 'number' ? pageParam : 0,
+          size: pageSize,
+        },
+        signal
+      ),
+    getNextPageParam: (lastPage, allPages) => {
+      if (responsePageHasMore(lastPage, pageSize)) {
+        return allPages.length;
+      }
+      return undefined;
+    },
+  });
+
+  // Curated popular items for empty query state
+  const popularResults = useMemo<MappedSearchItem[]>(() => {
+    return STATIC_SEARCH_ITEMS.filter((item) => item.popular).map((item) => ({
+      id: item.id,
+      typeKey: item.category,
+      kind: mapStaticCategoryToKind(item.category),
+      title: item.title[lang],
+      description: item.description[lang],
+      path: item.path,
+      scrollId: item.scrollId,
+      icon: item.icon,
+    }));
+  }, [lang]);
+
+  const mergedBackend = useMemo(() => {
+    const pages = searchQuery.data?.pages ?? [];
+    return mergeSearchResponsePages(pages, lang);
+  }, [searchQuery.data?.pages, lang]);
+
+  if (isShowingPopular) {
     return {
-      results: matched,
+      groups: popularResults.length > 0 ? [{ typeKey: 'popular', items: popularResults }] : [],
+      flatResults: popularResults,
+      availableTypes,
+      isTypesLoading: typesQuery.isLoading,
       isLoading: false,
-      totalCount: matched.length,
-      isShowingPopular: false,
+      isFetching: false,
+      isFetchingNextPage: false,
+      isPlaceholderData: false,
+      isError: false,
+      isQueryTooShort: false,
+      isShowingPopular: true,
+      hasMore: false,
+      totalCount: popularResults.length,
+      loadMore: () => {},
+      refetch: () => {},
     };
-  }, [query, lang]);
+  }
+
+  if (isQueryTooShort) {
+    return {
+      groups: [],
+      flatResults: [],
+      availableTypes,
+      isTypesLoading: typesQuery.isLoading,
+      isLoading: false,
+      isFetching: false,
+      isFetchingNextPage: false,
+      isPlaceholderData: false,
+      isError: false,
+      isQueryTooShort: true,
+      isShowingPopular: false,
+      hasMore: false,
+      totalCount: 0,
+      loadMore: () => {},
+      refetch: () => {},
+    };
+  }
+
+  const isInitialLoading =
+    (searchQuery.isLoading && !searchQuery.data) ||
+    (isDebouncing && mergedBackend.totalCount === 0);
+
+  return {
+    groups: mergedBackend.groups,
+    flatResults: mergedBackend.flatResults,
+    availableTypes,
+    isTypesLoading: typesQuery.isLoading,
+    isLoading: isInitialLoading,
+    isFetching: searchQuery.isFetching || isDebouncing,
+    isFetchingNextPage: searchQuery.isFetchingNextPage,
+    isPlaceholderData: searchQuery.isPlaceholderData,
+    isError: searchQuery.isError && !isDebouncing,
+    isQueryTooShort: false,
+    isShowingPopular: false,
+    hasMore: Boolean(searchQuery.hasNextPage) && !searchQuery.isPlaceholderData,
+    totalCount: mergedBackend.totalCount,
+    loadMore: () => {
+      if (searchQuery.hasNextPage && !searchQuery.isFetchingNextPage) {
+        void searchQuery.fetchNextPage();
+      }
+    },
+    refetch: () => {
+      void searchQuery.refetch();
+    },
+  };
 };

@@ -51,7 +51,7 @@ export const NewsDetailPage = () => {
           : mockFound.title,
       shortDescription: mockFound.description,
       introText: mockFound.description,
-      imageUrl: mockFound.id === 1 ? newsDetailCover : mockFound.image,
+      imageUrl: [mockFound.id === 1 ? newsDetailCover : mockFound.image],
       category: mockFound.categoryLabel,
       viewCount: mockFound.views,
       readTimeMinutes: 5,

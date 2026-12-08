@@ -7,6 +7,7 @@ export interface SimilarBlogCard {
   id: number;
   badge: string;
   image: string;
+  images?: string[];
   title: string;
   description: string;
   date: string;

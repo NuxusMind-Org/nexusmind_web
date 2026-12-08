@@ -6,6 +6,7 @@ import newsEvent from '@/assets/news/news_event.webp';
 export interface NewsItem {
   id: number;
   image: string;
+  images?: string[];
   category: 'elanlar' | 'tecrube' | 'tedbirler';
   categoryLabel: string;
   date: string;
