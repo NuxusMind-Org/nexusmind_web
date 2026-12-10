@@ -791,12 +791,12 @@
           "desc": "Easy connection from anywhere in the world, on any device, and in any situation."
         },
         {
-          "title": "Full trilingual ecosystem",
+          "title": "Trilingual ecosystem",
           "desc": "Resources, scientific-practical materials, and a multi-currency payment system in Azerbaijani, English, and Russian."
         },
         {
           "title": "Fast and secure payments",
-          "desc": "A transparent and seamless transaction infrastructure fully integrated with the E-Point payment system."
+          "desc": "A transparent and seamless transaction infrastructure fully integrated with the E-point payment system."
         },
         {
           "title": "Full legal and ethical assurance",
@@ -853,15 +853,15 @@
     "partnership": {
       "overline": "STRATEGIC PARTNERSHIP",
       "title": "Strategic Partnership: Our Collaboration with Baku Psychology Center (BPM)",
-      "intro": "Our strategic partnership with Baku Psychology Center (BPM) is the core pillar strengthening NexusMind's professional quality standards and depth of care. Through this collaboration:",
+      "intro": "Our strategic partnership with Baku Psychology Center is the core pillar strengthening NexusMind's professional quality standards and depth of care. Through this collaboration:",
       "items": [
         {
           "title": "Expertise meets technology",
-          "desc": "BPM's clinical and practical psychology experience unites with NexusMind's modern digital infrastructure."
+          "desc": "BPM's experience in the field of psychology unites with NexusMind's modern digital infrastructure."
         },
         {
           "title": "A broad range of services moves online",
-          "desc": "From individual, family, child, and corporate counseling to trainings and supervision, all professional services are delivered without location limits."
+          "desc": "From individual, family, child, and corporate counseling to trainings and supervision, a broad spectrum of professional support is delivered without location limits."
         },
         {
           "title": "High professional oversight is ensured",
@@ -902,7 +902,7 @@
         "desc": "Unified service and seamless payment convenience in AZ / EN / RU."
       },
       {
-        "title": "E-Point integration",
+        "title": "E-point integration",
         "desc": "Modern and secure digital payment infrastructure."
       },
       {
@@ -915,7 +915,7 @@
       }
     ],
     "achievements": {
-      "title": "Our Achievements and Recognitions",
+      "title": "Our Achievements",
       "items": [
         {
           "date": "February 2026",
@@ -938,8 +938,8 @@
           "desc": "International Certificate of Recognition awarded to NexusMind."
         },
         {
-          "date": "2026",
-          "title": "Global Forum & Ecosystem Participation",
+          "date": "October 2026",
+          "title": "Global Forum & International Ecosystem Participation",
           "desc": "Global Future Forum selection stage and interview, alongside active participation in international innovation initiatives."
         }
       ]

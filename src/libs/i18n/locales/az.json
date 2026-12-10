@@ -779,11 +779,11 @@
   "aboutPage": {
     "badge": "HAQQIMIZDA",
     "title": "İstənilən yerdən, istənilən vəziyyətdə etibar edə biləcəyiniz peşəkar onlayn psixologiya platforması",
-    "intro": "NexusMind MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır. Biz insanlara öz rahat mühitlərindən ayrılmadan — evdə, işdə və ya səfərdə olarkən — etibarlı, məxfi və sistemli psixoloji xidmətlərdən yararlanmaq imkanı yaradırıq.",
+    "intro": "“NexusMind” MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır. Biz insanlara öz rahat mühitlərindən ayrılmadan — evdə, işdə və ya səfərdə olarkən — etibarlı, məxfi və sistemli psixoloji xidmətlərdən yararlanmaq imkanı yaradırıq.",
     "teamImageAlt": "NexusMind peşəkar komandası",
     "whoWeAre": {
-      "title": "Biz Kimik?",
-      "desc": "NexusMind MMC rəqəmsal psixologiya sahəsində beynəlxalq standartlara əsaslanan, rəsmi dövlət qeydiyyatından keçmiş və əqli mülkiyyət hüquqları qorunan innovativ platformadır. Biz peşəkar mütəxəssis təcrübəsini müasir texnologiyalarla (o cümlədən VR konsultasiya imkanları ilə) birləşdirərək fərdlər və təşkilatlar üçün əlçatan rəqəmsal ekosistem qurmuşuq.",
+      "title": "Biz kimik?",
+      "desc": "“NexusMind” MMC rəqəmsal psixologiya sahəsində beynəlxalq standartlara əsaslanan, rəsmi dövlət qeydiyyatından keçmiş və əqli mülkiyyət hüquqları qorunan innovativ platformadır. Biz peşəkar mütəxəssis təcrübəsini müasir texnologiyalarla (o cümlədən, VR konsultasiya imkanları ilə) birləşdirərək fərdlər və təşkilatlar üçün əlçatan rəqəmsal ekosistem qurmuşuq.",
       "advantagesTitle": "Platformamızın əsas infrastruktur üstünlükləri:",
       "items": [
         {
@@ -791,12 +791,12 @@
           "desc": "Dünyanın hər yerindən, istənilən cihaz vasitəsilə və istənilən vəziyyətdə rahat qoşulma imkanı."
         },
         {
-          "title": "3 dildə tam ekosistem",
-          "desc": "Azərbaycan, İngilis və Rus dillərində resurslar, elmi-praktik mənbələr və çoxvalyutalı ödəniş sistemi."
+          "title": "3 dildə ekosistem",
+          "desc": "Azərbaycan, ingilis və rus dillərində resurslar, elmi-praktik mənbələr və çox valyutalı ödəniş sistemi."
         },
         {
           "title": "Sürətli və təhlükəsiz ödəniş",
-          "desc": "E-Point ödəniş sistemi ilə tam inteqrasiya olunmuş şəffaf və rahat əməliyyat infrastrukturu."
+          "desc": "“E-point” ödəniş sistemi ilə tam inteqrasiya olunmuş şəffaf və rahat əməliyyat infrastrukturu."
         },
         {
           "title": "Tam hüquqi və etik zəmanət",
@@ -805,7 +805,7 @@
       ]
     },
     "services": {
-      "title": "Xidmətlərimiz (Tam Onlayn Formatda)",
+      "title": "Xidmətlərimiz (Tam onlayn formatda)",
       "intro": "Strateji tərəfdaşlığımız və peşəkar mütəxəssis bazamız sayəsində ənənəvi psixologiya mərkəzlərində təqdim olunan geniş spektrli xidmətləri tam onlayn formatda istifadəçilərimiz üçün əlçatan edirik:",
       "items": [
         {
@@ -846,32 +846,32 @@
         },
         {
           "title": "Superviziya",
-          "desc": "Psixoloqlar və sahə mütəxəssisləri üçün peşəkar təcrübə mübadiləsi və keys təhlili dəstəyi."
+          "desc": "Psixoloqlar və sahə mütəxəssisləri üçün peşəkar təcrübə mübadiləsi, “case” təhlili dəstəyi."
         }
       ]
     },
     "partnership": {
       "overline": "STRATEJİ ORTAQLIQ",
-      "title": "Strateji Ortaqlıq: Bakı Psixologiya Mərkəzi (BPM) ilə Əməkdaşlığımız",
-      "intro": "Bakı Psixologiya Mərkəzi (BPM) ilə strateji ortaqlığımız NexusMind-ın peşəkar keyfiyyət standartlarını və xidmət dərinliyini gücləndirən əsas dayaqdır. Bu əməkdaşlıq sayəsində:",
+      "title": "Strateji ortaqlıq: Bakı Psixologiya Mərkəzi (BPM) ilə əməkdaşlığımız",
+      "intro": "Bakı Psixologiya Mərkəzi ilə strateji ortaqlığımız “NexusMind”ın peşəkar keyfiyyət standartlarını və xidmət dərinliyini gücləndirən əsas dayaqdır. Bu əməkdaşlıq sayəsində:",
       "items": [
         {
           "title": "Təcrübə və texnologiya birləşir",
-          "desc": "BPM-in klinik və praktik psixologiya təcrübəsi NexusMind-ın müasir rəqəmsal infrastrukturu ilə vəhdət təşkil edir."
+          "desc": "BPM-in psixologiya sahəsində təcrübəsi “NexusMind”ın müasir rəqəmsal infrastrukturu ilə vəhdət təşkil edir."
         },
         {
           "title": "Geniş xidmət spektri onlayn mühitə daşınır",
-          "desc": "Fərdi, ailə, uşaq, korporativ konsultasiyadan tutmuş təlim və superviziyaya qədər bütün peşəkar xidmətlər məkan məhdudiyyəti olmadan təqdim olunur."
+          "desc": "Fərdi, ailə, uşaq və korporativ konsultasiyalardan tutmuş təlim və superviziyaya qədər geniş spektrli peşəkar dəstək məkan məhdudiyyəti olmadan təqdim edilir."
         },
         {
           "title": "Yüksək peşəkar nəzarət təmin edilir",
-          "desc": "Hər bir seans və proqram beynəlxalq etik standartlara və sübuta əsaslanan yanaşmalara uyğun şəkildə həyata keçirilir."
+          "desc": "Hər seans və proqram beynəlxalq etik standartlara, sübuta əsaslanan yanaşmalara uyğun şəkildə həyata keçirilir."
         }
       ]
     },
-    "missionVisionTitle": "Missiyamız və Vizyonumuz",
+    "missionVisionTitle": "Missiyamız və vizyonumuz",
     "missionTitle": "Missiyamız",
-    "missionDesc": "Fərdlərə həyatın müxtəlif mərhələlərində peşəkar psixoloji bələdçilik etmək, rəqəmsal texnologiyaların gücü ilə keyfiyyətli psixoloji xidmətləri hər kəs üçün — harada olmasından asılı olmayaraq — əlçatan etmək. Biz hüquqi şəffaflıq, etik məsuliyyət və daxili harmoniya prinsipi ilə fərdi və korporativ rifahın yüksəldilməsi üçün çalışırıq.",
+    "missionDesc": "Fərdlərə həyatın müxtəlif mərhələlərində peşəkar psixoloji bələdçilik etmək, rəqəmsal texnologiyaların gücü ilə keyfiyyətli psixoloji xidmətləri hər kəs üçün harada olmasından asılı olmayaraq əlçatan etmək. Biz hüquqi şəffaflıq, etik məsuliyyət, daxili harmoniya prinsiplərinə əsaslanaraq fərdi və korporativ rifahın yüksəldilməsi üçün çalışırıq.",
     "visionTitle": "Vizyonumuz",
     "visionItems": [
       {
@@ -887,7 +887,7 @@
         "desc": "Mütəxəssislərin peşəkar inkişafını, superviziya və təcrübə mübadiləsini rəqəmsal mühitdə dəstəkləmək."
       }
     ],
-    "differenceTitle": "Fərqimiz Nədir?",
+    "differenceTitle": "Fərqimiz nədir?",
     "differenceItems": [
       {
         "title": "İstənilən yerdən və vəziyyətdən qoşulma rahatlığı",
@@ -902,12 +902,12 @@
         "desc": "AZ / EN / RU dillərində vahid xidmət və ödəniş rahatlığı."
       },
       {
-        "title": "E-Point inteqrasiyası",
+        "title": "“E-point” inteqrasiyası",
         "desc": "Müasir və təhlükəsiz rəqəmsal ödəniş infrastrukturu."
       },
       {
         "title": "BPM tərəfdaşlığı və peşəkar kadr bazası",
-        "desc": "İxtisaslaşmış psixoloqlar və multidissiplinar texnologiya komandasının birgə fəaliyyəti."
+        "desc": "İxtisaslaşmış psixoloqlar və multidisiplinar texnologiya komandasının birgə fəaliyyəti."
       },
       {
         "title": "Müasir rəqəmsal və VR standartları",
@@ -915,17 +915,17 @@
       }
     ],
     "achievements": {
-      "title": "Uğurlarımız və Tanınmalarımız",
+      "title": "Uğurlarımız",
       "items": [
         {
           "date": "Fevral 2026",
           "title": "IDEALISE 1.0",
-          "desc": "ADNSU və İRİA-nın təşkilatçılığı ilə keçirilən startap inkubasiya proqramında 1-ci yer və 5,000 AZN qrant."
+          "desc": "ADNSU və İRİA-nın təşkilatçılığı ilə keçirilən startap inkubasiya proqramında 1-ci yer və 5 000 AZN qrant."
         },
         {
           "date": "İyul 2026",
-          "title": "Rəsmi Hüquqi Status və Əqli Mülkiyyət",
-          "desc": "NexusMind MMC kimi rəsmi qeydiyyatdan keçmiş, hüquqi bazası formalaşdırılmış və Əqli Mülkiyyət Agentliyi tərəfindən platforma üçün Müəlliflik Hüququnun Qeydiyyatı Şəhadətnaməsi əldə edilmişdir."
+          "title": "Rəsmi hüquqi status və əqli mülkiyyət",
+          "desc": "“NexusMind” MMC kimi rəsmi qeydiyyatdan keçmiş, hüquqi bazası formalaşdırılmış və Əqli Mülkiyyət Agentliyi tərəfindən platforma üçün Müəlliflik Hüququnun Qeydiyyatı Şəhadətnaməsi əldə edilmişdir."
         },
         {
           "date": "Avqust 2026",
@@ -935,17 +935,17 @@
         {
           "date": "Sentyabr 2026",
           "title": "QS Reimagine Education Awards & Conference 2026",
-          "desc": "NexusMind üçün beynəlxalq Tanınma Sertifikatı (Certificate of Recognition)."
+          "desc": "“NexusMind” üçün beynəlxalq Tanınma Sertifikatı (Certificate of Recognition)."
         },
         {
-          "date": "2026",
-          "title": "Qlobal Forum və Ekosistem İştirakı",
-          "desc": "Global Future Forum seçim mərhələsi və müsahibəsi, eləcə də beynəlxalq innovasiya təşəbbüslərində iştirak."
+          "date": "Oktyabr 2026",
+          "title": "Qlobal forum və beynəlxalq ekosistemlərdə iştirak",
+          "desc": "“Global Future Forum” seçim mərhələsi və müsahibəsi, eləcə də beynəlxalq innovasiya təşəbbüslərində iştirak."
         }
       ]
     },
     "channels": {
-      "title": "Rəsmi Kanallarımız və Bizimlə Əlaqə",
+      "title": "Rəsmi kanallarımız və bizimlə əlaqə",
       "desc": "Dünyanın istənilən nöqtəsindən platformamıza qoşulmaq, mütəxəssislərimizlə seans planlamaq və yeniliklərimizi izləmək üçün rəsmi hesablarımızdan yararlana bilərsiniz:",
       "instagramLabel": "Instagram",
       "instagramHandle": "@nexusmind",

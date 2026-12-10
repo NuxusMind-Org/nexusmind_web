@@ -33,12 +33,12 @@ const DEFAULT_WHO_WE_ARE_ITEMS: TitleDescItem[] = [
     desc: 'Dünyanın hər yerindən, istənilən cihaz vasitəsilə və istənilən vəziyyətdə rahat qoşulma imkanı.',
   },
   {
-    title: '3 dildə tam ekosistem',
-    desc: 'Azərbaycan, İngilis və Rus dillərində resurslar, elmi-praktik mənbələr və çoxvalyutalı ödəniş sistemi.',
+    title: '3 dildə ekosistem',
+    desc: 'Azərbaycan, ingilis və rus dillərində resurslar, elmi-praktik mənbələr və çox valyutalı ödəniş sistemi.',
   },
   {
     title: 'Sürətli və təhlükəsiz ödəniş',
-    desc: 'E-Point ödəniş sistemi ilə tam inteqrasiya olunmuş şəffaf və rahat əməliyyat infrastrukturu.',
+    desc: '“E-point” ödəniş sistemi ilə tam inteqrasiya olunmuş şəffaf və rahat əməliyyat infrastrukturu.',
   },
   {
     title: 'Tam hüquqi və etik zəmanət',
@@ -85,22 +85,22 @@ const DEFAULT_SERVICE_ITEMS: TitleDescItem[] = [
   },
   {
     title: 'Superviziya',
-    desc: 'Psixoloqlar və sahə mütəxəssisləri üçün peşəkar təcrübə mübadiləsi və keys təhlili dəstəyi.',
+    desc: 'Psixoloqlar və sahə mütəxəssisləri üçün peşəkar təcrübə mübadiləsi, “case” təhlili dəstəyi.',
   },
 ];
 
 const DEFAULT_PARTNERSHIP_ITEMS: TitleDescItem[] = [
   {
     title: 'Təcrübə və texnologiya birləşir',
-    desc: 'BPM-in klinik və praktik psixologiya təcrübəsi NexusMind-ın müasir rəqəmsal infrastrukturu ilə vəhdət təşkil edir.',
+    desc: 'BPM-in psixologiya sahəsində təcrübəsi “NexusMind”ın müasir rəqəmsal infrastrukturu ilə vəhdət təşkil edir.',
   },
   {
     title: 'Geniş xidmət spektri onlayn mühitə daşınır',
-    desc: 'Fərdi, ailə, uşaq, korporativ konsultasiyadan tutmuş təlim və superviziyaya qədər bütün peşəkar xidmətlər məkan məhdudiyyəti olmadan təqdim olunur.',
+    desc: 'Fərdi, ailə, uşaq və korporativ konsultasiyalardan tutmuş təlim və superviziyaya qədər geniş spektrli peşəkar dəstək məkan məhdudiyyəti olmadan təqdim edilir.',
   },
   {
     title: 'Yüksək peşəkar nəzarət təmin edilir',
-    desc: 'Hər bir seans və proqram beynəlxalq etik standartlara və sübuta əsaslanan yanaşmalara uyğun şəkildə həyata keçirilir.',
+    desc: 'Hər seans və proqram beynəlxalq etik standartlara, sübuta əsaslanan yanaşmalara uyğun şəkildə həyata keçirilir.',
   },
 ];
 
@@ -133,12 +133,12 @@ const DEFAULT_DIFFERENCE_ITEMS: TitleDescItem[] = [
     desc: 'AZ / EN / RU dillərində vahid xidmət və ödəniş rahatlığı.',
   },
   {
-    title: 'E-Point inteqrasiyası',
+    title: '“E-point” inteqrasiyası',
     desc: 'Müasir və təhlükəsiz rəqəmsal ödəniş infrastrukturu.',
   },
   {
     title: 'BPM tərəfdaşlığı və peşəkar kadr bazası',
-    desc: 'İxtisaslaşmış psixoloqlar və multidissiplinar texnologiya komandasının birgə fəaliyyəti.',
+    desc: 'İxtisaslaşmış psixoloqlar və multidisiplinar texnologiya komandasının birgə fəaliyyəti.',
   },
   {
     title: 'Müasir rəqəmsal və VR standartları',
@@ -150,12 +150,12 @@ const DEFAULT_ACHIEVEMENTS: AchievementItem[] = [
   {
     date: 'Fevral 2026',
     title: 'IDEALISE 1.0',
-    desc: 'ADNSU və İRİA-nın təşkilatçılığı ilə keçirilən startap inkubasiya proqramında 1-ci yer və 5,000 AZN qrant.',
+    desc: 'ADNSU və İRİA-nın təşkilatçılığı ilə keçirilən startap inkubasiya proqramında 1-ci yer və 5 000 AZN qrant.',
   },
   {
     date: 'İyul 2026',
-    title: 'Rəsmi Hüquqi Status və Əqli Mülkiyyət',
-    desc: 'NexusMind MMC kimi rəsmi qeydiyyatdan keçmiş, hüquqi bazası formalaşdırılmış və Əqli Mülkiyyət Agentliyi tərəfindən platforma üçün Müəlliflik Hüququnun Qeydiyyatı Şəhadətnaməsi əldə edilmişdir.',
+    title: 'Rəsmi hüquqi status və əqli mülkiyyət',
+    desc: '“NexusMind” MMC kimi rəsmi qeydiyyatdan keçmiş, hüquqi bazası formalaşdırılmış və Əqli Mülkiyyət Agentliyi tərəfindən platforma üçün Müəlliflik Hüququnun Qeydiyyatı Şəhadətnaməsi əldə edilmişdir.',
   },
   {
     date: 'Avqust 2026',
@@ -165,12 +165,12 @@ const DEFAULT_ACHIEVEMENTS: AchievementItem[] = [
   {
     date: 'Sentyabr 2026',
     title: 'QS Reimagine Education Awards & Conference 2026',
-    desc: 'NexusMind üçün beynəlxalq Tanınma Sertifikatı (Certificate of Recognition).',
+    desc: '“NexusMind” üçün beynəlxalq Tanınma Sertifikatı (Certificate of Recognition).',
   },
   {
-    date: '2026',
-    title: 'Qlobal Forum və Ekosistem İştirakı',
-    desc: 'Global Future Forum seçim mərhələsi və müsahibəsi, eləcə də beynəlxalq innovasiya təşəbbüslərində iştirak.',
+    date: 'Oktyabr 2026',
+    title: 'Qlobal forum və beynəlxalq ekosistemlərdə iştirak',
+    desc: '“Global Future Forum” seçim mərhələsi və müsahibəsi, eləcə də beynəlxalq innovasiya təşəbbüslərində iştirak.',
   },
 ];
 
@@ -231,7 +231,7 @@ export const AboutPage = () => {
         metaTitle={`${t('aboutPage.badge', 'HAQQIMIZDA')} | NexusMind`}
         metaDescription={t(
           'aboutPage.intro',
-          'NexusMind MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır.'
+          '“NexusMind” MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır.'
         )}
       />
 
@@ -285,7 +285,7 @@ export const AboutPage = () => {
               <p className="text-[16px] sm:text-[18px] md:text-[19px] text-white/90 leading-relaxed font-light max-w-[980px]">
                 {t(
                   'aboutPage.intro',
-                  'NexusMind MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır. Biz insanlara öz rahat mühitlərindən ayrılmadan — evdə, işdə və ya səfərdə olarkən — etibarlı, məxfi və sistemli psixoloji xidmətlərdən yararlanmaq imkanı yaradırıq.'
+                  '“NexusMind” MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır. Biz insanlara öz rahat mühitlərindən ayrılmadan — evdə, işdə və ya səfərdə olarkən — etibarlı, məxfi və sistemli psixoloji xidmətlərdən yararlanmaq imkanı yaradırıq.'
                 )}
               </p>
             </section>
@@ -294,18 +294,18 @@ export const AboutPage = () => {
           <div className="w-full border-t border-white/20" />
 
           {/* ─────────────────────────────────────────────────────────
-              2. Biz Kimik? & Infrastructure Advantages
+              2. Biz kimik? & Infrastructure Advantages
           ───────────────────────────────────────────────────────── */}
           <ScrollReveal>
             <section className="flex flex-col gap-8 sm:gap-10">
               <div className="flex flex-col gap-4 max-w-[980px]">
                 <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-bold text-white tracking-tight">
-                  {t('aboutPage.whoWeAre.title', 'Biz Kimik?')}
+                  {t('aboutPage.whoWeAre.title', 'Biz kimik?')}
                 </h2>
                 <p className="text-[16px] sm:text-[17px] md:text-[18px] text-white/85 leading-relaxed font-light">
                   {t(
                     'aboutPage.whoWeAre.desc',
-                    'NexusMind MMC rəqəmsal psixologiya sahəsində beynəlxalq standartlara əsaslanan, rəsmi dövlət qeydiyyatından keçmiş və əqli mülkiyyət hüquqları qorunan innovativ platformadır. Biz peşəkar mütəxəssis təcrübəsini müasir texnologiyalarla (o cümlədən VR konsultasiya imkanları ilə) birləşdirərək fərdlər və təşkilatlar üçün əlçatan rəqəmsal ekosistem qurmuşuq.'
+                    '“NexusMind” MMC rəqəmsal psixologiya sahəsində beynəlxalq standartlara əsaslanan, rəsmi dövlət qeydiyyatından keçmiş və əqli mülkiyyət hüquqları qorunan innovativ platformadır. Biz peşəkar mütəxəssis təcrübəsini müasir texnologiyalarla (o cümlədən, VR konsultasiya imkanları ilə) birləşdirərək fərdlər və təşkilatlar üçün əlçatan rəqəmsal ekosistem qurmuşuq.'
                   )}
                 </p>
               </div>
@@ -348,13 +348,13 @@ export const AboutPage = () => {
           <div className="w-full border-t border-white/20" />
 
           {/* ─────────────────────────────────────────────────────────
-              3. Xidmətlərimiz (Tam Onlayn Formatda)
+              3. Xidmətlərimiz (Tam onlayn formatda)
           ───────────────────────────────────────────────────────── */}
           <ScrollReveal>
             <section id="services" className="flex flex-col gap-8 sm:gap-10">
               <div className="flex flex-col gap-4 max-w-[980px]">
                 <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-bold text-white tracking-tight">
-                  {t('aboutPage.services.title', 'Xidmətlərimiz (Tam Onlayn Formatda)')}
+                  {t('aboutPage.services.title', 'Xidmətlərimiz (Tam onlayn formatda)')}
                 </h2>
                 <p className="text-[16px] sm:text-[17px] md:text-[18px] text-white/85 leading-relaxed font-light">
                   {t(
@@ -390,7 +390,7 @@ export const AboutPage = () => {
           <div className="w-full border-t border-white/20" />
 
           {/* ─────────────────────────────────────────────────────────
-              4. Strateji Ortaqlıq: Bakı Psixologiya Mərkəzi (BPM)
+              4. Strateji ortaqlıq: Bakı Psixologiya Mərkəzi (BPM)
           ───────────────────────────────────────────────────────── */}
           <ScrollReveal>
             <section className="flex flex-col gap-8 sm:gap-10">
@@ -401,13 +401,13 @@ export const AboutPage = () => {
                 <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-bold text-white tracking-tight leading-snug">
                   {t(
                     'aboutPage.partnership.title',
-                    'Strateji Ortaqlıq: Bakı Psixologiya Mərkəzi (BPM) ilə Əməkdaşlığımız'
+                    'Strateji ortaqlıq: Bakı Psixologiya Mərkəzi (BPM) ilə əməkdaşlığımız'
                   )}
                 </h2>
                 <p className="text-[16px] sm:text-[17px] md:text-[18px] text-white/85 leading-relaxed font-light">
                   {t(
                     'aboutPage.partnership.intro',
-                    'Bakı Psixologiya Mərkəzi (BPM) ilə strateji ortaqlığımız NexusMind-ın peşəkar keyfiyyət standartlarını və xidmət dərinliyini gücləndirən əsas dayaqdır. Bu əməkdaşlıq sayəsində:'
+                    'Bakı Psixologiya Mərkəzi ilə strateji ortaqlığımız “NexusMind”ın peşəkar keyfiyyət standartlarını və xidmət dərinliyini gücləndirən əsas dayaqdır. Bu əməkdaşlıq sayəsində:'
                   )}
                 </p>
               </div>
@@ -433,14 +433,14 @@ export const AboutPage = () => {
           <div className="w-full border-t border-white/20" />
 
           {/* ─────────────────────────────────────────────────────────
-              5. Missiyamız və Vizyonumuz + Fərqimiz Nədir?
+              5. Missiyamız və vizyonumuz + Fərqimiz nədir?
           ───────────────────────────────────────────────────────── */}
           <ScrollReveal>
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-              {/* Left Column: Missiyamız və Vizyonumuz */}
+              {/* Left Column: Missiyamız və vizyonumuz */}
               <div className="lg:col-span-7 flex flex-col gap-10">
                 <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-bold text-white tracking-tight">
-                  {t('aboutPage.missionVisionTitle', 'Missiyamız və Vizyonumuz')}
+                  {t('aboutPage.missionVisionTitle', 'Missiyamız və vizyonumuz')}
                 </h2>
 
                 {/* Missiyamız */}
@@ -451,7 +451,7 @@ export const AboutPage = () => {
                   <p className="text-[16px] sm:text-[17px] text-white/85 leading-relaxed font-light">
                     {t(
                       'aboutPage.missionDesc',
-                      'Fərdlərə həyatın müxtəlif mərhələlərində peşəkar psixoloji bələdçilik etmək, rəqəmsal texnologiyaların gücü ilə keyfiyyətli psixoloji xidmətləri hər kəs üçün — harada olmasından asılı olmayaraq — əlçatan etmək. Biz hüquqi şəffaflıq, etik məsuliyyət və daxili harmoniya prinsipi ilə fərdi və korporativ rifahın yüksəldilməsi üçün çalışırıq.'
+                      'Fərdlərə həyatın müxtəlif mərhələlərində peşəkar psixoloji bələdçilik etmək, rəqəmsal texnologiyaların gücü ilə keyfiyyətli psixoloji xidmətləri hər kəs üçün harada olmasından asılı olmayaraq əlçatan etmək. Biz hüquqi şəffaflıq, etik məsuliyyət, daxili harmoniya prinsiplərinə əsaslanaraq fərdi və korporativ rifahın yüksəldilməsi üçün çalışırıq.'
                     )}
                   </p>
                 </div>
@@ -481,10 +481,10 @@ export const AboutPage = () => {
                 </div>
               </div>
 
-              {/* Right Column: Fərqimiz Nədir? */}
+              {/* Right Column: Fərqimiz nədir? */}
               <div className="lg:col-span-5 flex flex-col gap-6 lg:border-l lg:border-white/20 lg:pl-12">
                 <h2 className="text-[24px] sm:text-[28px] font-bold text-white tracking-tight">
-                  {t('aboutPage.differenceTitle', 'Fərqimiz Nədir?')}
+                  {t('aboutPage.differenceTitle', 'Fərqimiz nədir?')}
                 </h2>
 
                 <ul className="flex flex-col divide-y divide-white/15">
@@ -516,12 +516,12 @@ export const AboutPage = () => {
           <div className="w-full border-t border-white/20" />
 
           {/* ─────────────────────────────────────────────────────────
-              6. Uğurlarımız və Tanınmalarımız
+              6. Uğurlarımız
           ───────────────────────────────────────────────────────── */}
           <ScrollReveal>
             <section className="flex flex-col gap-8 sm:gap-10">
               <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-bold text-white tracking-tight">
-                {t('aboutPage.achievements.title', 'Uğurlarımız və Tanınmalarımız')}
+                {t('aboutPage.achievements.title', 'Uğurlarımız')}
               </h2>
 
               <ol className="flex flex-col divide-y divide-white/15 border-t border-b border-white/15">
@@ -549,13 +549,13 @@ export const AboutPage = () => {
           </ScrollReveal>
 
           {/* ─────────────────────────────────────────────────────────
-              7. Rəsmi Kanallarımız və Bizimlə Əlaqə + Dual CTAs
+              7. Rəsmi kanallarımız və bizimlə əlaqə + Dual CTAs
           ───────────────────────────────────────────────────────── */}
           <ScrollReveal>
             <section className="flex flex-col items-center text-center gap-8 pt-2">
               <div className="flex flex-col items-center gap-4 max-w-[780px]">
                 <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-bold text-white tracking-tight">
-                  {t('aboutPage.channels.title', 'Rəsmi Kanallarımız və Bizimlə Əlaqə')}
+                  {t('aboutPage.channels.title', 'Rəsmi kanallarımız və bizimlə əlaqə')}
                 </h2>
                 <p className="text-[16px] sm:text-[17px] text-white/85 leading-relaxed font-light">
                   {t(
