@@ -15,6 +15,7 @@ import {
 import {
   formatSessionDate,
   formatSessionTime,
+  normalizeAppointmentTimes,
   resolveSessionLang,
 } from '@/utils/sessionDate';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
@@ -24,7 +25,7 @@ import { ExpertCardGridSkeleton } from '@/features/experts/components/ExpertCard
 import { SessionListSkeleton } from '../components/SessionListSkeleton';
 import { doctorsApi } from '@/api/doctors.api';
 import { paymentsApi } from '@/api/payments.api';
-import type { AppointmentDto, DoctorPriceResponse } from '@/api/types';
+import type { AppointmentDto, DoctorPriceResponse, SessionType } from '@/api/types';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
 import { normalizeLang } from '@/utils/multilingual';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
@@ -163,10 +164,22 @@ export const SessionsPage = () => {
         patientId: currentUser?.id,
       });
 
+      const normalizedTimes = normalizeAppointmentTimes(
+        session.appointmentTime,
+        session.appointmentDate
+      );
+      const inferredSessionType: SessionType =
+        storedCheckout?.sessionsType ??
+        session.sessionsType ??
+        (normalizedTimes.length > 1 ? 'COUPLE' : 'INDIVIDUAL');
+
       let amount = storedCheckout?.amount;
       let currency = storedCheckout?.currency ?? 'AZN';
-      let durationMinutes = storedCheckout?.durationMinutes ?? 45;
-      let sessionsType = storedCheckout?.sessionsType ?? 'INDIVIDUAL';
+      const sessionsType: SessionType = inferredSessionType;
+      let durationMinutes =
+        storedCheckout?.durationMinutes ??
+        session.durationMinutes ??
+        (sessionsType === 'COUPLE' ? 90 : 45);
 
       if ((amount === undefined || !Number.isFinite(amount)) && typeof session.doctorId === 'number') {
         try {
@@ -174,16 +187,21 @@ export const SessionsPage = () => {
           if ((!prices || prices.length === 0) && userAge !== undefined) {
             prices = await doctorsApi.getPrices(session.doctorId);
           }
-          const resolvedPrice = resolveDoctorPrice(prices, userAge);
+          const resolvedPrice = resolveDoctorPrice(prices, userAge, sessionsType);
           if (resolvedPrice?.amount !== undefined) {
             amount = resolvedPrice.amount;
           }
           if (resolvedPrice?.currency) {
             currency = resolvedPrice.currency;
           }
-          durationMinutes = resolvedPrice?.durationMin ?? resolvedPrice?.durationMax ?? 45;
-          sessionsType =
-            resolvedPrice?.sessionType?.toUpperCase() === 'COUPLE' ? 'COUPLE' : 'INDIVIDUAL';
+          if (sessionsType === 'COUPLE') {
+            const isExplicitCouplePrice = resolvedPrice?.sessionType?.toUpperCase() === 'COUPLE';
+            durationMinutes = isExplicitCouplePrice
+              ? (resolvedPrice?.durationMin ?? resolvedPrice?.durationMax ?? 90)
+              : 90;
+          } else {
+            durationMinutes = resolvedPrice?.durationMin ?? resolvedPrice?.durationMax ?? 45;
+          }
         } catch (priceErr) {
           console.warn('Could not fetch doctor price for pending session payment:', priceErr);
         }
@@ -216,7 +234,9 @@ export const SessionsPage = () => {
         patientId: currentUser?.id,
         patientName: storedCheckout?.patientName ?? patientName,
         appointmentDate: storedCheckout?.appointmentDate ?? session.appointmentDate ?? '',
-        appointmentTime: storedCheckout?.appointmentTime ?? session.appointmentTime ?? '',
+        appointmentTime:
+          storedCheckout?.appointmentTime ??
+          (normalizedTimes.length > 0 ? normalizedTimes : (session.appointmentTime ?? [])),
         mode: storedCheckout?.mode ?? session.mode ?? 'VIDEO_CALL',
         durationMinutes,
         sessionsType,

@@ -1,9 +1,11 @@
 import { apiClient } from './client';
+import { normalizeAvailableSlots } from '@/utils/slotAvailability';
 import type {
   WorkingHourRangeRequest,
   WorkingHoursBatchRequest,
   WorkingRangeDto,
   AvailableSlotDto,
+  RawAvailableSlotDto,
 } from './types';
 
 export const workingHoursApi = {
@@ -31,12 +33,12 @@ export const workingHoursApi = {
     from: string,
     to: string
   ): Promise<AvailableSlotDto[]> => {
-    const response = await apiClient.get<AvailableSlotDto[]>(
+    const response = await apiClient.get<RawAvailableSlotDto[]>(
       `/doctors/${doctorId}/working-hours/available`,
       {
         params: { from, to },
       }
     );
-    return response.data;
+    return normalizeAvailableSlots(response.data);
   },
 };

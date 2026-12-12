@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon } from '@/components';
-import type { AppointmentMode } from '@/api/types';
+import type { AppointmentMode, AppointmentTimeValue, SessionType } from '@/api/types';
 import {
   formatSessionDate,
   formatSessionTime,
@@ -21,8 +21,10 @@ export interface SessionPaymentModalProps {
   patientName: string;
   patientAge?: number;
   appointmentDate: string;
-  appointmentTime: string;
+  appointmentTime: AppointmentTimeValue;
   mode: AppointmentMode;
+  sessionType?: SessionType;
+  durationMinutes?: number;
   amount: number;
   currency?: string;
   isProcessing?: boolean;
@@ -39,6 +41,8 @@ export const SessionPaymentModal: React.FC<SessionPaymentModalProps> = ({
   appointmentDate,
   appointmentTime,
   mode,
+  sessionType,
+  durationMinutes,
   amount,
   currency = 'AZN',
   isProcessing = false,
@@ -51,6 +55,12 @@ export const SessionPaymentModal: React.FC<SessionPaymentModalProps> = ({
   const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
   const formattedDate = formatSessionDate(appointmentDate, sessionLang, { style: 'full' });
   const timeDisplay = formatSessionTime(appointmentTime, appointmentDate);
+  const sessionTypeLabel =
+    sessionType === 'COUPLE'
+      ? t('webapp.calendar.coupleSession', 'Cütlük')
+      : sessionType === 'INDIVIDUAL'
+        ? t('webapp.calendar.singleSession', 'Təkli')
+        : null;
 
   return (
     <div
@@ -145,7 +155,10 @@ export const SessionPaymentModal: React.FC<SessionPaymentModalProps> = ({
               <AppIcon icon="lucide:clock" size={18} className="text-purple-400 shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] text-white/50">{t('webapp.calendar.time', 'Saat')}</span>
-                <span className="text-white font-medium">{timeDisplay}</span>
+                <span className="text-white font-medium">
+                  {timeDisplay}
+                  {durationMinutes ? ` (${durationMinutes} ${t('payment.minutes', 'dəq')})` : ''}
+                </span>
               </div>
             </div>
 
@@ -161,6 +174,7 @@ export const SessionPaymentModal: React.FC<SessionPaymentModalProps> = ({
                   {mode === 'VR'
                     ? t('webapp.sessions.vrSession', 'VR Seans')
                     : t('webapp.sessions.videoSession', 'Onlayn Video Seans')}
+                  {sessionTypeLabel ? ` • ${sessionTypeLabel}` : ''}
                 </span>
               </div>
             </div>

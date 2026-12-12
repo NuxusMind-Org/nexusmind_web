@@ -28,11 +28,6 @@ export const appointmentsApi = {
     return response.data;
   },
 
-  getById: async (id: number): Promise<AppointmentDto> => {
-    const response = await apiClient.get<AppointmentDto>(`/appointments/${id}`);
-    return response.data;
-  },
-
   getByDoctorId: async (doctorId: number): Promise<AppointmentDto[]> => {
     const response = await apiClient.get<AppointmentDto[]>(`/appointments/${doctorId}`);
     return response.data;

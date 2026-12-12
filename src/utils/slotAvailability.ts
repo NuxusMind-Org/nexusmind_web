@@ -228,3 +228,54 @@ export function formatNearestSlotSummary(
     isTomorrow,
   };
 }
+
+/**
+ * Computes the next consecutive hourly slot for a given HH:mm time string
+ * (e.g. "15:00" -> "16:00"). Returns null if the next slot would cross midnight.
+ */
+export function getNextHourlySlot(timeStr: string): string | null {
+  const parsed = parsePlainTime(timeStr);
+  if (!parsed || parsed.hour >= 23) return null;
+
+  const nextHour = String(parsed.hour + 1).padStart(2, '0');
+  const minute = String(parsed.minute).padStart(2, '0');
+  return `${nextHour}:${minute}`;
+}
+
+export type CoupleSlotValidationResult =
+  | { ok: true; slots: [string, string] }
+  | {
+      ok: false;
+      reason: 'next_booked' | 'next_unavailable' | 'end_of_day';
+      nextTime: string | null;
+    };
+
+/**
+ * Validates whether selecting `startTime` on `dateIso` can form a valid 2-hour
+ * consecutive couple session (`[startTime, startTime + 1h]`).
+ */
+export function validateCoupleSlotSelection(
+  dateIso: string,
+  startTime: string,
+  allSlots: AvailableSlotDto[],
+  availableHours: string[]
+): CoupleSlotValidationResult {
+  const nextTime = getNextHourlySlot(startTime);
+  if (!nextTime) {
+    return { ok: false, reason: 'end_of_day', nextTime: null };
+  }
+
+  if (availableHours.includes(nextTime)) {
+    return { ok: true, slots: [startTime, nextTime] };
+  }
+
+  const isNextBooked = allSlots.some(
+    (slot) => slot.date === dateIso && slot.time === nextTime && slot.booked
+  );
+
+  if (isNextBooked) {
+    return { ok: false, reason: 'next_booked', nextTime };
+  }
+
+  return { ok: false, reason: 'next_unavailable', nextTime };
+}

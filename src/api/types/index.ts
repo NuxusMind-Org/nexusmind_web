@@ -79,7 +79,7 @@ export type PatientGender = 'MALE' | 'FEMALE';
 
 export interface LoginRequest {
   email: string;
-  password?: string;
+  password: string;
 }
 
 export interface DoctorLoginRequest {
@@ -266,26 +266,15 @@ export type PageXeberResponseDto = PaginatedResponse<XeberResponseDto>;
 export type TrainingType = 'ONLINE' | 'IN_PERSON';
 
 export interface TrainingRequest {
-  title?: string;
+  title: string;
   tags?: string[];
-  type?: TrainingType;
-  trainingDate?: string;
-  trainingTime?: LocalTime;
-  location?: string;
-  priceAzn?: number;
+  type: TrainingType;
+  trainingDate: string;
+  trainingTime: LocalTime;
+  location: string;
+  priceAzn: number;
   imageUrl?: string;
   live?: boolean;
-  // Legacy / convenience optional fields
-  shortDescription?: string;
-  fullDescription?: string;
-  organizerName?: string;
-  startDate?: string;
-  endDate?: string;
-  totalHours?: number;
-  seats?: number;
-  availableSeats?: number;
-  price?: number;
-  coverImageUrl?: string;
 }
 
 export interface TrainingResponse {
@@ -300,20 +289,6 @@ export interface TrainingResponse {
   priceAzn?: number;
   imageUrl?: string;
   live?: boolean;
-  // Legacy / convenience optional fields
-  shortDescription?: string;
-  fullDescription?: string;
-  organizerName?: string;
-  startDate?: string;
-  endDate?: string;
-  totalHours?: number;
-  seats?: number;
-  availableSeats?: number;
-  price?: number;
-  coverImageUrl?: string;
-  registeredUsersCount?: number;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export type PageTrainingResponse = PaginatedResponse<TrainingResponse>;
@@ -594,6 +569,12 @@ export interface WorkingRangeDto {
   endTime?: string;
 }
 
+export interface RawAvailableSlotDto {
+  date?: string | number[];
+  time?: LocalTime | string | number[];
+  booked?: boolean;
+}
+
 export interface AvailableSlotDto {
   date: string;
   time: string;
@@ -612,6 +593,16 @@ export type AppointmentStatus =
 export type AppointmentMode = 'VR' | 'VIDEO_CALL' | 'APP';
 export type SessionType = 'INDIVIDUAL' | 'COUPLE';
 
+export interface LocalTimeObject {
+  hour: number;
+  minute: number;
+  second?: number;
+  nano?: number;
+}
+
+export type AppointmentTimeSlot = string | LocalTimeObject | number[];
+export type AppointmentTimeValue = AppointmentTimeSlot | AppointmentTimeSlot[];
+
 export interface UpdateUserStatusRequest {
   status: AppointmentStatus;
 }
@@ -619,7 +610,8 @@ export interface UpdateUserStatusRequest {
 export interface CreateAppointmentRequest {
   doctorId: number;
   appointmentDate: string;
-  appointmentTime: string;
+  /** Backend expects List<LocalTime> (e.g. ["10:00:00"] or ["15:00:00", "16:00:00"]), even though OpenAPI @Schema shows string. */
+  appointmentTime: string[];
   mode: AppointmentMode;
   durationMinutes?: number;
   sessionsType?: SessionType;
@@ -658,7 +650,9 @@ export interface AppointmentDto {
   doctorName?: string;
   doctorProfileImageUrl?: string;
   appointmentDate?: string;
-  appointmentTime?: string;
+  appointmentTime?: AppointmentTimeValue;
+  durationMinutes?: number;
+  sessionsType?: SessionType;
   status?: AppointmentStatus;
   mode?: AppointmentMode;
   roomUrl?: string;
@@ -670,7 +664,7 @@ export interface AppointmentEntity {
   pasient?: PasientRegisterEntity;
   doctor?: DoctorEntity;
   appointmentDate?: string;
-  appointmentTime?: string;
+  appointmentTime?: AppointmentTimeValue;
   finishTime?: string;
   durationMinutes?: number;
   sessionsType?: SessionType;
@@ -704,27 +698,12 @@ export interface ChatMessageResponseDto {
 
 // ── Site Settings DTOs ───────────────────────────────────────
 
-export type PostKeywordType = 'BLOG' | 'NEWS';
-
-export interface SiteSettingsRequestDto {
-  customHeadScripts?: string;
-  customBodyScripts?: string;
-  robotsTxt?: string;
-  llmsTxt?: string;
-}
-
 export interface SiteSettingsResponseDto {
   customHeadScripts?: string;
   customBodyScripts?: string;
   robotsTxt?: string;
   llmsTxt?: string;
   updatedAt?: string;
-}
-
-export interface PostKeywordsRequestDto {
-  postId?: number;
-  type?: PostKeywordType;
-  keywords?: string[];
 }
 
 // ── Doctor Price & Payment DTOs ──────────────────────────────

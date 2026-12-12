@@ -11,8 +11,10 @@ export const bpmApi = {
     return response.data;
   },
 
-  getDoctors: async (): Promise<DoctorResponseDto[]> => {
-    const response = await apiClient.get<DoctorResponseDto[]>('/bpm/doctors');
+  getDoctors: async (lang?: string): Promise<DoctorResponseDto[]> => {
+    const response = await apiClient.get<DoctorResponseDto[]>('/bpm/doctors', {
+      params: lang ? { lang } : undefined,
+    });
     return response.data;
   },
 };

@@ -38,9 +38,27 @@ export const useCurrentUser = () => {
           };
         }
 
-        // 2. Fallback: call GET /auth (getMe) to resolve ID
+        // 2. Fallback: call GET /auth (OpenAPI: getAllUsers -> PasientRegisterDto[], or legacy single entity)
         const me = await authApi.getMe();
-        if (typeof me === 'object' && me !== null) {
+        if (Array.isArray(me)) {
+          const targetEmail = (payload?.email || payload?.sub || '').trim().toLowerCase();
+          const matched = targetEmail
+            ? me.find((u) => u.email?.trim().toLowerCase() === targetEmail)
+            : undefined;
+          if (matched) {
+            const matchedEntity = matched as CurrentUser;
+            if (matchedEntity.id) {
+              setUserId(matchedEntity.id);
+            }
+            return {
+              ...matched,
+              id: matchedEntity.id ?? userId,
+              ...(matchedEntity.profileImageUrl
+                ? { profileImageUrl: resolveMediaUrl(matchedEntity.profileImageUrl) }
+                : {}),
+            };
+          }
+        } else if (typeof me === 'object' && me !== null) {
           const entity = me as PasientRegisterEntity;
           if (entity.id) {
             setUserId(entity.id);

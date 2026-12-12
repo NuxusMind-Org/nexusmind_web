@@ -1,7 +1,16 @@
 import type { AppointmentDto } from '@/api/types';
-import { parsePlainDate, parsePlainTime } from './sessionDate';
+import { parsePlainDate, parsePlainTime, parsePlainTimeList } from './sessionDate';
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
+
+const getSessionSlotCount = (session: AppointmentDto): number => {
+  const slots = parsePlainTimeList(session.appointmentTime, session.appointmentDate);
+  if (slots.length > 1) return slots.length;
+  if (session.sessionsType === 'COUPLE' || (session.durationMinutes ?? 0) >= 90) {
+    return 2;
+  }
+  return 1;
+};
 
 /**
  * Parses a backend appointment date (YYYY-MM-DD, ISO, DD.MM.YYYY, LocalDate array)
@@ -53,9 +62,10 @@ export const isSessionUpcomingOrActive = (
   }
 
   const elapsedMs = now.getTime() - sessionDateTime.getTime();
+  const expiryWindowMs = getSessionSlotCount(session) * ONE_HOUR_MS;
 
-  // If elapsedMs > 1 hour, session is past the 1-hour expiry threshold
-  if (elapsedMs > ONE_HOUR_MS) {
+  // If elapsedMs > active slot window (60 min for single, 120 min for 2-slot couple), session has expired
+  if (elapsedMs > expiryWindowMs) {
     return false;
   }
 
@@ -63,7 +73,7 @@ export const isSessionUpcomingOrActive = (
 };
 
 /**
- * Determines if a user can join the call (15 mins prior up to 60 mins into session).
+ * Determines if a user can join the call (15 mins prior up to active slot duration into session).
  */
 export const checkIsJoinable = (
   session: AppointmentDto,
@@ -82,7 +92,8 @@ export const checkIsJoinable = (
   if (!sessionDateObj) return true;
 
   const diffMins = (sessionDateObj.getTime() - now.getTime()) / (1000 * 60);
-  return diffMins <= 15 && diffMins >= -60;
+  const maxElapsedMins = getSessionSlotCount(session) * 60;
+  return diffMins <= 15 && diffMins >= -maxElapsedMins;
 };
 
 /**

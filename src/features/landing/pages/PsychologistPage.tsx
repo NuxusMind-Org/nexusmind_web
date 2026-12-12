@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Skeleton, SkeletonGroup, SmartImage } from '@/components';
@@ -127,19 +127,43 @@ export const PsychologistPage = () => {
     };
   }, [psychologistId, userAge]);
 
-  // Compute active price tailored to the user's age
-  const activePriceObj = useMemo(() => {
-    const doctorPrices =
-      doctorPricesState.doctorId === psychologistId ? doctorPricesState.prices : [];
-    return resolveDoctorPrice(doctorPrices, userAge);
-  }, [doctorPricesState, psychologistId, userAge]);
+  const [selectedSessionType, setSelectedSessionType] = useState<SessionType>('INDIVIDUAL');
 
-  const effectivePrice = activePriceObj?.amount ?? psych?.price ?? 50;
-  const effectiveCurrency = activePriceObj?.currency ?? 'AZN';
-  const effectiveDurationMinutes =
-    activePriceObj?.durationMin ?? activePriceObj?.durationMax ?? 45;
-  const effectiveSessionsType: SessionType =
-    activePriceObj?.sessionType?.toUpperCase() === 'COUPLE' ? 'COUPLE' : 'INDIVIDUAL';
+  const doctorPrices = useMemo(
+    () => (doctorPricesState.doctorId === psychologistId ? doctorPricesState.prices : []),
+    [doctorPricesState, psychologistId]
+  );
+
+  // Resolve price & duration for a given session type (Option B fallback: use default/single price if no COUPLE row exists)
+  const resolvePricingForSessionType = useCallback(
+    (sessionType: SessionType) => {
+      const matched = resolveDoctorPrice(doctorPrices, userAge, sessionType);
+      const isExplicitCouplePrice = matched?.sessionType?.toUpperCase() === 'COUPLE';
+      const durationMinutes =
+        sessionType === 'COUPLE'
+          ? isExplicitCouplePrice
+            ? (matched?.durationMin ?? matched?.durationMax ?? 90)
+            : 90
+          : (matched?.durationMin ?? matched?.durationMax ?? 45);
+
+      return {
+        price: Number(matched?.amount ?? psych?.price ?? 50),
+        currency: matched?.currency ?? 'AZN',
+        durationMinutes,
+      };
+    },
+    [doctorPrices, psych?.price, userAge]
+  );
+
+  const activePricing = useMemo(
+    () => resolvePricingForSessionType(selectedSessionType),
+    [resolvePricingForSessionType, selectedSessionType]
+  );
+
+  const effectivePrice = activePricing.price;
+  const effectiveCurrency = activePricing.currency;
+  const effectiveDurationMinutes = activePricing.durationMinutes;
+  const effectiveSessionsType: SessionType = selectedSessionType;
 
   const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
 
@@ -179,6 +203,7 @@ export const PsychologistPage = () => {
     effectiveCurrency,
     effectiveDurationMinutes,
     effectiveSessionsType,
+    resolvePricing: resolvePricingForSessionType,
     reconcileEnabled: true,
   });
 
@@ -343,6 +368,8 @@ export const PsychologistPage = () => {
                       psychologistId={psych.id}
                       psychologistName={psych.name}
                       refreshKey={calendarRefreshKey}
+                      defaultSessionType={selectedSessionType}
+                      onSessionTypeChange={setSelectedSessionType}
                       onBack={() => setShowCalendar(false)}
                       onConfirm={handleSelectSession}
                     />
@@ -450,8 +477,10 @@ export const PsychologistPage = () => {
           appointmentDate={pendingBooking.appointmentDate}
           appointmentTime={pendingBooking.appointmentTime}
           mode={pendingBooking.mode}
-          amount={Number(effectivePrice)}
-          currency={effectiveCurrency}
+          sessionType={pendingBooking.sessionType}
+          durationMinutes={pendingBooking.durationMinutes}
+          amount={Number(pendingBooking.amount)}
+          currency={pendingBooking.currency}
           isProcessing={isProcessingPayment}
           error={paymentError}
         />

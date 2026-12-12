@@ -1,10 +1,12 @@
 import { apiClient } from './client';
+import { normalizeAvailableSlots } from '@/utils/slotAvailability';
 import type {
   DoctorRegisterDto,
   DoctorDto,
   DoctorResponseDto,
   PasientResponseDto,
   AvailableSlotDto,
+  RawAvailableSlotDto,
   DoctorPriceResponse,
 } from './types';
 
@@ -62,10 +64,10 @@ export const doctorsApi = {
   },
 
   getAvailableWorkingHours: async (doctorId: number, from: string, to: string): Promise<AvailableSlotDto[]> => {
-    const response = await apiClient.get<AvailableSlotDto[]>(`/doctors/${doctorId}/working-hours/available`, {
+    const response = await apiClient.get<RawAvailableSlotDto[]>(`/doctors/${doctorId}/working-hours/available`, {
       params: { from, to },
     });
-    return response.data;
+    return normalizeAvailableSlots(response.data);
   },
 
   getPrices: async (doctorId: number, age?: number): Promise<DoctorPriceResponse[]> => {

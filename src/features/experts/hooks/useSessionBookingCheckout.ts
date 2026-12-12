@@ -28,9 +28,19 @@ export interface CheckoutPsychologistInfo {
 
 export interface PendingBookingSelection {
   appointmentDate: string;
-  appointmentTime: string;
+  appointmentTime: string[];
   mode: AppointmentMode;
+  sessionType: SessionType;
+  durationMinutes: number;
+  amount: number;
+  currency: string;
   appointmentId?: number;
+}
+
+export interface ResolvedSessionPricing {
+  price: number;
+  currency: string;
+  durationMinutes: number;
 }
 
 export interface UseSessionBookingCheckoutOptions {
@@ -42,6 +52,7 @@ export interface UseSessionBookingCheckoutOptions {
   effectiveCurrency: string;
   effectiveDurationMinutes: number;
   effectiveSessionsType: SessionType;
+  resolvePricing?: (sessionType: SessionType) => ResolvedSessionPricing;
   reconcileEnabled?: boolean;
 }
 
@@ -55,8 +66,9 @@ export interface UseSessionBookingCheckoutResult {
   clearAbandonedNotice: () => void;
   handleSelectSession: (
     appointmentDate: string,
-    appointmentTime: string,
-    mode: AppointmentMode
+    appointmentTime: string[],
+    mode: AppointmentMode,
+    sessionType?: SessionType
   ) => void;
   handleCancelPaymentModal: () => Promise<void>;
   handleProceedToCheckout: () => Promise<void>;
@@ -65,9 +77,17 @@ export interface UseSessionBookingCheckoutResult {
 const extractApiErrorMessage = (err: unknown): string | null => {
   if (typeof err !== 'object' || err === null) return null;
   if ('response' in err) {
-    const response = (err as { response?: { data?: { message?: unknown } } }).response;
-    if (typeof response?.data?.message === 'string' && response.data.message.trim()) {
-      return response.data.message;
+    const data = (err as { response?: { data?: unknown } }).response?.data;
+    if (typeof data === 'string' && data.trim()) {
+      return data.trim();
+    }
+    if (data && typeof data === 'object') {
+      const record = data as { message?: unknown; detail?: unknown; error?: unknown };
+      for (const candidate of [record.message, record.detail, record.error]) {
+        if (typeof candidate === 'string' && candidate.trim()) {
+          return candidate.trim();
+        }
+      }
     }
   }
   if ('message' in err && typeof (err as { message?: unknown }).message === 'string') {
@@ -91,6 +111,7 @@ export const useSessionBookingCheckout = ({
   effectiveCurrency,
   effectiveDurationMinutes,
   effectiveSessionsType,
+  resolvePricing,
   reconcileEnabled = true,
 }: UseSessionBookingCheckoutOptions): UseSessionBookingCheckoutResult => {
   const { t, i18n } = useTranslation();
@@ -185,17 +206,41 @@ export const useSessionBookingCheckout = ({
   }, [isAuthenticated, reconcileEnabled, runReconciliation]);
 
   const handleSelectSession = useCallback(
-    (appointmentDate: string, appointmentTime: string, mode: AppointmentMode) => {
+    (
+      appointmentDate: string,
+      appointmentTime: string[],
+      mode: AppointmentMode,
+      sessionType?: SessionType
+    ) => {
       if (!psychologist) return;
+      const resolvedSessionType = sessionType ?? effectiveSessionsType;
+      const resolved = resolvePricing?.(resolvedSessionType);
+      const durationMinutes =
+        resolved?.durationMinutes ??
+        (resolvedSessionType === 'COUPLE' ? 90 : effectiveDurationMinutes);
+      const amount = Number(resolved?.price ?? effectivePrice);
+      const currency = resolved?.currency ?? effectiveCurrency;
+
       setPendingBooking({
         appointmentDate,
         appointmentTime,
         mode,
+        sessionType: resolvedSessionType,
+        durationMinutes,
+        amount,
+        currency,
       });
       setPaymentError(null);
       setShowPaymentModal(true);
     },
-    [psychologist]
+    [
+      effectiveCurrency,
+      effectiveDurationMinutes,
+      effectivePrice,
+      effectiveSessionsType,
+      psychologist,
+      resolvePricing,
+    ]
   );
 
   const handleCancelPaymentModal = useCallback(async () => {
@@ -229,7 +274,8 @@ export const useSessionBookingCheckout = ({
       pendingBooking.appointmentDate
     );
     const description = `Seans: ${formattedDate}, ${timeOnly}, Həkim: ${psychologist.name}, Pasient: ${patientName}`;
-    const amount = Number(effectivePrice);
+    const amount = Number(pendingBooking.amount);
+    const currency = pendingBooking.currency;
 
     try {
       // 1. Create the appointment first (or reuse the pending appointment ID on retry)
@@ -240,8 +286,8 @@ export const useSessionBookingCheckout = ({
           appointmentDate: pendingBooking.appointmentDate,
           appointmentTime: pendingBooking.appointmentTime,
           mode: pendingBooking.mode,
-          durationMinutes: effectiveDurationMinutes,
-          sessionsType: effectiveSessionsType,
+          durationMinutes: pendingBooking.durationMinutes,
+          sessionsType: pendingBooking.sessionType,
         });
         appointmentId = createdAppointment.id;
         setPendingBooking((prev) => (prev ? { ...prev, appointmentId } : prev));
@@ -271,10 +317,10 @@ export const useSessionBookingCheckout = ({
           appointmentDate: pendingBooking.appointmentDate,
           appointmentTime: pendingBooking.appointmentTime,
           mode: pendingBooking.mode,
-          durationMinutes: effectiveDurationMinutes,
-          sessionsType: effectiveSessionsType,
+          durationMinutes: pendingBooking.durationMinutes,
+          sessionsType: pendingBooking.sessionType,
           amount,
-          currency: effectiveCurrency,
+          currency,
           description,
           createdAt: new Date().toISOString(),
           ...(redirectUrl ? { redirectedToGatewayAt: new Date().toISOString() } : {}),
@@ -296,7 +342,7 @@ export const useSessionBookingCheckout = ({
           query.set('orderId', orderId);
         }
         query.set('amount', String(amount));
-        query.set('currency', effectiveCurrency);
+        query.set('currency', currency);
         navigate(`${PATHS.PAYMENT_RESULT}?${query.toString()}`);
       }
     } catch (err: unknown) {
@@ -313,10 +359,6 @@ export const useSessionBookingCheckout = ({
     }
   }, [
     bookSession,
-    effectiveCurrency,
-    effectiveDurationMinutes,
-    effectivePrice,
-    effectiveSessionsType,
     i18n.language,
     i18n.resolvedLanguage,
     navigate,

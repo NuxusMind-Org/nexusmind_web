@@ -1,4 +1,9 @@
-import type { AppointmentMode, AppointmentStatus, SessionType } from '@/api/types';
+import type {
+  AppointmentMode,
+  AppointmentStatus,
+  AppointmentTimeValue,
+  SessionType,
+} from '@/api/types';
 
 export type PaymentStatus = 'success' | 'error' | 'pending' | 'unknown';
 
@@ -11,7 +16,7 @@ export interface PaymentSessionInfo {
   doctorImage?: string;
   patientName?: string;
   appointmentDate?: string;
-  appointmentTime?: string;
+  appointmentTime?: AppointmentTimeValue;
   mode?: AppointmentMode;
   durationMinutes?: number;
   sessionsType?: SessionType;
@@ -57,7 +62,7 @@ export interface PendingPaymentCheckout {
   patientId?: number;
   patientName: string;
   appointmentDate: string;
-  appointmentTime: string;
+  appointmentTime: AppointmentTimeValue;
   mode: AppointmentMode;
   durationMinutes: number;
   sessionsType: SessionType;

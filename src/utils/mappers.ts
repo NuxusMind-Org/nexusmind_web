@@ -1,4 +1,4 @@
-import type { DoctorDto, DoctorPriceResponse } from '@/api/types';
+import type { DoctorDto, DoctorPriceResponse, SessionType } from '@/api/types';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 import defaultAvatar from '@/assets/avatar1.webp';
 import {
@@ -38,11 +38,18 @@ const FALLBACK_LABELS: Record<
   },
 };
 
-export const resolveDoctorPrice = (
-  prices?: DoctorPriceResponse[],
+const normalizePriceSessionType = (value?: string): SessionType | null => {
+  const upper = value?.trim().toUpperCase();
+  if (upper === 'COUPLE') return 'COUPLE';
+  if (upper === 'INDIVIDUAL' || upper === 'SINGLE') return 'INDIVIDUAL';
+  return null;
+};
+
+const findAgeMatchingPrice = (
+  prices: DoctorPriceResponse[],
   userAge?: number
 ): DoctorPriceResponse | null => {
-  if (!prices || prices.length === 0) return null;
+  if (prices.length === 0) return null;
   if (userAge !== undefined) {
     const match = prices.find((p) => {
       const min = p.minAge ?? 0;
@@ -52,6 +59,25 @@ export const resolveDoctorPrice = (
     if (match) return match;
   }
   return prices[0];
+};
+
+export const resolveDoctorPrice = (
+  prices?: DoctorPriceResponse[],
+  userAge?: number,
+  sessionType?: SessionType
+): DoctorPriceResponse | null => {
+  if (!prices || prices.length === 0) return null;
+
+  if (sessionType) {
+    const typedPrices = prices.filter(
+      (p) => normalizePriceSessionType(p.sessionType) === sessionType
+    );
+    if (typedPrices.length > 0) {
+      return findAgeMatchingPrice(typedPrices, userAge);
+    }
+  }
+
+  return findAgeMatchingPrice(prices, userAge);
 };
 
 export const mapDoctorToPsychologist = (

@@ -5616,7 +5616,10 @@
                         "format": "date"
                     },
                     "appointmentTime": {
-                        "$ref": "#/components/schemas/LocalTime"
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LocalTime"
+                        }
                     },
                     "status": {
                         "type": "string",
@@ -6535,7 +6538,10 @@
                         "format": "date"
                     },
                     "appointmentTime": {
-                        "$ref": "#/components/schemas/LocalTime"
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LocalTime"
+                        }
                     },
                     "finishTime": {
                         "type": "string",

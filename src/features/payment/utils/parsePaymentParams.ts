@@ -1,4 +1,4 @@
-import type { AppointmentDto, StartPaymentResponse } from '@/api/types';
+import type { AppointmentDto, AppointmentTimeValue, StartPaymentResponse } from '@/api/types';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import type {
   ParsedPaymentParams,
@@ -10,6 +10,7 @@ import type {
 import {
   formatSessionDate,
   formatSessionTime,
+  normalizeAppointmentTimes,
   type SessionLang,
 } from '@/utils/sessionDate';
 
@@ -17,6 +18,15 @@ const cleanString = (value: string | null | undefined): string | undefined => {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : undefined;
+};
+
+const cleanAppointmentTime = (
+  value: AppointmentTimeValue | null | undefined
+): AppointmentTimeValue | undefined => {
+  if (value === null || value === undefined) return undefined;
+  const normalized = normalizeAppointmentTimes(value);
+  if (normalized.length > 0) return normalized;
+  return typeof value === 'string' ? cleanString(value) : undefined;
 };
 
 const parsePositiveInt = (value: string | null | undefined): number | undefined => {
@@ -164,10 +174,18 @@ export const buildPaymentDetails = ({
   const appointmentDate =
     cleanString(appointment?.appointmentDate) || cleanString(checkout?.appointmentDate);
   const appointmentTime =
-    cleanString(appointment?.appointmentTime) || cleanString(checkout?.appointmentTime);
+    cleanAppointmentTime(appointment?.appointmentTime) ||
+    cleanAppointmentTime(checkout?.appointmentTime);
   const mode = appointment?.mode || checkout?.mode;
-  const durationMinutes = checkout?.durationMinutes;
-  const sessionsType = checkout?.sessionsType;
+  const slotCount = appointmentTime ? normalizeAppointmentTimes(appointmentTime).length : 0;
+  const sessionsType =
+    appointment?.sessionsType ||
+    checkout?.sessionsType ||
+    (slotCount > 1 ? 'COUPLE' : undefined);
+  const durationMinutes =
+    appointment?.durationMinutes ??
+    checkout?.durationMinutes ??
+    (sessionsType === 'COUPLE' ? 90 : undefined);
   const description = cleanString(checkout?.description);
 
   const hasSessionInfo = Boolean(

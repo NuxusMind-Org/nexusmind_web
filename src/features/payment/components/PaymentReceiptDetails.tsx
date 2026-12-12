@@ -202,6 +202,11 @@ export const PaymentReceiptDetails: React.FC<PaymentReceiptDetailsProps> = ({
                   </span>
                   <span className="text-white/90 font-medium truncate">
                     {getModeLabel(session.mode)}
+                    {session.sessionsType === 'COUPLE'
+                      ? ` • ${t('webapp.calendar.coupleSession', 'Cütlük')}`
+                      : session.sessionsType === 'INDIVIDUAL'
+                        ? ` • ${t('webapp.calendar.singleSession', 'Təkli')}`
+                        : ''}
                   </span>
                 </div>
               </div>

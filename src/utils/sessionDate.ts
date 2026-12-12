@@ -253,21 +253,15 @@ export function parsePlainDate(value: unknown): PlainDateParts | null {
   return null;
 }
 
-/**
- * Parses backend/UI wall-clock time inputs into PlainTimeParts.
- *
- * Supports:
- * - Time strings: "14:30:00", "14:30", "9:5:0"
- * - ISO timestamps: "2026-05-15T14:30:00"
- * - Jackson LocalTime arrays: [14, 30], [14, 30, 0]
- * - Jackson LocalTime objects: { hour: 14, minute: 30, second?: 0 }
- * - Date instances
- * - Optional fallback ISO appointmentDate string if timeVal is missing
- */
-export function parsePlainTime(
+const isNumericTimeTuple = (value: unknown[]): value is number[] =>
+  value.length >= 2 &&
+  value.length <= 4 &&
+  value.every((entry) => typeof entry === 'number' && Number.isFinite(entry));
+
+const parseSinglePlainTime = (
   value: unknown,
   fallbackDateVal?: unknown
-): PlainTimeParts | null {
+): PlainTimeParts | null => {
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null;
     return {
@@ -277,7 +271,7 @@ export function parsePlainTime(
     };
   }
 
-  if (Array.isArray(value) && value.length >= 2) {
+  if (Array.isArray(value) && isNumericTimeTuple(value)) {
     return validatePlainTime(
       Number(value[0]),
       Number(value[1]),
@@ -314,11 +308,94 @@ export function parsePlainTime(
   if (typeof fallbackDateVal === 'string' && fallbackDateVal.includes('T')) {
     const isoTimePart = fallbackDateVal.split('T')[1];
     if (isoTimePart) {
-      return parsePlainTime(isoTimePart);
+      return parseSinglePlainTime(isoTimePart);
     }
   }
 
   return null;
+};
+
+const toTotalSeconds = (parts: PlainTimeParts): number =>
+  parts.hour * 3600 + parts.minute * 60 + parts.second;
+
+/**
+ * Parses one or multiple backend/UI wall-clock times (e.g. "15:00:00", ["15:00:00", "16:00:00"],
+ * LocalTime objects/tuples, or Date instances) into a deduplicated, chronologically sorted list.
+ */
+export function parsePlainTimeList(
+  value: unknown,
+  fallbackDateVal?: unknown
+): PlainTimeParts[] {
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      const fallback = parseSinglePlainTime(undefined, fallbackDateVal);
+      return fallback ? [fallback] : [];
+    }
+
+    if (isNumericTimeTuple(value)) {
+      const single = parseSinglePlainTime(value, fallbackDateVal);
+      return single ? [single] : [];
+    }
+
+    const parsedItems = value
+      .map((item) => parseSinglePlainTime(item))
+      .filter((item): item is PlainTimeParts => item !== null);
+
+    if (parsedItems.length === 0) {
+      const fallback = parseSinglePlainTime(undefined, fallbackDateVal);
+      return fallback ? [fallback] : [];
+    }
+
+    const uniqueByKey = new Map<string, PlainTimeParts>();
+    for (const item of parsedItems) {
+      const key = `${item.hour}:${item.minute}:${item.second}`;
+      if (!uniqueByKey.has(key)) {
+        uniqueByKey.set(key, item);
+      }
+    }
+
+    return Array.from(uniqueByKey.values()).sort(
+      (a, b) => toTotalSeconds(a) - toTotalSeconds(b)
+    );
+  }
+
+  const single = parseSinglePlainTime(value, fallbackDateVal);
+  return single ? [single] : [];
+}
+
+/**
+ * Normalizes one or multiple appointment time values into canonical HH:mm:ss strings.
+ */
+export function normalizeAppointmentTimes(
+  value: unknown,
+  fallbackDateVal?: unknown
+): string[] {
+  return parsePlainTimeList(value, fallbackDateVal).map((parts) => {
+    const hh = String(parts.hour).padStart(2, '0');
+    const mm = String(parts.minute).padStart(2, '0');
+    const ss = String(parts.second).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  });
+}
+
+/**
+ * Parses backend/UI wall-clock time inputs into PlainTimeParts.
+ * When given multiple slots (e.g. couple sessions), returns the earliest (start) slot.
+ *
+ * Supports:
+ * - Time strings: "14:30:00", "14:30", "9:5:0"
+ * - Multi-slot arrays: ["15:00:00"], ["15:00:00", "16:00:00"], LocalTime[]
+ * - ISO timestamps: "2026-05-15T14:30:00"
+ * - Jackson LocalTime arrays: [14, 30], [14, 30, 0]
+ * - Jackson LocalTime objects: { hour: 14, minute: 30, second?: 0 }
+ * - Date instances
+ * - Optional fallback ISO appointmentDate string if timeVal is missing
+ */
+export function parsePlainTime(
+  value: unknown,
+  fallbackDateVal?: unknown
+): PlainTimeParts | null {
+  return parsePlainTimeList(value, fallbackDateVal)[0] ?? null;
 }
 
 /**
@@ -390,16 +467,21 @@ export function formatSessionDate(
 }
 
 /**
- * Formats a session wall-clock time as zero-padded 24-hour HH:mm (e.g. "09:05", "14:30").
+ * Formats one or multiple session wall-clock times as zero-padded 24-hour HH:mm
+ * (e.g. "09:05", "14:30", or "15:00, 16:00" for multi-slot couple sessions).
  */
 export function formatSessionTime(timeVal: unknown, fallbackDateVal?: unknown): string {
-  const parts = parsePlainTime(timeVal, fallbackDateVal);
-  if (!parts) {
+  const list = parsePlainTimeList(timeVal, fallbackDateVal);
+  if (list.length === 0) {
     return typeof timeVal === 'string' ? timeVal.trim() : '';
   }
-  const hh = String(parts.hour).padStart(2, '0');
-  const mm = String(parts.minute).padStart(2, '0');
-  return `${hh}:${mm}`;
+  return list
+    .map((parts) => {
+      const hh = String(parts.hour).padStart(2, '0');
+      const mm = String(parts.minute).padStart(2, '0');
+      return `${hh}:${mm}`;
+    })
+    .join(', ');
 }
 
 /**

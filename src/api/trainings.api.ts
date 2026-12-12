@@ -1,10 +1,12 @@
 import { apiClient } from './client';
+import { buildPageableParams, SPRING_PARAMS_SERIALIZER } from './utils/pageable';
 import type {
   TrainingRequest,
   TrainingResponse,
   PageTrainingResponse,
   TrainingTypeCountResponse,
   TrainingType,
+  Pageable,
 } from './types';
 
 export const trainingsApi = {
@@ -14,8 +16,23 @@ export const trainingsApi = {
     page?: number;
     size?: number;
     sort?: string[];
+    pageable?: Pageable;
   }): Promise<PageTrainingResponse> => {
-    const response = await apiClient.get<PageTrainingResponse>('/trainings', { params });
+    const pageable = params?.pageable || {
+      page: params?.page ?? 0,
+      size: params?.size ?? 10,
+      sort: params?.sort,
+    };
+    const queryParams: Record<string, unknown> = {
+      ...buildPageableParams(pageable),
+    };
+    if (params?.type) queryParams.type = params.type;
+    if (params?.search) queryParams.search = params.search;
+
+    const response = await apiClient.get<PageTrainingResponse>('/trainings', {
+      params: queryParams,
+      paramsSerializer: SPRING_PARAMS_SERIALIZER,
+    });
     return response.data;
   },
 
@@ -46,8 +63,10 @@ export const trainingsApi = {
     return response.data;
   },
 
-  getPopularTags: async (): Promise<string[]> => {
-    const response = await apiClient.get<string[]>('/trainings/popular-tags');
+  getPopularTags: async (limit?: number): Promise<string[]> => {
+    const response = await apiClient.get<string[]>('/trainings/popular-tags', {
+      params: limit !== undefined ? { limit } : undefined,
+    });
     return response.data;
   },
 

@@ -98,9 +98,9 @@ export const VerifyOtpForm = () => {
   };
 
   const handleResend = async () => {
-    if (timeLeft > 0) return;
+    if (timeLeft > 0 || isRegistrationFlow) return;
     try {
-      await authApi.sendOtp(email);
+      await authApi.forgotPassword({ email });
       setTimeLeft(300);
     } catch (err) {
       console.error('OTP resend failed:', err);
@@ -184,19 +184,21 @@ export const VerifyOtpForm = () => {
         </div>
       </form>
 
-      <div className="mt-6 text-center">
-        <p className="text-[14px] text-ui-muted">
-          Kodu əldə etmədin ?{' '}
-          <button 
-            type="button"
-            onClick={handleResend}
-            disabled={timeLeft > 0}
-            className={`font-medium transition-colors ${timeLeft > 0 ? 'text-ui-muted/50 cursor-not-allowed' : 'text-[#8B5CF6] hover:text-white'}`}
-          >
-            Yenidən göndərin
-          </button>
-        </p>
-      </div>
+      {!isRegistrationFlow && (
+        <div className="mt-6 text-center">
+          <p className="text-[14px] text-ui-muted">
+            Kodu əldə etmədin ?{' '}
+            <button 
+              type="button"
+              onClick={handleResend}
+              disabled={timeLeft > 0}
+              className={`font-medium transition-colors ${timeLeft > 0 ? 'text-ui-muted/50 cursor-not-allowed' : 'text-[#8B5CF6] hover:text-white'}`}
+            >
+              Yenidən göndərin
+            </button>
+          </p>
+        </div>
+      )}
     </div>
   );
 };

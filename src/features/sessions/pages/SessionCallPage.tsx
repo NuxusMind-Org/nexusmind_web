@@ -272,6 +272,7 @@ export const SessionCallPage = () => {
           patientName={patientName}
           patientId={currentUserId}
           patientAge={userAge}
+          doctorPrices={callContext.prices}
           effectivePrice={effectivePrice}
           effectiveCurrency={effectiveCurrency}
           effectiveDurationMinutes={effectiveDurationMinutes}

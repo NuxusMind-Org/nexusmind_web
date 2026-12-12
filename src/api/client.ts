@@ -19,7 +19,6 @@ const AUTH_EXCLUDED_ENDPOINTS = [
   '/auth/upload',
   '/upload',
   '/otp/verify',
-  '/otp/send',
   '/doctors/register',
 ];
 

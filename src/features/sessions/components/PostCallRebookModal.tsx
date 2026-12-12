@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Skeleton, SkeletonGroup } from '@/components';
-import type { AppointmentMode, SessionType } from '@/api/types';
+import type { AppointmentMode, DoctorPriceResponse, SessionType } from '@/api/types';
 import {
   CalendarWidget,
   type CalendarWidgetHandle,
@@ -12,6 +12,7 @@ import {
   useSessionBookingCheckout,
   type CheckoutPsychologistInfo,
 } from '@/features/experts/hooks/useSessionBookingCheckout';
+import { resolveDoctorPrice } from '@/utils/mappers';
 import { resolveSessionLang } from '@/utils/sessionDate';
 import { formatNearestSlotSummary } from '@/utils/slotAvailability';
 
@@ -23,6 +24,7 @@ export interface PostCallRebookModalProps {
   patientName: string;
   patientId?: number;
   patientAge?: number;
+  doctorPrices?: DoctorPriceResponse[];
   effectivePrice: number;
   effectiveCurrency: string;
   effectiveDurationMinutes: number;
@@ -36,6 +38,7 @@ export const PostCallRebookModal = ({
   patientName,
   patientId,
   patientAge,
+  doctorPrices,
   effectivePrice,
   effectiveCurrency,
   effectiveDurationMinutes,
@@ -46,6 +49,32 @@ export const PostCallRebookModal = ({
   const { t, i18n } = useTranslation();
   const calendarActionRef = useRef<CalendarWidgetHandle | null>(null);
   const sessionLang = resolveSessionLang(i18n.resolvedLanguage || i18n.language);
+  const [selectedSessionType, setSelectedSessionType] = useState<SessionType>(effectiveSessionsType);
+
+  const resolvePricingForSessionType = useCallback(
+    (sessionType: SessionType) => {
+      const matched = resolveDoctorPrice(doctorPrices, patientAge, sessionType);
+      const isExplicitCouplePrice = matched?.sessionType?.toUpperCase() === 'COUPLE';
+      const durationMinutes =
+        sessionType === 'COUPLE'
+          ? isExplicitCouplePrice
+            ? (matched?.durationMin ?? matched?.durationMax ?? 90)
+            : 90
+          : (matched?.durationMin ?? matched?.durationMax ?? effectiveDurationMinutes);
+
+      return {
+        price: Number(matched?.amount ?? effectivePrice),
+        currency: matched?.currency ?? effectiveCurrency,
+        durationMinutes,
+      };
+    },
+    [doctorPrices, effectiveCurrency, effectiveDurationMinutes, effectivePrice, patientAge]
+  );
+
+  const activePricing = useMemo(
+    () => resolvePricingForSessionType(selectedSessionType),
+    [resolvePricingForSessionType, selectedSessionType]
+  );
 
   const {
     pendingBooking,
@@ -63,10 +92,11 @@ export const PostCallRebookModal = ({
     patientName,
     patientId,
     isAuthenticated: true,
-    effectivePrice,
-    effectiveCurrency,
-    effectiveDurationMinutes,
-    effectiveSessionsType,
+    effectivePrice: activePricing.price,
+    effectiveCurrency: activePricing.currency,
+    effectiveDurationMinutes: activePricing.durationMinutes,
+    effectiveSessionsType: selectedSessionType,
+    resolvePricing: resolvePricingForSessionType,
     reconcileEnabled: true,
   });
 
@@ -86,12 +116,12 @@ export const PostCallRebookModal = ({
     if (!nearestSlot) return null;
     return formatNearestSlotSummary(nearestSlot, {
       now: slotClockNow,
-      durationMinutes: effectiveDurationMinutes,
+      durationMinutes: activePricing.durationMinutes,
       lang: sessionLang,
       todayLabel: t('psychologist.today', 'Bu gün'),
       tomorrowLabel: t('psychologist.tomorrow', 'Sabah'),
     });
-  }, [nearestSlot, slotClockNow, effectiveDurationMinutes, sessionLang, t]);
+  }, [nearestSlot, slotClockNow, activePricing.durationMinutes, sessionLang, t]);
 
   // Allow dismissing with Escape when payment modal isn't open
   useEffect(() => {
@@ -202,7 +232,7 @@ export const PostCallRebookModal = ({
 
                 <div className="text-right shrink-0">
                   <span className="text-[#03C6B2] font-bold text-base sm:text-lg">
-                    {effectivePrice} {effectiveCurrency}
+                    {activePricing.price} {activePricing.currency}
                   </span>
                   <span className="text-[11px] text-white/55 block">
                     {t('psychologist.perSession', '/seans')}
@@ -250,6 +280,8 @@ export const PostCallRebookModal = ({
                 psychologistName={psychologist.name}
                 minLeadMinutes={POST_CALL_MIN_LEAD_MINUTES}
                 defaultMode={defaultMode}
+                defaultSessionType={selectedSessionType}
+                onSessionTypeChange={setSelectedSessionType}
                 initialDate={nearestSlot?.date ?? null}
                 initialTime={nearestSlot?.time ?? null}
                 hideHeader
@@ -284,8 +316,10 @@ export const PostCallRebookModal = ({
           appointmentDate={pendingBooking.appointmentDate}
           appointmentTime={pendingBooking.appointmentTime}
           mode={pendingBooking.mode}
-          amount={Number(effectivePrice)}
-          currency={effectiveCurrency}
+          sessionType={pendingBooking.sessionType}
+          durationMinutes={pendingBooking.durationMinutes}
+          amount={Number(pendingBooking.amount)}
+          currency={pendingBooking.currency}
           isProcessing={isProcessingPayment}
           error={paymentError}
         />

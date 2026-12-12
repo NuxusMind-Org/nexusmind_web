@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect, useImperativeHandle, type RefObject } from 'react';
+import { useState, useMemo, useEffect, useImperativeHandle, useCallback, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, Skeleton, SkeletonGroup } from '@/components';
 import { doctorsApi } from '@/api/doctors.api';
-import type { AvailableSlotDto, AppointmentMode } from '@/api/types';
+import type { AvailableSlotDto, AppointmentMode, SessionType } from '@/api/types';
 import {
   formatSessionDate,
   formatSessionWeekRange,
@@ -15,6 +15,8 @@ import {
   isSlotInPast,
   MIN_BOOKING_LEAD_MINUTES,
   normalizeAvailableSlots,
+  validateCoupleSlotSelection,
+  type CoupleSlotValidationResult,
 } from '@/utils/slotAvailability';
 
 export interface CalendarWidgetHandle {
@@ -27,12 +29,19 @@ interface CalendarWidgetProps {
   refreshKey?: number;
   minLeadMinutes?: number;
   defaultMode?: AppointmentMode;
+  defaultSessionType?: SessionType;
   initialDate?: string | null;
   initialTime?: string | null;
   hideHeader?: boolean;
   actionRef?: RefObject<CalendarWidgetHandle | null>;
   onBack?: () => void;
-  onConfirm: (appointmentDate: string, appointmentTime: string, mode: AppointmentMode) => void;
+  onSessionTypeChange?: (sessionType: SessionType) => void;
+  onConfirm: (
+    appointmentDate: string,
+    appointmentTimes: string[],
+    mode: AppointmentMode,
+    sessionType: SessionType
+  ) => void;
 }
 
 const toAppointmentTime = (timeStr: string): string => {
@@ -59,11 +68,13 @@ export const CalendarWidget = ({
   refreshKey = 0,
   minLeadMinutes = MIN_BOOKING_LEAD_MINUTES,
   defaultMode = 'VIDEO_CALL',
+  defaultSessionType = 'INDIVIDUAL',
   initialDate = null,
   initialTime = null,
   hideHeader = false,
   actionRef,
   onBack,
+  onSessionTypeChange,
   onConfirm,
 }: CalendarWidgetProps) => {
   const { t, i18n } = useTranslation();
@@ -85,11 +96,81 @@ export const CalendarWidget = ({
     return getMonday(today);
   });
   const [selectedDate, setSelectedDate] = useState<string | null>(initialDate || todayIso);
-  const [selectedTime, setSelectedTime] = useState<string | null>(initialTime || null);
+  const [selectedTimes, setSelectedTimes] = useState<string[]>(() =>
+    initialTime ? [initialTime] : []
+  );
   const [selectedMode, setSelectedMode] = useState<AppointmentMode>(defaultMode);
+  const [selectedSessionType, setSelectedSessionType] = useState<SessionType>(defaultSessionType);
+  const [slotAlert, setSlotAlert] = useState<string | null>(null);
   const [slots, setSlots] = useState<AvailableSlotDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [bfcacheRefreshTick, setBfcacheRefreshTick] = useState<number>(0);
+
+  const buildCoupleAlertMessage = useCallback(
+    (
+      result: Extract<CoupleSlotValidationResult, { ok: false }>,
+      startTime: string
+    ): string => {
+      if (result.reason === 'next_booked' && result.nextTime) {
+        return t(
+          'webapp.calendar.coupleNextSlotBooked',
+          'Cütlük seansı 90 dəqiqə (2 ardıcıl saat) davam edir. {{nextTime}} saatı artıq bron edilib, zəhmət olmasa növbəti saatı boş olan başqa vaxt seçin.',
+          { time: startTime, nextTime: result.nextTime }
+        );
+      }
+      if (result.reason === 'next_unavailable' && result.nextTime) {
+        return t(
+          'webapp.calendar.coupleNextSlotUnavailable',
+          'Cütlük seansı üçün 2 ardıcıl boş saat tələb olunur. {{nextTime}} saatı mövcud deyil, zəhmət olmasa başqa vaxt seçin.',
+          { time: startTime, nextTime: result.nextTime }
+        );
+      }
+      return t(
+        'webapp.calendar.coupleEndOfDayUnavailable',
+        'Cütlük seansı 90 dəqiqə (2 ardıcıl saat) davam etdiyi üçün bu saatı seçmək mümkün deyil. Zəhmət olmasa daha erkən vaxt seçin.',
+        { time: startTime }
+      );
+    },
+    [t]
+  );
+
+  const getAvailableHoursForDate = useCallback(
+    (dateIso: string, sourceSlots: AvailableSlotDto[]): string[] => {
+      const times = sourceSlots
+        .filter(
+          (s) =>
+            s.date === dateIso &&
+            !s.booked &&
+            !isSlotInPast(dateIso, s.time, undefined, minLeadMinutes)
+        )
+        .map((s) => s.time);
+
+      return Array.from(new Set(times)).sort((a, b) => a.localeCompare(b));
+    },
+    [minLeadMinutes]
+  );
+
+  const applySlotSelection = useCallback(
+    (dateIso: string, timeStr: string, sessionType: SessionType) => {
+      if (sessionType === 'INDIVIDUAL') {
+        setSelectedTimes([timeStr]);
+        setSlotAlert(null);
+        return;
+      }
+
+      const hoursForDate = getAvailableHoursForDate(dateIso, slots);
+      const validation = validateCoupleSlotSelection(dateIso, timeStr, slots, hoursForDate);
+
+      if (validation.ok) {
+        setSelectedTimes(validation.slots);
+        setSlotAlert(null);
+      } else {
+        setSelectedTimes([]);
+        setSlotAlert(buildCoupleAlertMessage(validation, timeStr));
+      }
+    },
+    [buildCoupleAlertMessage, getAvailableHoursForDate, slots]
+  );
 
   useImperativeHandle(
     actionRef,
@@ -104,10 +185,21 @@ export const CalendarWidget = ({
           }
         }
         setSelectedDate(dateIso);
-        setSelectedTime(timeStr);
+        if (selectedSessionType === 'COUPLE') {
+          const hasDateLoaded = slots.some((s) => s.date === dateIso);
+          if (hasDateLoaded) {
+            applySlotSelection(dateIso, timeStr, 'COUPLE');
+          } else {
+            setSelectedTimes([timeStr]);
+            setSlotAlert(null);
+          }
+        } else {
+          setSelectedTimes([timeStr]);
+          setSlotAlert(null);
+        }
       },
     }),
-    [thisWeekMonday]
+    [applySlotSelection, selectedSessionType, slots, thisWeekMonday]
   );
 
   // Force a fresh slot fetch if the browser restores this page from bfcache (e.g., Back from e-point)
@@ -225,20 +317,42 @@ export const CalendarWidget = ({
     const prev = new Date(currentWeekMonday);
     prev.setDate(prev.getDate() - 7);
     setCurrentWeekMonday(prev);
-    setSelectedTime(null);
+    setSelectedTimes([]);
+    setSlotAlert(null);
   };
 
   const handleNextWeek = () => {
     const next = new Date(currentWeekMonday);
     next.setDate(next.getDate() + 7);
     setCurrentWeekMonday(next);
-    setSelectedTime(null);
+    setSelectedTimes([]);
+    setSlotAlert(null);
   };
 
   const handleJumpToToday = () => {
     setCurrentWeekMonday(thisWeekMonday);
     setSelectedDate(todayIso);
-    setSelectedTime(null);
+    setSelectedTimes([]);
+    setSlotAlert(null);
+  };
+
+  const handleSessionTypeChange = (nextType: SessionType) => {
+    if (nextType === selectedSessionType) return;
+    setSelectedSessionType(nextType);
+    onSessionTypeChange?.(nextType);
+
+    if (nextType === 'INDIVIDUAL') {
+      setSlotAlert(null);
+      setSelectedTimes((prev) => (prev.length > 0 ? [prev[0]] : []));
+      return;
+    }
+
+    // Switching to COUPLE: auto-validate and pair the currently selected start time if any
+    if (selectedDate && selectedTimes.length > 0) {
+      applySlotSelection(selectedDate, selectedTimes[0], 'COUPLE');
+    } else {
+      setSlotAlert(null);
+    }
   };
 
   // Check if a date has any available unbooked future slots
@@ -259,18 +373,8 @@ export const CalendarWidget = ({
   // Available hours for currently selected date
   const availableHours = useMemo(() => {
     if (!selectedDate) return [];
-    const times = slots
-      .filter(
-        (s) =>
-          s.date === selectedDate &&
-          !s.booked &&
-          !isSlotInPast(selectedDate, s.time, undefined, minLeadMinutes)
-      )
-      .map((s) => s.time);
-
-    const uniqueTimes = Array.from(new Set(times));
-    return uniqueTimes.sort((a, b) => a.localeCompare(b));
-  }, [slots, selectedDate, minLeadMinutes]);
+    return getAvailableHoursForDate(selectedDate, slots);
+  }, [getAvailableHoursForDate, slots, selectedDate]);
 
   const todayStartOfDay = useMemo(() => {
     const d = new Date(today);
@@ -278,7 +382,10 @@ export const CalendarWidget = ({
     return d;
   }, [today]);
 
-  const isFormValid = Boolean(selectedDate && selectedTime && !isLoading);
+  const requiredSlotCount = selectedSessionType === 'COUPLE' ? 2 : 1;
+  const isFormValid = Boolean(
+    selectedDate && selectedTimes.length === requiredSlotCount && !isLoading
+  );
 
   return (
     <div
@@ -374,7 +481,8 @@ export const CalendarWidget = ({
               title={hasSlots ? `${slotCount} ${t('webapp.calendar.slotsCount', 'saat mövcuddur')}` : undefined}
               onClick={() => {
                 setSelectedDate(iso);
-                setSelectedTime(null);
+                setSelectedTimes([]);
+                setSlotAlert(null);
               }}
               className={`py-2.5 sm:py-3 px-1 rounded-xl text-center transition-all flex flex-col items-center justify-between min-h-[66px] sm:min-h-[72px] relative cursor-pointer ${
                 isSelected
@@ -448,24 +556,64 @@ export const CalendarWidget = ({
             ))}
           </SkeletonGroup>
         ) : selectedDate && availableHours.length > 0 ? (
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {availableHours.map((timeStr: string) => {
-              const isSelected = selectedTime === timeStr;
-              return (
+          <div className="flex flex-col gap-2.5">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              {availableHours.map((timeStr: string) => {
+                const isSelected = selectedTimes.includes(timeStr);
+                return (
+                  <button
+                    key={timeStr}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => applySlotSelection(selectedDate, timeStr, selectedSessionType)}
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-[#7C3AED] to-[#5B21B6] text-white shadow-[0_4px_14px_rgba(124,58,237,0.4)] border border-purple-300/40'
+                        : 'bg-white/5 hover:bg-white/12 text-white/90 hover:text-white border border-white/15 hover:border-purple-400/30'
+                    }`}
+                  >
+                    {timeStr}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedSessionType === 'COUPLE' && selectedTimes.length === 2 && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-purple-500/15 border border-purple-400/30 text-purple-100 text-xs">
+                <AppIcon icon="lucide:clock" size={14} className="text-purple-300 shrink-0" />
+                <span>
+                  {t(
+                    'webapp.calendar.coupleSelectedSummary',
+                    'Seçilmiş cütlük seansı: {{start}} + {{end}} (90 dəq)',
+                    { start: selectedTimes[0], end: selectedTimes[1] }
+                  )}
+                </span>
+              </div>
+            )}
+
+            {slotAlert && (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs leading-relaxed"
+              >
+                <div className="flex items-start gap-2">
+                  <AppIcon
+                    icon="lucide:alert-triangle"
+                    size={15}
+                    className="text-amber-300 shrink-0 mt-0.5"
+                  />
+                  <span>{slotAlert}</span>
+                </div>
                 <button
-                  key={timeStr}
                   type="button"
-                  onClick={() => setSelectedTime(timeStr)}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-gradient-to-r from-[#7C3AED] to-[#5B21B6] text-white shadow-[0_4px_14px_rgba(124,58,237,0.4)] border border-purple-300/40'
-                      : 'bg-white/5 hover:bg-white/12 text-white/90 hover:text-white border border-white/15 hover:border-purple-400/30'
-                  }`}
+                  onClick={() => setSlotAlert(null)}
+                  aria-label={t('common.close', 'Bağla')}
+                  className="text-amber-200/70 hover:text-white transition-colors cursor-pointer shrink-0"
                 >
-                  {timeStr}
+                  <AppIcon icon="lucide:x" size={14} />
                 </button>
-              );
-            })}
+              </div>
+            )}
           </div>
         ) : (
           <div className="py-4 px-4 rounded-xl bg-white/5 border border-white/10 text-center">
@@ -486,6 +634,7 @@ export const CalendarWidget = ({
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
+            aria-pressed={selectedMode === 'VIDEO_CALL'}
             onClick={() => setSelectedMode('VIDEO_CALL')}
             className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               selectedMode === 'VIDEO_CALL'
@@ -498,6 +647,7 @@ export const CalendarWidget = ({
           </button>
           <button
             type="button"
+            aria-pressed={selectedMode === 'VR'}
             onClick={() => setSelectedMode('VR')}
             className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               selectedMode === 'VR'
@@ -509,6 +659,57 @@ export const CalendarWidget = ({
             <span>{t('webapp.sessions.vrSession', 'VR Seans')}</span>
           </button>
         </div>
+
+        {/* Session Type Selection (Single vs Couple) */}
+        <span className="text-xs font-semibold text-white/70 uppercase tracking-wider mt-1">
+          {t('webapp.calendar.sessionType', 'Seans növü')}:
+        </span>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            aria-pressed={selectedSessionType === 'INDIVIDUAL'}
+            onClick={() => handleSessionTypeChange('INDIVIDUAL')}
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedSessionType === 'INDIVIDUAL'
+                ? 'bg-gradient-to-r from-[#7C3AED] to-[#5B21B6] text-white border border-purple-300/40 shadow-[0_4px_14px_rgba(124,58,237,0.35)]'
+                : 'bg-white/5 hover:bg-white/10 text-white/80 hover:text-white border border-white/15'
+            }`}
+          >
+            <AppIcon icon="lucide:user" size={15} />
+            <span>{t('webapp.calendar.singleSession', 'Təkli')}</span>
+            <span
+              className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${
+                selectedSessionType === 'INDIVIDUAL'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-white/10 text-white/65'
+              }`}
+            >
+              {t('webapp.calendar.duration45Short', '45 dəq')}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedSessionType === 'COUPLE'}
+            onClick={() => handleSessionTypeChange('COUPLE')}
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedSessionType === 'COUPLE'
+                ? 'bg-gradient-to-r from-[#7C3AED] to-[#5B21B6] text-white border border-purple-300/40 shadow-[0_4px_14px_rgba(124,58,237,0.35)]'
+                : 'bg-white/5 hover:bg-white/10 text-white/80 hover:text-white border border-white/15'
+            }`}
+          >
+            <AppIcon icon="lucide:users" size={15} />
+            <span>{t('webapp.calendar.coupleSession', 'Cütlük')}</span>
+            <span
+              className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${
+                selectedSessionType === 'COUPLE'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-white/10 text-white/65'
+              }`}
+            >
+              {t('webapp.calendar.duration90Short', '90 dəq')}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Confirmation Button */}
@@ -517,8 +718,13 @@ export const CalendarWidget = ({
           type="button"
           disabled={!isFormValid}
           onClick={() => {
-            if (selectedDate && selectedTime) {
-              onConfirm(selectedDate, toAppointmentTime(selectedTime), selectedMode);
+            if (selectedDate && selectedTimes.length === requiredSlotCount) {
+              onConfirm(
+                selectedDate,
+                selectedTimes.map(toAppointmentTime),
+                selectedMode,
+                selectedSessionType
+              );
             }
           }}
           className="group relative w-full h-[50px] sm:h-[52px] bg-[#4A148F] hover:bg-[#5b1ab0] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#4A148F] disabled:shadow-none disabled:active:scale-100 text-white font-semibold text-sm sm:text-base rounded-xl flex items-center justify-center transition-all duration-300 ease-out active:scale-[0.98] cursor-pointer shadow-[0_4px_20px_rgba(74,20,143,0.45)] overflow-hidden"

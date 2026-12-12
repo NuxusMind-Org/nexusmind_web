@@ -73,8 +73,12 @@ export const authApi = {
     });
   },
 
-  getMe: async (): Promise<PasientRegisterEntity | string> => {
-    const response = await apiClient.get('/auth');
+  /**
+   * Calls GET /auth (OpenAPI operationId: getAllUsers -> PasientRegisterDto[]).
+   * Typed defensively to handle either an array or a legacy single-entity response.
+   */
+  getMe: async (): Promise<PasientRegisterDto[] | PasientRegisterEntity | string> => {
+    const response = await apiClient.get<PasientRegisterDto[] | PasientRegisterEntity | string>('/auth');
     return response.data;
   },
 
@@ -128,13 +132,6 @@ export const authApi = {
 
   bpmLogin: async (data: AdminLoginRequest): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/bpm-login', data);
-    return response.data;
-  },
-
-  sendOtp: async (email: string): Promise<string> => {
-    const response = await apiClient.post<string>('/otp/send', null, {
-      params: { email },
-    });
     return response.data;
   },
 
