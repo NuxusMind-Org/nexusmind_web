@@ -2,12 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { appointmentsApi } from '@/api/appointments.api';
+import { callInvitesApi } from '@/api/call-invites.api';
 import { getUserId } from '@/api/tokenManager';
 import type { AppointmentDto, AppointmentStatus } from '@/api/types';
 import { useAuthStore } from '@/store/authStore';
 import { useSessionStore } from '@/store/sessionStore';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
 import { resolveSessionLang } from '@/utils/sessionDate';
+import { isCoupleSession } from '@/utils/sessionFilters';
+import {
+  extractCallInviteData,
+  getCoupleInvite,
+  queueCoupleInvitePopup,
+  saveCoupleInvite,
+} from '@/features/sessions/utils/coupleInviteStorage';
 import type {
   PaymentDetails,
   PaymentStatus,
@@ -277,6 +285,90 @@ export const usePaymentReturnData = (
 
   const isPendingConfirmation =
     pageKind === 'success' && appointment?.status === 'PENDING_PAYMENT';
+
+  const isCoupleBooking = Boolean(
+    details.session?.sessionsType === 'COUPLE' ||
+      checkout?.sessionsType === 'COUPLE' ||
+      (appointment ? isCoupleSession(appointment) : false)
+  );
+
+  const preGeneratedInviteIdRef = useRef<number | null>(null);
+
+  // Queue Home screen couple invite popup & eagerly pre-generate the partner link on payment success
+  useEffect(() => {
+    if (
+      !isAuthenticated ||
+      resolvedStatus !== 'success' ||
+      !isCoupleBooking ||
+      targetAppointmentId === undefined
+    ) {
+      return;
+    }
+
+    queueCoupleInvitePopup({
+      appointmentId: targetAppointmentId,
+      patientId: currentUserId,
+      doctorName: details.session?.doctorName,
+      doctorImage: details.session?.doctorImage,
+      appointmentDate: details.session?.appointmentDate,
+      appointmentTime: details.session?.appointmentTime,
+    });
+
+    // Wait until backend appointment status leaves PENDING_PAYMENT before generating invite
+    if (isPendingConfirmation || appointment?.status === 'PENDING_PAYMENT') {
+      return;
+    }
+
+    // Skip if already cached or already requested for this appointment
+    if (
+      getCoupleInvite(targetAppointmentId, currentUserId) ||
+      preGeneratedInviteIdRef.current === targetAppointmentId
+    ) {
+      return;
+    }
+
+    preGeneratedInviteIdRef.current = targetAppointmentId;
+    let cancelled = false;
+
+    void callInvitesApi
+      .generateInvite(targetAppointmentId)
+      .then((response) => {
+        if (cancelled) return;
+        const extracted = extractCallInviteData(response);
+        if (extracted) {
+          saveCoupleInvite({
+            appointmentId: targetAppointmentId,
+            patientId: currentUserId,
+            inviteUrl: extracted.inviteUrl,
+            inviteToken: extracted.inviteToken,
+            expiresAt: extracted.expiresAt,
+          });
+        }
+      })
+      .catch((err) => {
+        // Allow retry when the Home screen popup opens
+        if (!cancelled && preGeneratedInviteIdRef.current === targetAppointmentId) {
+          preGeneratedInviteIdRef.current = null;
+        }
+        console.warn('Could not pre-generate couple session invite link:', err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    appointment?.status,
+    currentUserId,
+    details.session?.appointmentDate,
+    details.session?.appointmentTime,
+    details.session?.doctorImage,
+    details.session?.doctorName,
+    isAuthenticated,
+    isCoupleBooking,
+    isPendingConfirmation,
+    resolvedStatus,
+    targetAppointmentId,
+  ]);
 
   return {
     details,

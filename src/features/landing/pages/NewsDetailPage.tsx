@@ -11,8 +11,6 @@ import {
   NewsDetailSidebar,
   NewsDetailRelated,
 } from '../components/news';
-import { NEWS_ITEMS } from '../constants/news';
-import newsDetailCover from '@/assets/news/news_detail_cover.webp';
 import type { XeberResponseDto } from '@/api/types';
 import { useNewsDetail, useNewsList } from '../hooks/useContentQueries';
 import {
@@ -33,34 +31,12 @@ export const NewsDetailPage = () => {
   const { data: fetchedNews, isLoading } = useNewsDetail(id);
   const { data: allNewsDtos } = useNewsList();
 
-  // Prefer live backend DTO; fall back to matching static mock item if backend has no record for this id
   const news: XeberResponseDto | null = useMemo(() => {
     if (fetchedNews && (fetchedNews.id || fetchedNews.title)) {
       return fetchedNews;
     }
-    if (!id) return null;
-    const numericId = Number(id);
-    const mockFound = NEWS_ITEMS.find((item) => item.id === numericId);
-    if (!mockFound) return null;
-
-    return {
-      id: mockFound.id,
-      title:
-        mockFound.id === 1
-          ? 'Bakı Psixologiya Mərkəzində: 3 Aylıq Mentorluq Proqramı'
-          : mockFound.title,
-      shortDescription: mockFound.description,
-      introText: mockFound.description,
-      imageUrl: [mockFound.id === 1 ? newsDetailCover : mockFound.image],
-      category: mockFound.categoryLabel,
-      viewCount: mockFound.views,
-      readTimeMinutes: 5,
-      createdAt: mockFound.date,
-      slug: String(mockFound.id),
-      metaTitle: mockFound.title,
-      metaDescription: mockFound.description,
-    };
-  }, [fetchedNews, id]);
+    return null;
+  }, [fetchedNews]);
 
   const article = useMemo(() => {
     if (!news) return null;
@@ -69,19 +45,13 @@ export const NewsDetailPage = () => {
 
   const relatedNews = useMemo(() => {
     const currentId = news?.id ?? (id ? Number(id) : -1);
-    const realNews = Array.isArray(allNewsDtos)
-      ? allNewsDtos
-          .filter((dto) => (!dto.status || dto.status === 'PUBLISHED') && dto.id !== currentId)
-          .sort((a, b) => parseTimestamp(b.createdAt) - parseTimestamp(a.createdAt))
-          .map((dto) => mapXeberToNewsItem(dto, lang))
-      : [];
+    if (!Array.isArray(allNewsDtos)) return [];
 
-    const realIds = new Set(realNews.map((item) => item.id));
-    const mockFallback = NEWS_ITEMS.filter(
-      (mock) => mock.id !== currentId && !realIds.has(mock.id)
-    );
-
-    return [...realNews, ...mockFallback].slice(0, 3);
+    return allNewsDtos
+      .filter((dto) => (!dto.status || dto.status === 'PUBLISHED') && dto.id !== currentId)
+      .sort((a, b) => parseTimestamp(b.createdAt) - parseTimestamp(a.createdAt))
+      .map((dto) => mapXeberToNewsItem(dto, lang))
+      .slice(0, 3);
   }, [allNewsDtos, news?.id, id, lang]);
 
   return (

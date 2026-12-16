@@ -6,7 +6,7 @@ export { ScrollReveal } from './ScrollReveal';
 export {
   HeroSection,
   FeelingsMatterSection,
-  DailyRitualsSection,
+  DailyHabitsSection,
   PillarsSection,
   TestimonialsSection,
   RoadmapSection,

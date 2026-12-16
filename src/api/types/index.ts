@@ -681,6 +681,28 @@ export interface JoinTokenResponse {
   roomName: string;
 }
 
+export interface CallInviteResponse {
+  inviteUrl?: string;
+  invite_url?: string;
+  url?: string;
+  link?: string;
+  joinUrl?: string;
+  join_url?: string;
+  inviteToken?: string;
+  invite_token?: string;
+  token?: string;
+  expiresAt?: string;
+  expires_at?: string;
+  [key: string]: unknown;
+}
+
+export interface JoinCallByInviteRequest {
+  name?: string;
+  displayName?: string;
+  guestName?: string;
+  [key: string]: string | undefined;
+}
+
 export interface AppointmentStatsDto {
   todayCount?: number;
   weekCount?: number;

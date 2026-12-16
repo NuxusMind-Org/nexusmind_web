@@ -7,13 +7,13 @@ import { ScrollReveal } from '../ScrollReveal';
 import { WaveDivider } from '@/components/WaveDivider';
 import { SmartImage } from '@/components';
 
-export const DailyRitualsSection = () => {
+export const DailyHabitsSection = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
     <section
-      id="daily-rituals"
+      id="daily-habits"
       className="relative w-full min-h-[540px] sm:min-h-[640px] md:min-h-[780px] lg:min-h-[820px] flex items-center justify-end overflow-hidden scroll-mt-20 pt-36 pb-20 sm:pt-44 sm:pb-24 md:pt-52 md:pb-32 -mt-1"
     >
       {/* ── Background Image ──────────────────────────────────────── */}
@@ -24,7 +24,7 @@ export const DailyRitualsSection = () => {
           sizes="100vw"
           width={1920}
           height={1072}
-          alt={t('features.card2Title', 'Gündəlik Rituallar')}
+          alt={t('features.card2Title', 'Gündəlik vərdişlər')}
           loading="lazy"
           className="w-full h-full object-cover object-center"
         />
@@ -43,7 +43,7 @@ export const DailyRitualsSection = () => {
       <ScrollReveal className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-10 md:px-14 lg:px-20 flex flex-col items-end justify-center">
         <div className="flex flex-col items-start text-left w-full md:w-[46%] lg:w-[44%] ml-auto md:pl-6 lg:pl-10">
           <h2 className="font-title font-normal text-[34px] sm:text-[48px] md:text-[56px] lg:text-[64px] xl:text-[68px] text-white leading-[1.08] mb-4 sm:mb-6 tracking-wide drop-shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
-            {t('features.card2Title', 'Gündəlik Rituallar')}
+            {t('features.card2Title', 'Gündəlik vərdişlər')}
           </h2>
 
           <p className="text-[16px] sm:text-[19px] md:text-[21px] lg:text-[22px] text-white/95 font-normal leading-relaxed mb-8 sm:mb-10 max-w-[540px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] ponnala-nudge">
@@ -58,7 +58,7 @@ export const DailyRitualsSection = () => {
             onClick={() => navigate(PATHS.TRAININGS)}
             className="inline-flex items-center justify-center bg-black hover:bg-neutral-900 active:scale-95 text-white font-medium text-[16px] sm:text-[18px] px-8 sm:px-10 py-3 sm:py-3.5 rounded-full border border-white/20 hover:border-white/50 shadow-[0_6px_25px_rgba(0,0,0,0.6)] transition-all duration-300 cursor-pointer select-none"
           >
-            <span className="ponnala-nudge">{t('features.card2Cta', 'Bütün ritualları gör')}</span>
+            <span className="ponnala-nudge">{t('features.card2Cta', 'Bütün vərdişləri gör')}</span>
           </button>
         </div>
       </ScrollReveal>

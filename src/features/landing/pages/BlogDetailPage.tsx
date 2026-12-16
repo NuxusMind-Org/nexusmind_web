@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { Footer } from '../components/Footer';
+import { ShareButton } from '../components/ShareButton';
 import { DetailPageSkeleton } from '../components/skeletons/DetailPageSkeleton';
 import vrConsultationImg from '@/assets/vr_consultation.webp';
 import newsBrainArt from '@/assets/news/news_brain_art.webp';
@@ -16,7 +17,7 @@ import {
   resolveContentLang,
 } from '@/utils/contentMappers';
 import { resolveMediaUrlWithFallback } from '@/utils/mediaUrl';
-import { SIMILAR_BLOGS, POPULAR_TOPICS } from '../constants/blog';
+import { POPULAR_TOPICS } from '../constants/blog';
 import { SEO, AppIcon, SmartImage } from '@/components';
 import { getLocalizedTitle } from '@/utils/multilingual';
 
@@ -30,60 +31,12 @@ export const BlogDetailPage = () => {
   const { data: fetchedBlog, isLoading } = useBlogDetail(id);
   const { data: allBlogDtos } = useBlogsList();
 
-  // Prefer live backend DTO; fall back to matching mock item when clicking a static mock blog card
   const blog: BlogResponse | null = useMemo(() => {
     if (fetchedBlog && (fetchedBlog.id || fetchedBlog.title)) {
       return fetchedBlog;
     }
-    if (!id) return null;
-    const numericId = Number(id);
-    const mockFound = SIMILAR_BLOGS.find((item) => item.id === numericId);
-    if (!mockFound) return null;
-
-    if (numericId === 1) {
-      return {
-        id: 1,
-        title: 'VR Terapiyasının Gələcəyi: Virtual Dünyalarda Sağalma',
-        shortDescription:
-          "Psixoterapiya klassik 'şüuraltı söhbətlər' üzərində qurulub. Lakin bu gün Virtual Reallıq (VR) texnologiyası bu sahədə tamamilə yeni bir səhifə açır.",
-        introText:
-          "Psixoterapiya klassik 'şüuraltı söhbətlər' üzərində qurulub. Lakin bu gün Virtual Reallıq (VR) texnologiyası bu sahədə tamamilə yeni bir səhifə açır. Bəs VR terapiyası klassik üsullardan nə ilə fərqlənir və o, insan beyninə necə təsir edir?",
-        sections: [
-          {
-            order: 1,
-            title: 'Ekspozisiya Terapiyasının Rəqəmsal Təkamülü',
-            text: "Travma və Posttravmatik Stress Pozuntusunun (PTSP) müalicəsində ən effektiv metodlardan biri 'ekspozisiya' (üzləşmə) terapiyasıdır. Təhlükəsiz və tam nəzarət olunan bir klinika mühitində pasient xüsusi VR eynəkləri vasitəsilə qorxu və ya travma yaratmış mühitə vizual olaraq daxil edilir.",
-          },
-          {
-            order: 2,
-            title: 'Neyroplastiklik və Yeni Neyron Əlaqələri',
-            text: "VR terapiyası beynin neyroplastiklik qabiliyyətindən istifadə edir. Təhlükəsiz virtual mühitdə qorxulu ssenarilərlə dəfələrlə qarşılaşan beyin köhnə 'təhlükə' siqnallarını silir və yerinə yeni, neytral neyron əlaqələri qurur.",
-          },
-        ],
-        imageUrl: [vrConsultationImg],
-        category: 'BLOQ',
-        authorName: 'Dr. Leyla Rəhimova',
-        createdAt: '24 Mart 2026',
-        slug: 'vr-terapiyasinin-geleceyi',
-        metaTitle: 'VR Terapiyasının Gələcəyi: Virtual Dünyalarda Sağalma',
-        metaDescription:
-          'Psixoterapiyada Virtual Reallıq texnologiyası və ekspozisiya terapiyasının rəqəmsal təkamülü.',
-      };
-    }
-
-    return {
-      id: mockFound.id,
-      title: mockFound.title,
-      shortDescription: mockFound.description,
-      introText: mockFound.description,
-      imageUrl: [mockFound.image],
-      category: mockFound.badge,
-      createdAt: mockFound.date,
-      slug: String(mockFound.id),
-      metaTitle: mockFound.title,
-      metaDescription: mockFound.description,
-    };
-  }, [fetchedBlog, id]);
+    return null;
+  }, [fetchedBlog]);
 
   const handleScroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -125,19 +78,13 @@ export const BlogDetailPage = () => {
 
   const relatedBlogs = useMemo(() => {
     const currentId = blog?.id ?? (id ? Number(id) : -1);
-    const realBlogs = Array.isArray(allBlogDtos)
-      ? allBlogDtos
-          .filter((dto) => dto.id !== currentId)
-          .sort((a, b) => parseTimestamp(b.createdAt) - parseTimestamp(a.createdAt))
-          .map((dto) => mapBlogToSimilarBlogCard(dto, lang))
-      : [];
+    if (!Array.isArray(allBlogDtos)) return [];
 
-    const realIds = new Set(realBlogs.map((item) => item.id));
-    const mockFallback = SIMILAR_BLOGS.filter(
-      (mock) => mock.id !== currentId && !realIds.has(mock.id)
-    );
-
-    return [...realBlogs, ...mockFallback].slice(0, 6);
+    return allBlogDtos
+      .filter((dto) => dto.id !== currentId)
+      .sort((a, b) => parseTimestamp(b.createdAt) - parseTimestamp(a.createdAt))
+      .map((dto) => mapBlogToSimilarBlogCard(dto, lang))
+      .slice(0, 6);
   }, [allBlogDtos, blog?.id, id, lang]);
 
   return (
@@ -230,20 +177,13 @@ export const BlogDetailPage = () => {
               {/* Gradient Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10" />
 
-              {/* Top Right Action Buttons */}
-              <div className="absolute top-6 right-6 z-20 flex items-center gap-3">
-                <button
-                  type="button"
-                  className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center backdrop-blur-md transition-all cursor-pointer shadow-lg border border-white/20 select-none"
-                >
-                  <AppIcon icon="lucide:share-2" size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center backdrop-blur-md transition-all cursor-pointer shadow-lg border border-white/20 select-none"
-                >
-                  <AppIcon icon="lucide:bookmark" size={18} />
-                </button>
+              {/* Top Right Share Button */}
+              <div className="absolute top-6 right-6 z-20 flex items-center">
+                <ShareButton
+                  title={blogTitle}
+                  text={introText || blogTitle}
+                  iconSize={18}
+                />
               </div>
 
               {/* Bottom Details Container */}

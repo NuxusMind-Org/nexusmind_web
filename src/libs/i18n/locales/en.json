@@ -120,9 +120,9 @@
     "card1Title": "Your feelings matter.",
     "card1Desc": "This platform is designed to support you in better understanding your thoughts and emotions and coping with daily stress in healthy ways. Choose a virtual space where you feel comfortable and start your session with a psychologist.",
     "card1Cta": "Get started",
-    "card2Title": "Daily rituals",
+    "card2Title": "Daily habits",
     "card2Desc": "Strengthen your psychological wellbeing with small steps. Feel more balanced with breathing exercises, brief meditations, and daily reflection.",
-    "card2Cta": "View all rituals",
+    "card2Cta": "View all habits",
     "card3Title": "Daily notes",
     "card3Desc": "Write your thoughts and discover yourself deeper. Track your emotional state and witness your personal growth by journaling daily feelings.",
     "card4Title": "Support & sharing community",
@@ -350,7 +350,9 @@
     "loading": "Loading news details...",
     "notFoundTitle": "News not found",
     "notFoundDesc": "The news item you are looking for may have been removed, renamed, or is unavailable.",
-    "backToList": "Back to news list"
+    "backToList": "Back to news list",
+    "comingSoonTitle": "Coming soon",
+    "comingSoonDesc": "Our news section featuring the latest updates, events, and announcements is launching soon. Stay tuned for updates."
   },
   "gallery": {
     "title": "Gallery",
@@ -370,7 +372,9 @@
     "sortDateDesc": "Date: newest first",
     "sortDateAsc": "Date: oldest first",
     "loadMore": "Load more",
-    "noPhotosFound": "No photos found for this category."
+    "noPhotosFound": "No photos found for this category.",
+    "comingSoonTitle": "Coming soon",
+    "comingSoonDesc": "Our gallery showcasing moments from therapies, consultations, trainings, and center activities is launching soon. Stay tuned for updates."
   },
   "newsletter": {
     "title": "Stay updated on scientific news",
@@ -1194,5 +1198,41 @@
       "emailLabel": "Email:",
       "websiteLabel": "Website:"
     }
+  },
+  "coupleInvite": {
+    "badge": "Couple Session",
+    "modalTitle": "Your partner's join link is ready",
+    "modalSubtitle": "Your couple session is confirmed. Copy the link below and share it with your partner so they can join the session.",
+    "linkLabel": "Session join link",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "copiedAnnouncement": "Link copied to clipboard",
+    "generating": "Generating join link...",
+    "generatingShort": "Generating...",
+    "getLink": "Get partner link",
+    "retry": "Try again",
+    "done": "Done",
+    "cardLabel": "Partner join link",
+    "cardPlaceholder": "Generate a link so your partner can join this session",
+    "cardReminder": "You can also access and copy this link anytime from your session card in \"My Sessions\".",
+    "generateFailed": "Could not generate the invite link. Please try again.",
+    "joinPageTitle": "Join Couple Session",
+    "joinPageSubtitle": "Enter your name below and allow camera/microphone access to join your couple session.",
+    "joinNameLabel": "Your name",
+    "joinNamePlaceholder": "e.g. Aysel",
+    "joinNameRequired": "Please enter your name (at least 2 characters).",
+    "joinButton": "Join Session",
+    "joiningCall": "Joining...",
+    "joinExpiredError": "This invite link is invalid or has expired.",
+    "joinNotReadyError": "This session is not active yet or could not be joined.",
+    "joinGenericError": "Something went wrong while joining the session. Please try again.",
+    "callEndedTitle": "Session ended",
+    "callEndedSubtitle": "Thank you for joining the couple session. You can rejoin if the session is still active.",
+    "rejoinCall": "Rejoin session",
+    "encryptedNote": "Encrypted & confidential video session"
+  },
+  "common": {
+    "share": "Share",
+    "linkCopied": "Link copied"
   }
 }

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
+import { ComingSoonCard } from '../components/ComingSoonCard';
 import { CardGridSkeleton } from '../components/skeletons';
 import {
   NewsHeader,
@@ -11,7 +12,6 @@ import {
   type NewsCategoryFilter,
   type NewsSortOption,
 } from '../components/news';
-import { NEWS_ITEMS } from '../constants/news';
 import { useNewsList } from '../hooks/useContentQueries';
 import {
   mapXeberToNewsItem,
@@ -20,7 +20,7 @@ import {
 } from '@/utils/contentMappers';
 
 export const NewsPage = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lang = resolveContentLang(i18n.resolvedLanguage || i18n.language);
 
   const [activeCategory, setActiveCategory] = useState<NewsCategoryFilter>('all');
@@ -30,15 +30,10 @@ export const NewsPage = () => {
   const { data: newsDtos, isLoading } = useNewsList();
 
   const allNewsItems = useMemo(() => {
-    const realNews = Array.isArray(newsDtos)
-      ? newsDtos
-          .filter((dto) => !dto.status || dto.status === 'PUBLISHED')
-          .map((dto) => mapXeberToNewsItem(dto, lang))
-      : [];
-
-    const realIds = new Set(realNews.map((item) => item.id));
-    const uniqueMocks = NEWS_ITEMS.filter((mock) => !realIds.has(mock.id));
-    return [...realNews, ...uniqueMocks];
+    if (!Array.isArray(newsDtos)) return [];
+    return newsDtos
+      .filter((dto) => !dto.status || dto.status === 'PUBLISHED')
+      .map((dto) => mapXeberToNewsItem(dto, lang));
   }, [newsDtos, lang]);
 
   // Filter and sort items dynamically
@@ -102,30 +97,48 @@ export const NewsPage = () => {
       <LandingNavbar activePage="news" />
 
       {/* Page Content */}
-      <main className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[32px] pb-[80px] flex flex-col items-center">
-        <div className="w-full max-w-[1200px] flex flex-col">
-          <NewsHeader />
-
-          {/* Render featured article on top if active category is 'all' */}
-          {!isLoading && featuredItem && <NewsHero item={featuredItem} />}
-
-          <NewsFilters
-            activeCategory={activeCategory}
-            onCategoryChange={handleCategoryChange}
-            activeSort={activeSort}
-            onSortChange={handleSortChange}
+      {!isLoading && allNewsItems.length === 0 ? (
+        <main className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[120px] sm:pt-[140px] pb-[80px] flex items-center justify-center">
+          <ComingSoonCard
+            title={t('news.comingSoonTitle', 'Tezliklə')}
+            description={t(
+              'news.comingSoonDesc',
+              'Mərkəzimizdən ən son yeniliklər, tədbirlər və elanları əhatə edən xəbərlər bölməsi tezliklə istifadəyə veriləcək. Yeniliklərdən xəbərdar olmaq üçün bizi izləyin.'
+            )}
           />
-          {isLoading ? (
-            <CardGridSkeleton count={3} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8" />
-          ) : (
-            <NewsGrid
-              items={paginatedItems}
-              hasMore={hasMore}
-              onLoadMore={handleLoadMore}
-            />
-          )}
-        </div>
-      </main>
+        </main>
+      ) : (
+        <main className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[32px] pb-[80px] flex flex-col items-center">
+          <div className="w-full max-w-[1200px] flex flex-col">
+            <NewsHeader />
+
+            {isLoading ? (
+              <CardGridSkeleton
+                count={3}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8"
+              />
+            ) : (
+              <>
+                {/* Render featured article on top if active category is 'all' */}
+                {featuredItem && <NewsHero item={featuredItem} />}
+
+                <NewsFilters
+                  activeCategory={activeCategory}
+                  onCategoryChange={handleCategoryChange}
+                  activeSort={activeSort}
+                  onSortChange={handleSortChange}
+                />
+
+                <NewsGrid
+                  items={paginatedItems}
+                  hasMore={hasMore}
+                  onLoadMore={handleLoadMore}
+                />
+              </>
+            )}
+          </div>
+        </main>
+      )}
 
       <Footer />
     </div>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AppIcon, SmartImage } from '@/components';
+import { ShareButton } from '../ShareButton';
 import type { NewsItem } from '../../constants/news';
 import newsConference from '@/assets/news/news_conference.webp';
 
@@ -24,20 +25,14 @@ export const NewsDetailHero = ({ item }: NewsDetailHeroProps) => {
       {/* Gradient Dark Overlay */}
       <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-black/35 to-black/25 pointer-events-none" />
 
-      {/* Top Right Action Buttons */}
-      <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-10 flex items-center gap-3">
-        <button
-          type="button"
+      {/* Top Right Share Button */}
+      <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-10 flex items-center">
+        <ShareButton
+          title={item.title}
+          text={item.description || item.title}
+          iconSize={16}
           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/60 border border-white/10 hover:border-white/20 flex items-center justify-center text-white cursor-pointer transition-all duration-300 backdrop-blur-md outline-none"
-        >
-          <AppIcon icon="lucide:share-2" size={16} />
-        </button>
-        <button
-          type="button"
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/60 border border-white/10 hover:border-white/20 flex items-center justify-center text-white cursor-pointer transition-all duration-300 backdrop-blur-md outline-none"
-        >
-          <AppIcon icon="lucide:bookmark" size={16} />
-        </button>
+        />
       </div>
 
       {/* Bottom Left Meta & Title Overlay */}

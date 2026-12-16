@@ -3,10 +3,21 @@ import { parsePlainDate, parsePlainTime, parsePlainTimeList } from './sessionDat
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
+/**
+ * Determines whether an appointment is a couple session (2-participant booking),
+ * checking explicit `sessionsType`, duration >= 90 min, or multi-slot time array.
+ */
+export const isCoupleSession = (session: AppointmentDto): boolean => {
+  if (session.sessionsType === 'COUPLE') return true;
+  if ((session.durationMinutes ?? 0) >= 90) return true;
+  const slots = parsePlainTimeList(session.appointmentTime, session.appointmentDate);
+  return slots.length > 1;
+};
+
 const getSessionSlotCount = (session: AppointmentDto): number => {
   const slots = parsePlainTimeList(session.appointmentTime, session.appointmentDate);
   if (slots.length > 1) return slots.length;
-  if (session.sessionsType === 'COUPLE' || (session.durationMinutes ?? 0) >= 90) {
+  if (isCoupleSession(session)) {
     return 2;
   }
   return 1;

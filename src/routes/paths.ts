@@ -29,6 +29,8 @@ export const PATHS = {
   SESSIONS: '/sessions',
   SESSION_VERIFY_FACE: '/sessions/:id/verify-face',
   SESSION_CALL: '/sessions/:id/call',
+  SESSION_INVITE_JOIN: '/call/join/:inviteToken',
+  SESSION_INVITE_JOIN_SHORT: '/join/:inviteToken',
   PROFILE: '/profile',
   SETTINGS: '/settings',
   EXPERT_DETAIL: '/experts/:id',

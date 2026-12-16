@@ -4,7 +4,7 @@ import { LandingNavbar } from '../components/LandingNavbar';
 import {
   HeroSection,
   FeelingsMatterSection,
-  DailyRitualsSection,
+  DailyHabitsSection,
   PillarsSection,
   TestimonialsSection,
   RoadmapSection,
@@ -19,6 +19,8 @@ import { useActiveSection } from '../hooks/useActiveSection';
 import { GradientBackground } from '@/components';
 import { WaveDivider } from '@/components/WaveDivider';
 import { useAuthStore } from '@/store/authStore';
+import { CoupleInviteModal } from '@/features/sessions/components/CoupleInviteModal';
+import { useCoupleInvitePopup } from '@/features/sessions/hooks/useCoupleInvitePopup';
 
 const scrollToSection = (id: string) => {
   setTimeout(() => {
@@ -33,6 +35,15 @@ export const LandingPage = () => {
   const activeSection = useActiveSection();
   const { isAuthenticated } = useAuthStore();
   const { hash } = useLocation();
+  const {
+    isOpen: isCoupleInviteOpen,
+    pendingSession: coupleInviteSession,
+    inviteUrl: coupleInviteUrl,
+    isLoading: isCoupleInviteLoading,
+    error: coupleInviteError,
+    retryGenerate: retryCoupleInvite,
+    handleDismiss: dismissCoupleInvite,
+  } = useCoupleInvitePopup();
 
   // Handle deep-link hash on initial load and hash navigation
   useEffect(() => {
@@ -95,7 +106,7 @@ export const LandingPage = () => {
             <PartnersSection />
             <FeelingsMatterSection />
             <PillarsSection />
-            <DailyRitualsSection />
+            <DailyHabitsSection />
             <div
               className="relative w-full z-[10] pointer-events-none"
               style={{ marginTop: 'clamp(-42px, -2.8vw, -28px)' }}
@@ -107,6 +118,16 @@ export const LandingPage = () => {
           </div>
         </div>
       </main>
+
+      <CoupleInviteModal
+        isOpen={isCoupleInviteOpen}
+        pendingSession={coupleInviteSession}
+        inviteUrl={coupleInviteUrl}
+        isLoading={isCoupleInviteLoading}
+        error={coupleInviteError}
+        onRetry={retryCoupleInvite}
+        onClose={dismissCoupleInvite}
+      />
     </div>
   );
 };

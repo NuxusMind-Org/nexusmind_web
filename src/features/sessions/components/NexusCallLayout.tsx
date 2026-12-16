@@ -220,23 +220,63 @@ export function NexusCallLayout({ roomName, onEndCall }: NexusCallLayoutProps) {
     return () => ro.disconnect();
   }, []);
 
-  // Remote participant
+  // Remote participants (supports both 1-on-1 and 3-way couple sessions)
   const remoteParticipants = useRemoteParticipants();
   const remoteParticipant = remoteParticipants[0] ?? null;
-  const remoteName = remoteParticipant?.name || roomName || 'Session';
+  const isMultiRemote = remoteParticipants.length > 1;
+  const remoteName = isMultiRemote
+    ? remoteParticipants
+        .map((p) => p.name || p.identity)
+        .filter(Boolean)
+        .join(' · ') || roomName || 'Couple Session'
+    : remoteParticipant?.name || roomName || 'Session';
 
   // Tracks
   const allTracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: false }]);
-  const remoteCameraTrack = allTracks.find(t => isTrackReference(t) && !t.participant.isLocal);
+  const remoteCameraTracks = allTracks.filter(
+    (t) => isTrackReference(t) && !t.participant.isLocal
+  );
+  const remoteCameraTrack = remoteCameraTracks[0];
   const { localParticipant, isCameraEnabled } = useLocalParticipant();
   const localCameraTrack = allTracks.find(t => isTrackReference(t) && t.participant.isLocal);
 
   return (
     <div ref={rootRef} className="relative w-full h-[100dvh] overflow-hidden bg-[#090a0f] font-sans select-none">
 
-      {/* ── Remote Video (full-screen background) ── */}
+      {/* ── Remote Video (full-screen 1-on-1 or split grid for couple/group calls) ── */}
       <div className="absolute inset-0 w-full h-full">
-        {remoteCameraTrack && isTrackReference(remoteCameraTrack) ? (
+        {isMultiRemote ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 w-full h-full gap-1.5 p-1.5 bg-[#090a0f]">
+            {remoteParticipants.map((participant) => {
+              const track = remoteCameraTracks.find(
+                (t) =>
+                  isTrackReference(t) &&
+                  t.participant.identity === participant.identity
+              );
+              const participantName = participant.name || participant.identity || 'Participant';
+
+              return (
+                <div
+                  key={participant.identity}
+                  className="relative w-full h-full rounded-2xl overflow-hidden bg-[#120d24] border border-white/10"
+                >
+                  {track && isTrackReference(track) ? (
+                    <VideoTrack
+                      trackRef={track}
+                      className="w-full h-full"
+                      style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                    />
+                  ) : (
+                    <AvatarPlaceholder name={participantName} size="lg" />
+                  )}
+                  <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm border border-white/10 text-white text-xs font-semibold">
+                    {participantName}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : remoteCameraTrack && isTrackReference(remoteCameraTrack) ? (
           <VideoTrack
             trackRef={remoteCameraTrack}
             className="w-full h-full"

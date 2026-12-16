@@ -14,7 +14,7 @@ const SECTIONS: Section[] = [
   { id: 'partners', index: 10 },
   { id: 'feelings-matter', index: 1 },
   { id: 'pillars', index: 2 },
-  { id: 'daily-rituals', index: 5 },
+  { id: 'daily-habits', index: 5 },
   { id: 'testimonials', index: 3 },
 ];
 

@@ -8,7 +8,7 @@ import {
   parseTimestamp,
   resolveContentLang,
 } from '@/utils/contentMappers';
-import { SIMILAR_BLOGS, POPULAR_TOPICS } from '../constants/blog';
+import { POPULAR_TOPICS } from '../constants/blog';
 import { PATHS } from '@/routes/paths';
 import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
@@ -36,13 +36,6 @@ export const BlogPage = () => {
       .map((dto) => mapBlogToSimilarBlogCard(dto, lang));
   }, [blogDtos, lang]);
 
-  // Merge real backend blogs first, then deduplicated static mock blogs
-  const allBlogs = useMemo(() => {
-    const realIds = new Set(realBlogs.map((item) => item.id));
-    const uniqueMocks = SIMILAR_BLOGS.filter((mock) => !realIds.has(mock.id));
-    return [...realBlogs, ...uniqueMocks];
-  }, [realBlogs]);
-
   // Extract dynamic popular topic tags from backend metaKeywords/categories with fallback
   const popularTopics = useMemo(() => {
     if (!Array.isArray(blogDtos) || blogDtos.length === 0) return POPULAR_TOPICS;
@@ -59,28 +52,18 @@ export const BlogPage = () => {
     return tagSet.size > 0 ? Array.from(tagSet) : POPULAR_TOPICS;
   }, [blogDtos]);
 
-  // Use the latest real blog as Featured Hero if available, otherwise keep the default mock VR Therapy hero
+  // Use the latest server-fetched blog as Featured Hero when available
   const featuredBlog = useMemo(() => {
-    if (realBlogs.length > 0) return realBlogs[0];
-    return {
-      id: 1,
-      badge: t('blog.title').toUpperCase(),
-      image: vrConsultation,
-      title: 'VR Terapiyasının Gələcəyi: Virtual Dünyalarda Sağalma',
-      description:
-        'Rəqəmsal üfüqlərin psixoloji rifahımızı necə dəyişdirdiyini və virtual reallığın travma müalicəsindəki inqilabi rolunu kəşf edin.',
-      date: '24 Mart 2026',
-      authorName: undefined,
-    };
-  }, [realBlogs, t]);
+    return realBlogs.length > 0 ? realBlogs[0] : null;
+  }, [realBlogs]);
 
   const trimmedSearch = searchQuery.trim().toLowerCase();
 
   const filteredBlogs = useMemo(() => {
     const base =
-      trimmedSearch || realBlogs.length === 0
-        ? allBlogs
-        : allBlogs.filter((blog) => blog.id !== featuredBlog.id);
+      trimmedSearch || realBlogs.length <= 1 || !featuredBlog
+        ? realBlogs
+        : realBlogs.filter((blog) => blog.id !== featuredBlog.id);
 
     if (!trimmedSearch) return base;
 
@@ -91,7 +74,7 @@ export const BlogPage = () => {
         blog.badge.toLowerCase().includes(trimmedSearch) ||
         (blog.authorName || '').toLowerCase().includes(trimmedSearch)
     );
-  }, [allBlogs, realBlogs.length, featuredBlog.id, trimmedSearch]);
+  }, [realBlogs, featuredBlog, trimmedSearch]);
 
   const totalPages = Math.max(1, Math.ceil(filteredBlogs.length / BLOGS_PER_PAGE));
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -124,72 +107,73 @@ export const BlogPage = () => {
         </div>
 
         {/* Featured Hero Blog Card */}
-        <div
-          onClick={() => navigate(PATHS.BLOG_DETAIL.replace(':id', String(featuredBlog.id)))}
-          className="w-full max-w-[1295px] flex flex-col lg:flex-row border border-[#FFFFFF38] rounded-[12px] overflow-hidden bg-[#FFFFFF0D] backdrop-blur-md hover:border-white/30 transition-all duration-300 lg:h-[500px] lg:min-h-[500px] cursor-pointer group"
-        >
-          {/* Left Block - Image */}
-          <div className="w-full lg:w-[58%] aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden relative">
-            <SmartImage
-              src={featuredBlog.image}
-              fallbackSrc={vrConsultation}
-              alt={featuredBlog.title}
-              fetchPriority="high"
-              critical
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          </div>
+        {isLoading && (
+          <div className="w-full max-w-[1295px] h-[380px] lg:h-[500px] rounded-[12px] border border-[#FFFFFF24] bg-[#FFFFFF0A] animate-pulse" />
+        )}
 
-          {/* Right Block - Text Details */}
-          <div className="w-full lg:w-[42%] p-8 sm:p-10 flex flex-col justify-between bg-transparent text-left gap-6 lg:gap-0 lg:h-full">
-            {/* Header Row */}
-            <div className="flex items-center justify-between w-full">
-              <span className="text-white text-[11px] font-semibold tracking-wider bg-[#4C5975] px-3.5 py-1 rounded-full uppercase select-none">
-                {featuredBlog.badge}
-              </span>
-              {featuredBlog.date && (
-                <span className="text-white/50 text-[13px] font-light">
-                  {featuredBlog.date}
+        {!isLoading && featuredBlog && (
+          <div
+            onClick={() => navigate(PATHS.BLOG_DETAIL.replace(':id', String(featuredBlog.id)))}
+            className="w-full max-w-[1295px] flex flex-col lg:flex-row border border-[#FFFFFF38] rounded-[12px] overflow-hidden bg-[#FFFFFF0D] backdrop-blur-md hover:border-white/30 transition-all duration-300 lg:h-[500px] lg:min-h-[500px] cursor-pointer group"
+          >
+            {/* Left Block - Image */}
+            <div className="w-full lg:w-[58%] aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden relative">
+              <SmartImage
+                src={featuredBlog.image}
+                fallbackSrc={vrConsultation}
+                alt={featuredBlog.title}
+                fetchPriority="high"
+                critical
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+
+            {/* Right Block - Text Details */}
+            <div className="w-full lg:w-[42%] p-8 sm:p-10 flex flex-col justify-between bg-transparent text-left gap-6 lg:gap-0 lg:h-full">
+              {/* Header Row */}
+              <div className="flex items-center justify-between w-full">
+                <span className="text-white text-[11px] font-semibold tracking-wider bg-[#4C5975] px-3.5 py-1 rounded-full uppercase select-none">
+                  {featuredBlog.badge}
                 </span>
-              )}
-            </div>
-
-            {/* Title & Description */}
-            <div className="flex flex-col gap-3">
-              <h2 className="text-white text-[24px] sm:text-[28px] font-bold leading-tight tracking-tight group-hover:text-[#00f2ff] transition-colors duration-300 line-clamp-3">
-                {featuredBlog.title}
-              </h2>
-              {featuredBlog.description && (
-                <p className="text-white/70 text-[14px] sm:text-[15px] leading-relaxed font-light line-clamp-3 lg:line-clamp-4">
-                  {featuredBlog.description}
-                </p>
-              )}
-            </div>
-
-            {/* Footer Row */}
-            <div className="flex items-center justify-between w-full mt-4">
-              <div className="flex items-center gap-2 text-white/50 text-[14px] font-light select-none">
-                {featuredBlog.authorName ? (
-                  <>
-                    <AppIcon icon="lucide:user" className="w-4 h-4" />
-                    <span>{featuredBlog.authorName}</span>
-                  </>
-                ) : (
-                  <>
-                    <AppIcon icon="lucide:eye" className="w-4 h-4" />
-                    <span>130 {t('blog.views')}</span>
-                  </>
+                {featuredBlog.date && (
+                  <span className="text-white/50 text-[13px] font-light">
+                    {featuredBlog.date}
+                  </span>
                 )}
               </div>
-              <button
-                type="button"
-                className="bg-[#5c16c5] hover:bg-[#6f25db] text-white text-[14px] font-semibold px-6 py-2.5 rounded-full cursor-pointer transition-all duration-300 select-none"
-              >
-                {t('blog.readMore')}
-              </button>
+
+              {/* Title & Description */}
+              <div className="flex flex-col gap-3">
+                <h2 className="text-white text-[24px] sm:text-[28px] font-bold leading-tight tracking-tight group-hover:text-[#00f2ff] transition-colors duration-300 line-clamp-3">
+                  {featuredBlog.title}
+                </h2>
+                {featuredBlog.description && (
+                  <p className="text-white/70 text-[14px] sm:text-[15px] leading-relaxed font-light line-clamp-3 lg:line-clamp-4">
+                    {featuredBlog.description}
+                  </p>
+                )}
+              </div>
+
+              {/* Footer Row */}
+              <div className="flex items-center justify-between w-full mt-4">
+                <div className="flex items-center gap-2 text-white/50 text-[14px] font-light select-none">
+                  {featuredBlog.authorName && (
+                    <>
+                      <AppIcon icon="lucide:user" className="w-4 h-4" />
+                      <span>{featuredBlog.authorName}</span>
+                    </>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="bg-[#5c16c5] hover:bg-[#6f25db] text-white text-[14px] font-semibold px-6 py-2.5 rounded-full cursor-pointer transition-all duration-300 select-none"
+                >
+                  {t('blog.readMore')}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Section 3: Similar / All Blogs */}
         <div className="w-full max-w-[1295px] flex flex-col gap-6 mt-6">

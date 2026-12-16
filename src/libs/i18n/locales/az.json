@@ -120,9 +120,9 @@
     "card1Title": "Hisslərin önəmlidir.",
     "card1Desc": "Bu platforma düşüncə və emosiyalarını daha yaxşı anlamağa, sağlam yollarla gündəlik stresin öhdəsindən gəlməyə dəstək olmaq üçün hazırlanıb. Özünü rahat hiss etdiyin virtual məkanı seç və psixoloqla seansına başla.",
     "card1Cta": "İndi başla",
-    "card2Title": "Gündəlik rituallar",
+    "card2Title": "Gündəlik vərdişlər",
     "card2Desc": "Kiçik addımlarla psixoloji rifahını gücləndir. Nəfəs məşqləri, qısa meditasiya və gündəlik refleksiya ilə özünü daha balanslı hiss et.",
-    "card2Cta": "Bütün ritualları gör",
+    "card2Cta": "Bütün vərdişləri gör",
     "card3Title": "Gündəlik notlar",
     "card3Desc": "Düşüncələrini yaz və özünü daha yaxşı tanı. Gündəlik hisslərini qeyd edərək emosional vəziyyətini izləyə, öz inkişafını görə bilərsən.",
     "card4Title": "Dəstək və paylaşım icması",
@@ -350,7 +350,9 @@
     "loading": "Xəbər məlumatları yüklənir...",
     "notFoundTitle": "Xəbər tapılmadı",
     "notFoundDesc": "Axtardığınız xəbər silinmiş, ünvanı dəyişdirilmiş və ya mövcud olmaya bilər.",
-    "backToList": "Xəbərlər siyahısına qayıt"
+    "backToList": "Xəbərlər siyahısına qayıt",
+    "comingSoonTitle": "Tezliklə",
+    "comingSoonDesc": "Mərkəzimizdən ən son yeniliklər, tədbirlər və elanları əhatə edən xəbərlər bölməsi tezliklə istifadəyə veriləcək. Yeniliklərdən xəbərdar olmaq üçün bizi izləyin."
   },
   "gallery": {
     "title": "Qalereya",
@@ -370,7 +372,9 @@
     "sortDateDesc": "Tarix: yenidən köhnəyə",
     "sortDateAsc": "Tarix: köhnədən yeniyə",
     "loadMore": "Daha çox göstər",
-    "noPhotosFound": "Bu kateqoriyaya uyğun şəkil tapılmadı."
+    "noPhotosFound": "Bu kateqoriyaya uyğun şəkil tapılmadı.",
+    "comingSoonTitle": "Tezliklə",
+    "comingSoonDesc": "Mərkəzimizdə keçirilən terapiyalar, konsultasiyalar, təlimlər və digər fəaliyyətlərdən görüntüləri əks etdirən qalereya bölməsi tezliklə istifadəyə veriləcək. Yeniliklərdən xəbərdar olmaq üçün bizi izləyin."
   },
   "newsletter": {
     "title": "Elmi yeniliklərdən xəbərdar olun",
@@ -1194,5 +1198,41 @@
       "emailLabel": "E-poçt:",
       "websiteLabel": "Veb-sayt:"
     }
+  },
+  "coupleInvite": {
+    "badge": "Cütlük Seansı",
+    "modalTitle": "Partnyorunuz üçün qoşulma linki hazırdır",
+    "modalSubtitle": "Cütlük seansınız uğurla təsdiqləndi. Partnyorunuzun seansa qoşulması üçün aşağıdakı linki kopyalayıb ona göndərin.",
+    "linkLabel": "Seans qoşulma linki",
+    "copyLink": "Linki kopyala",
+    "copied": "Kopyalandı!",
+    "copiedAnnouncement": "Link kopyalandı",
+    "generating": "Qoşulma linki hazırlanır...",
+    "generatingShort": "Hazırlanır...",
+    "getLink": "Linki əldə et",
+    "retry": "Yenidən cəhd et",
+    "done": "Bağla",
+    "cardLabel": "Partnyor qoşulma linki",
+    "cardPlaceholder": "Partnyorunuzun seansa qoşulması üçün linki əldə edin",
+    "cardReminder": "Bu linki istənilən vaxt \"Seanslarım\" səhifəsindəki seans kartınızdan da kopyalaya bilərsiniz.",
+    "generateFailed": "Qoşulma linkini yaratmaq mümkün olmadı. Zəhmət olmasa yenidən cəhd edin.",
+    "joinPageTitle": "Cütlük Seansına Qoşul",
+    "joinPageSubtitle": "Seansa qoşulmaq üçün adınızı daxil edin və kamera/mikrofon icazəsini təsdiqləyin.",
+    "joinNameLabel": "Adınız",
+    "joinNamePlaceholder": "Məs: Aysel",
+    "joinNameRequired": "Zəhmət olmasa adınızı daxil edin (minimum 2 simvol).",
+    "joinButton": "Seansa Qoşul",
+    "joiningCall": "Qoşulur...",
+    "joinExpiredError": "Bu qoşulma linki etibarsızdır və ya müddəti bitib.",
+    "joinNotReadyError": "Seans hələ aktiv deyil və ya qoşulmaq mümkün olmadı.",
+    "joinGenericError": "Seansa qoşularkən xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.",
+    "callEndedTitle": "Seans başa çatdı",
+    "callEndedSubtitle": "Cütlük seansında iştirak etdiyiniz üçün təşəkkür edirik. Lazım gələrsə yenidən qoşula bilərsiniz.",
+    "rejoinCall": "Yenidən qoşul",
+    "encryptedNote": "Şifrələnmiş və məxfi video seans"
+  },
+  "common": {
+    "share": "Paylaş",
+    "linkCopied": "Link kopyalandı"
   }
 }

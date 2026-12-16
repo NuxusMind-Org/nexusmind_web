@@ -9,6 +9,7 @@ import { useSessionStore } from '@/store/sessionStore';
 import {
   isSessionUpcomingOrActive,
   checkIsJoinable,
+  isCoupleSession,
   sortSessionsChronologically,
   filterSessionsBySearch,
 } from '@/utils/sessionFilters';
@@ -23,6 +24,7 @@ import { Footer } from '@/features/landing/components/Footer';
 import { ExpertCard } from '@/features/experts/components/ExpertCard';
 import { ExpertCardGridSkeleton } from '@/features/experts/components/ExpertCardSkeleton';
 import { SessionListSkeleton } from '../components/SessionListSkeleton';
+import { CoupleInviteLinkBar } from '../components/CoupleInviteLinkBar';
 import { doctorsApi } from '@/api/doctors.api';
 import { paymentsApi } from '@/api/payments.api';
 import type { AppointmentDto, DoctorPriceResponse, SessionType } from '@/api/types';
@@ -405,6 +407,7 @@ export const SessionsPage = () => {
               {upcomingSessions.map((session) => {
                 const isPendingPayment = session.status === 'PENDING_PAYMENT';
                 const isJoinable = checkIsJoinable(session, currentTime);
+                const isCouple = isCoupleSession(session);
                 const fallback = psychologists[0];
                 const docName = session.doctorName || fallback.name;
                 const psych = psychologists.find((p) => p.name.toLowerCase() === docName.toLowerCase()) || fallback;
@@ -414,122 +417,137 @@ export const SessionsPage = () => {
                 return (
                   <div
                     key={session.id}
-                    className={`w-full backdrop-blur-xl rounded-3xl p-5 sm:p-6 lg:p-7 shadow-xl transition-all duration-300 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border ${isJoinable
+                    className={`w-full backdrop-blur-xl rounded-3xl p-5 sm:p-6 lg:p-7 shadow-xl transition-all duration-300 flex flex-col gap-4 border ${isJoinable
                         ? 'bg-gradient-to-r from-emerald-950/30 via-white/10 to-[#16122d]/80 border-emerald-500/40 shadow-[0_0_35px_rgba(16,185,129,0.18)] hover:border-emerald-500/60'
                         : isPendingPayment
                         ? 'bg-amber-950/20 border-amber-500/30 shadow-black/20'
                         : 'bg-white/10 border-white/15 hover:border-[#00f2ff]/40 shadow-black/20'
                       }`}
                   >
-                    {/* Left: Doctor Details */}
-                    <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-                      <div className="relative shrink-0">
-                        <img
-                          src={docImg}
-                          alt={docName}
-                          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-md border-2 ${isJoinable ? 'border-emerald-400/60' : 'border-white/20'
-                            }`}
-                        />
-                        {isJoinable && (
-                          <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-[#16122d]" />
-                          </span>
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 w-full">
+                      {/* Left: Doctor Details */}
+                      <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+                        <div className="relative shrink-0">
+                          <img
+                            src={docImg}
+                            alt={docName}
+                            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-md border-2 ${isJoinable ? 'border-emerald-400/60' : 'border-white/20'
+                              }`}
+                          />
+                          {isJoinable && (
+                            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-[#16122d]" />
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[#00f2ff]/20 text-[#00f2ff] border border-[#00f2ff]/30">
+                              {getModeLabel(session.mode)}
+                            </span>
+                            {isCouple && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-purple-500/20 text-purple-200 border border-purple-400/35 flex items-center gap-1">
+                                <AppIcon icon="lucide:users" size={11} />
+                                {t('coupleInvite.badge', 'Cütlük Seansı')}
+                              </span>
+                            )}
+                            {isPendingPayment && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+                                <AppIcon icon="lucide:clock" size={12} />
+                                {t('webapp.sessions.pendingPayment', 'Ödəniş gözlənilir')}
+                              </span>
+                            )}
+                            {isJoinable && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                {t('webapp.sessions.liveNow', 'Aktivdir')}
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate">
+                            {docName}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-white/60 truncate">
+                            {docSpec}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right: Date, Time & Action Button */}
+                      <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-white/10 shrink-0">
+                        <div className="flex items-center gap-3 text-xs sm:text-sm text-white/80">
+                          <div className="flex items-center gap-2 bg-white/5 px-3.5 py-2 rounded-xl border border-white/10 backdrop-blur-sm">
+                            <AppIcon icon="lucide:calendar" size={15} className="text-[#c084fc]" />
+                            <span className="font-medium">
+                              {formatSessionDate(session.appointmentDate, sessionLang)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 bg-white/5 px-3.5 py-2 rounded-xl border border-white/10 backdrop-blur-sm">
+                            <AppIcon icon="lucide:clock" size={15} className="text-[#00f2ff]" />
+                            <span className="font-medium">
+                              {formatSessionTime(session.appointmentTime, session.appointmentDate)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {isPendingPayment ? (
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              disabled={
+                                cancellingSessionId === session.id || payingSessionId === session.id
+                              }
+                              onClick={() => void handleCompletePendingPayment(session)}
+                              className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {payingSessionId === session.id ? (
+                                <div className="w-4 h-4 border-2 border-amber-200/30 border-t-amber-200 rounded-full animate-spin" />
+                              ) : (
+                                <AppIcon icon="lucide:credit-card" size={16} />
+                              )}
+                              <span>{t('webapp.sessions.completePayment', 'Ödənişi tamamla')}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={
+                                cancellingSessionId === session.id || payingSessionId === session.id
+                              }
+                              onClick={() => void handleCancelPendingSession(session.id)}
+                              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {cancellingSessionId === session.id ? (
+                                <div className="w-4 h-4 border-2 border-rose-200/30 border-t-rose-200 rounded-full animate-spin" />
+                              ) : (
+                                <AppIcon icon="lucide:x" size={15} />
+                              )}
+                              <span>{t('webapp.sessions.cancelPending', 'Ləğv et')}</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => navigate(PATHS.SESSION_VERIFY_FACE.replace(':id', String(session.id)))}
+                            className={`px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-md whitespace-nowrap ${isJoinable
+                                ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold shadow-[0_0_24px_rgba(16,185,129,0.45)] hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]'
+                                : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
+                              }`}
+                          >
+                            <AppIcon icon="lucide:video" size={16} />
+                            <span>{isJoinable ? t('webapp.sessions.joinCall', 'Qoşul') : t('webapp.sessions.details', 'Ətraflı')}</span>
+                          </button>
                         )}
                       </div>
-
-                      <div className="flex flex-col min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[#00f2ff]/20 text-[#00f2ff] border border-[#00f2ff]/30">
-                            {getModeLabel(session.mode)}
-                          </span>
-                          {isPendingPayment && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
-                              <AppIcon icon="lucide:clock" size={12} />
-                              {t('webapp.sessions.pendingPayment', 'Ödəniş gözlənilir')}
-                            </span>
-                          )}
-                          {isJoinable && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                              {t('webapp.sessions.liveNow', 'Aktivdir')}
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate">
-                          {docName}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-white/60 truncate">
-                          {docSpec}
-                        </p>
-                      </div>
                     </div>
 
-                    {/* Right: Date, Time & Action Button */}
-                    <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-white/10 shrink-0">
-                      <div className="flex items-center gap-3 text-xs sm:text-sm text-white/80">
-                        <div className="flex items-center gap-2 bg-white/5 px-3.5 py-2 rounded-xl border border-white/10 backdrop-blur-sm">
-                          <AppIcon icon="lucide:calendar" size={15} className="text-[#c084fc]" />
-                          <span className="font-medium">
-                            {formatSessionDate(session.appointmentDate, sessionLang)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 bg-white/5 px-3.5 py-2 rounded-xl border border-white/10 backdrop-blur-sm">
-                          <AppIcon icon="lucide:clock" size={15} className="text-[#00f2ff]" />
-                          <span className="font-medium">
-                            {formatSessionTime(session.appointmentTime, session.appointmentDate)}
-                          </span>
-                        </div>
-                      </div>
-
-                      {isPendingPayment ? (
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            disabled={
-                              cancellingSessionId === session.id || payingSessionId === session.id
-                            }
-                            onClick={() => void handleCompletePendingPayment(session)}
-                            className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {payingSessionId === session.id ? (
-                              <div className="w-4 h-4 border-2 border-amber-200/30 border-t-amber-200 rounded-full animate-spin" />
-                            ) : (
-                              <AppIcon icon="lucide:credit-card" size={16} />
-                            )}
-                            <span>{t('webapp.sessions.completePayment', 'Ödənişi tamamla')}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={
-                              cancellingSessionId === session.id || payingSessionId === session.id
-                            }
-                            onClick={() => void handleCancelPendingSession(session.id)}
-                            className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {cancellingSessionId === session.id ? (
-                              <div className="w-4 h-4 border-2 border-rose-200/30 border-t-rose-200 rounded-full animate-spin" />
-                            ) : (
-                              <AppIcon icon="lucide:x" size={15} />
-                            )}
-                            <span>{t('webapp.sessions.cancelPending', 'Ləğv et')}</span>
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => navigate(PATHS.SESSION_VERIFY_FACE.replace(':id', String(session.id)))}
-                          className={`px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-md whitespace-nowrap ${isJoinable
-                              ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold shadow-[0_0_24px_rgba(16,185,129,0.45)] hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]'
-                              : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
-                            }`}
-                        >
-                          <AppIcon icon="lucide:video" size={16} />
-                          <span>{isJoinable ? t('webapp.sessions.joinCall', 'Qoşul') : t('webapp.sessions.details', 'Ətraflı')}</span>
-                        </button>
-                      )}
-                    </div>
+                    {isCouple && !isPendingPayment && typeof session.id === 'number' && (
+                      <CoupleInviteLinkBar
+                        appointmentId={session.id}
+                        patientId={currentUser?.id}
+                      />
+                    )}
                   </div>
                 );
               })}

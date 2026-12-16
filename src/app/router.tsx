@@ -98,6 +98,11 @@ const SessionFaceVerificationPage = lazy(() =>
     default: m.SessionFaceVerificationPage,
   }))
 );
+const CoupleInviteJoinPage = lazy(() =>
+  import('@/features/sessions/pages/CoupleInviteJoinPage').then((m) => ({
+    default: m.CoupleInviteJoinPage,
+  }))
+);
 const ProfilePage = lazy(() =>
   import('@/features/profile/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
@@ -208,6 +213,14 @@ const router = createBrowserRouter([
       {
         path: PATHS.PAYMENT_RESULT,
         element: <PaymentResultPage />,
+      },
+      {
+        path: PATHS.SESSION_INVITE_JOIN,
+        element: <CoupleInviteJoinPage />,
+      },
+      {
+        path: PATHS.SESSION_INVITE_JOIN_SHORT,
+        element: <CoupleInviteJoinPage />,
       },
 
       // Auth Routes

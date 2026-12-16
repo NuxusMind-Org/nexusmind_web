@@ -5,8 +5,9 @@ import { Footer } from '../components/Footer';
 import { GradientBackground, AppIcon, SEO, SmartImage } from '@/components';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { PATHS } from '@/routes/paths';
-import aboutHeroImg960 from '@/assets/nexusmind_about_us_img_960w.webp';
-import aboutHeroImg1600 from '@/assets/nexusmind_about_us_img_1600w.webp';
+import aboutHeroImg640 from '@/assets/nexusmind_about_us_img_new_640w.webp';
+import aboutHeroImg960 from '@/assets/nexusmind_about_us_img_new_960w.webp';
+import aboutHeroImg1600 from '@/assets/nexusmind_about_us_img_new_1600w.webp';
 
 interface TitleDescItem {
   title: string;
@@ -255,10 +256,10 @@ export const AboutPage = () => {
             <div className="relative w-full aspect-[16/9] max-h-[580px] rounded-2xl overflow-hidden shadow-2xl bg-white/5">
               <SmartImage
                 src={aboutHeroImg1600}
-                srcSet={`${aboutHeroImg960} 960w, ${aboutHeroImg1600} 1600w`}
-                sizes="(max-width: 768px) 100vw, 1160px"
+                srcSet={`${aboutHeroImg640} 640w, ${aboutHeroImg960} 960w, ${aboutHeroImg1600} 1600w`}
+                sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1280px) calc(100vw - 96px), 1160px"
                 width={1600}
-                height={893}
+                height={900}
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
