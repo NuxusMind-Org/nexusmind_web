@@ -18,8 +18,14 @@ export const RouteLoadingGate = ({ children }: RouteLoadingGateProps) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
 
-  // Live video call rooms manage their own WebRTC connection UI directly
-  const bypassGate = pathname.endsWith('/call');
+  const isSSR = typeof window === 'undefined';
+  const isSSRDocument =
+    typeof document !== 'undefined' &&
+    Boolean(document.getElementById('root')?.hasAttribute('data-ssr'));
+
+  // Bypass the blocking skeleton overlay during SSR, on SSR-rendered documents
+  // (where content is already painted in HTML), and in live WebRTC call rooms.
+  const bypassGate = isSSR || isSSRDocument || pathname.endsWith('/call');
   const assetsReady = usePageAssetsReady(contentRef, pathname);
   const isReady = bypassGate || assetsReady;
 

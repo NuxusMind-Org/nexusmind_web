@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SEO } from '@/components';
 import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { ComingSoonCard } from '../components/ComingSoonCard';
@@ -16,12 +17,12 @@ import { useNewsList } from '../hooks/useContentQueries';
 import {
   mapXeberToNewsItem,
   parseTimestamp,
-  resolveContentLang,
 } from '@/utils/contentMappers';
+import { useActiveLocale } from '@/hooks/useLocale';
 
 export const NewsPage = () => {
-  const { t, i18n } = useTranslation();
-  const lang = resolveContentLang(i18n.resolvedLanguage || i18n.language);
+  const { t } = useTranslation();
+  const lang = useActiveLocale();
 
   const [activeCategory, setActiveCategory] = useState<NewsCategoryFilter>('all');
   const [activeSort, setActiveSort] = useState<NewsSortOption>('popularity');
@@ -94,6 +95,14 @@ export const NewsPage = () => {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white bg-landing-gradient">
+      <SEO
+        metaTitle={t('seo.news.title', 'Xəbərlər və yeniliklər | NexusMind')}
+        metaDescription={t(
+          'seo.news.description',
+          'NexusMind platformasının ən son xəbərləri, elanları, tədbirləri və psixoloji sağlamlıq sahəsində yenilikləri izləyin.'
+        )}
+        canonicalPath={`/${lang}/news`}
+      />
       <LandingNavbar activePage="news" />
 
       {/* Page Content */}

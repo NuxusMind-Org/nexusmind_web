@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useActiveLocale } from '@/hooks/useLocale';
 import { LandingNavbar } from '../components/LandingNavbar';
 import {
   HeroSection,
@@ -16,7 +18,7 @@ import { UserHeroSection } from '../components/authenticated';
 import { Footer } from '../components/Footer';
 import { PartnersTicker } from '../components/PartnersTicker';
 import { useActiveSection } from '../hooks/useActiveSection';
-import { GradientBackground } from '@/components';
+import { GradientBackground, SEO } from '@/components';
 import { WaveDivider } from '@/components/WaveDivider';
 import { useAuthStore } from '@/store/authStore';
 import { CoupleInviteModal } from '@/features/sessions/components/CoupleInviteModal';
@@ -32,6 +34,8 @@ const scrollToSection = (id: string) => {
 };
 
 export const LandingPage = () => {
+  const { t } = useTranslation();
+  const lang = useActiveLocale();
   const activeSection = useActiveSection();
   const { isAuthenticated } = useAuthStore();
   const { hash } = useLocation();
@@ -54,6 +58,27 @@ export const LandingPage = () => {
 
   return (
     <div className="w-full min-h-screen flex flex-col relative font-sans bg-white text-slate-900">
+      <SEO
+        metaTitle={t('seo.home.title', 'Onlayn psixoloq və psixoloji dəstək | NexusMind')}
+        metaDescription={t(
+          'seo.home.description',
+          'Təsdiqlənmiş psixoloqlarla məxfi onlayn və VR konsultasiya seansları. NexusMind ilə istənilən yerdən peşəkar psixoloji dəstək alın.'
+        )}
+        canonicalPath={`/${lang}`}
+        schemaMarkup={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'NexusMind',
+          url: `https://www.nexusmind.az/${lang}`,
+          logo: 'https://www.nexusmind.az/og-default.jpg',
+          email: 'info@nexusmind.az',
+          telephone: '+994503956772',
+          sameAs: [
+            'https://www.instagram.com/nexusmind.az/',
+            'https://www.youtube.com/@NexusMind_Platform',
+          ],
+        }}
+      />
       <LandingNavbar
         activePage="landing"
         activeSection={activeSection}

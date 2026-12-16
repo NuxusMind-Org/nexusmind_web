@@ -14,7 +14,7 @@ const SAFE_DEFAULT = `# NexusMind
 
 Bu sayt AI modellərinə saytın məzmununu (bloqlar, xəbərlər) icazə əsasında xülasə etmək üçün açıqdır.
 
-Sitemap: https://nexusmind.com/sitemap.xml
+Sitemap: https://www.nexusmind.az/sitemap.xml
 `;
 
 const NON_PROD_LLMS = `# NexusMind (Non-Production)

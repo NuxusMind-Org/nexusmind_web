@@ -9,6 +9,7 @@ import type { SimilarBlogCard } from '@/features/landing/constants/blog';
 import type { GalleryItem } from '@/features/landing/constants/gallery';
 import { getLocalizedTitle } from './multilingual';
 import { resolveMediaUrl, resolveMediaUrls } from './mediaUrl';
+import { buildBlogSlug, buildNewsSlug } from './slug';
 
 // Fallback images
 import newsConference from '@/assets/news/news_conference.webp';
@@ -99,8 +100,12 @@ export function mapXeberToNewsItem(
 
   const images = resolveMediaUrls(dto.imageUrl);
 
+  const resolvedId = dto.id ?? 0;
+  const resolvedTitle = getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind');
+
   return {
-    id: dto.id ?? 0,
+    id: resolvedId,
+    slug: buildNewsSlug({ id: resolvedId, slug: dto.slug, title: resolvedTitle }),
     image: images[0] || newsConference,
     images,
     category,
@@ -108,7 +113,7 @@ export function mapXeberToNewsItem(
     date: formatLocalizedDate(dto.createdAt, lang),
     rawDate: dto.createdAt,
     readTimeMinutes: dto.readTimeMinutes,
-    title: getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind'),
+    title: resolvedTitle,
     description: getLocalizedTitle(dto.shortDescription || dto.introText, lang, ''),
     views: dto.viewCount ?? 0,
     isFeatured: false,
@@ -123,12 +128,16 @@ export function mapBlogToSimilarBlogCard(
 ): SimilarBlogCard {
   const images = resolveMediaUrls(dto.imageUrl);
 
+  const resolvedId = dto.id ?? 0;
+  const resolvedTitle = getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind');
+
   return {
-    id: dto.id ?? 0,
+    id: resolvedId,
+    slug: buildBlogSlug({ id: resolvedId, slug: dto.slug, title: resolvedTitle }),
     badge: dto.category || 'Psixologiya',
     image: images[0] || newsBrainArt,
     images,
-    title: getLocalizedTitle(dto.title || dto.titleDto, lang, 'NexusMind'),
+    title: resolvedTitle,
     description: getLocalizedTitle(dto.shortDescription || dto.introText, lang, ''),
     date: formatLocalizedDate(dto.createdAt, lang),
     rawDate: dto.createdAt,

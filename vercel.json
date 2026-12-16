@@ -1,4 +1,10 @@
 {
+  "trailingSlash": false,
+  "functions": {
+    "api/ssr.ts": {
+      "includeFiles": "api/_ssr/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/robots.txt",
@@ -9,8 +15,88 @@
       "destination": "/api/llms"
     },
     {
+      "source": "/az",
+      "destination": "/api/ssr?__ssr_path=/az"
+    },
+    {
+      "source": "/az/:path*",
+      "destination": "/api/ssr?__ssr_path=/az/:path*"
+    },
+    {
+      "source": "/en",
+      "destination": "/api/ssr?__ssr_path=/en"
+    },
+    {
+      "source": "/en/:path*",
+      "destination": "/api/ssr?__ssr_path=/en/:path*"
+    },
+    {
+      "source": "/ru",
+      "destination": "/api/ssr?__ssr_path=/ru"
+    },
+    {
+      "source": "/ru/:path*",
+      "destination": "/api/ssr?__ssr_path=/ru/:path*"
+    },
+    {
+      "source": "/",
+      "destination": "/api/ssr?__ssr_path=/"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/ssr?__ssr_path=/about"
+    },
+    {
+      "source": "/faq",
+      "destination": "/api/ssr?__ssr_path=/faq"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/ssr?__ssr_path=/terms"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/api/ssr?__ssr_path=/privacy-policy"
+    },
+    {
+      "source": "/experts",
+      "destination": "/api/ssr?__ssr_path=/experts"
+    },
+    {
+      "source": "/experts/:slug",
+      "destination": "/api/ssr?__ssr_path=/experts/:slug"
+    },
+    {
+      "source": "/psychologist/:id",
+      "destination": "/api/ssr?__ssr_path=/psychologist/:id"
+    },
+    {
+      "source": "/blog",
+      "destination": "/api/ssr?__ssr_path=/blog"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/ssr?__ssr_path=/blog/:slug"
+    },
+    {
+      "source": "/news",
+      "destination": "/api/ssr?__ssr_path=/news"
+    },
+    {
+      "source": "/news/:slug",
+      "destination": "/api/ssr?__ssr_path=/news/:slug"
+    },
+    {
+      "source": "/gallery",
+      "destination": "/api/ssr?__ssr_path=/gallery"
+    },
+    {
+      "source": "/trainings",
+      "destination": "/api/ssr?__ssr_path=/trainings"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }

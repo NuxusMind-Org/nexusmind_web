@@ -5,6 +5,7 @@ import newsAnnouncement from '@/assets/news/news_announcement.webp';
 
 export interface SimilarBlogCard {
   id: number;
+  slug?: string;
   badge: string;
   image: string;
   images?: string[];

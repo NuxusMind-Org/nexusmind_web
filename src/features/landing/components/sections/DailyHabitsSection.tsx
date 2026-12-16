@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import meditationBg1024 from '@/assets/bg/meditation_bg_img_1024w.webp';
 import meditationBg1920 from '@/assets/bg/meditation_bg_img_1920w.webp';
 import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import { ScrollReveal } from '../ScrollReveal';
 import { WaveDivider } from '@/components/WaveDivider';
 import { SmartImage } from '@/components';
 
 export const DailyHabitsSection = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const toLocale = useLocalePath();
 
   return (
     <section
@@ -53,13 +54,12 @@ export const DailyHabitsSection = () => {
             )}
           </p>
 
-          <button
-            type="button"
-            onClick={() => navigate(PATHS.TRAININGS)}
+          <Link
+            to={toLocale(PATHS.TRAININGS)}
             className="inline-flex items-center justify-center bg-black hover:bg-neutral-900 active:scale-95 text-white font-medium text-[16px] sm:text-[18px] px-8 sm:px-10 py-3 sm:py-3.5 rounded-full border border-white/20 hover:border-white/50 shadow-[0_6px_25px_rgba(0,0,0,0.6)] transition-all duration-300 cursor-pointer select-none"
           >
             <span className="ponnala-nudge">{t('features.card2Cta', 'Bütün vərdişləri gör')}</span>
-          </button>
+          </Link>
         </div>
       </ScrollReveal>
     </section>

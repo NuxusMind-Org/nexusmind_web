@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { isWebGLAvailable } from '@/utils/webgl';
+import { WebGLErrorBoundary } from '@/components/common/WebGLErrorBoundary';
 
 /* ─────────────────────────────────────────────────────────────
    GradientBackground — WebGL animated gradient
@@ -105,31 +107,61 @@ export interface GradientBackgroundProps {
   className?: string;
 }
 
-export const GradientBackground = ({
+const StaticGradientFallback = ({ className = '' }: { className?: string }) => (
+  <div
+    aria-hidden="true"
+    className={`absolute inset-0 w-full h-full pointer-events-none ${className}`}
+    style={{ background: FALLBACK_GRADIENT }}
+  />
+);
+
+const GradientBackgroundCanvas = ({
   speed = 0.5,
   resolution = 0.5,
   className = '',
 }: GradientBackgroundProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [useWebGL, setUseWebGL] = useState(false);
 
   useEffect(() => {
+    if (isWebGLAvailable()) {
+      setUseWebGL(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!useWebGL) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = canvas.getContext('webgl', {
+        antialias: false,
+        depth: false,
+        stencil: false,
+        alpha: false,
+        powerPreference: 'low-power',
+      });
+    } catch {
+      setUseWebGL(false);
+      return;
+    }
 
-    const gl = canvas.getContext('webgl', {
-      antialias: false,
-      depth: false,
-      stencil: false,
-      alpha: false,
-      powerPreference: 'low-power',
-    });
+    if (!gl || gl.isContextLost()) {
+      setUseWebGL(false);
+      return;
+    }
 
-    if (!gl || gl.isContextLost()) return;
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const prog = buildProgram(gl);
-    if (!prog) return;
+    if (!prog) {
+      setUseWebGL(false);
+      return;
+    }
 
     gl.useProgram(prog);
 
@@ -145,6 +177,7 @@ export const GradientBackground = ({
     const uTime = gl.getUniformLocation(prog, 'uTime');
 
     const resize = () => {
+      if (!gl || gl.isContextLost()) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const scale = resolution * dpr;
       const w = Math.round(canvas.clientWidth * scale);
@@ -163,7 +196,7 @@ export const GradientBackground = ({
     let isPaused = false;
 
     const draw = (now: number) => {
-      if (gl.isContextLost()) return;
+      if (!gl || gl.isContextLost()) return;
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       elapsed += dt * speed;
@@ -190,35 +223,47 @@ export const GradientBackground = ({
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        isPaused = true;
-        cancelAnimationFrame(rafId);
-      } else if (isPaused) {
-        isPaused = false;
-        last = performance.now();
-        rafId = requestAnimationFrame(draw);
-      }
-    }, { threshold: 0 });
-    io.observe(canvas);
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) {
+            isPaused = true;
+            cancelAnimationFrame(rafId);
+          } else if (isPaused) {
+            isPaused = false;
+            last = performance.now();
+            rafId = requestAnimationFrame(draw);
+          }
+        },
+        { threshold: 0 }
+      );
+      io.observe(canvas);
+    }
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+    }
 
     rafId = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', handleVisibility);
-      io.disconnect();
-      ro.disconnect();
-      // Do NOT call loseContext() here — React StrictMode double-invokes
-      // effects in dev, and loseContext() leaves the context in a broken
-      // state for the second mount. The browser GCs the context naturally.
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(prog);
+      io?.disconnect();
+      ro?.disconnect();
+      if (gl && !gl.isContextLost()) {
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+      }
     };
-  }, [speed, resolution]);
+  }, [useWebGL, speed, resolution]);
+
+  if (!useWebGL) {
+    return <StaticGradientFallback className={className} />;
+  }
 
   return (
     <canvas
@@ -229,3 +274,12 @@ export const GradientBackground = ({
     />
   );
 };
+
+export const GradientBackground = (props: GradientBackgroundProps) => (
+  <WebGLErrorBoundary
+    name="GradientBackground"
+    fallback={<StaticGradientFallback className={props.className} />}
+  >
+    <GradientBackgroundCanvas {...props} />
+  </WebGLErrorBoundary>
+);

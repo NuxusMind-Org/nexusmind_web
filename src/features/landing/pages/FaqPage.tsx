@@ -4,6 +4,7 @@ import { LandingNavbar } from '../components/LandingNavbar';
 import { Footer } from '../components/Footer';
 import { GradientBackground, AppIcon, SEO } from '@/components';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { useActiveLocale } from '@/hooks/useLocale';
 
 interface FaqItem {
   id: number;
@@ -13,6 +14,7 @@ interface FaqItem {
 
 export const FaqPage = () => {
   const { t } = useTranslation();
+  const lang = useActiveLocale();
   // Store expanded item IDs (default first item open)
   const [openItems, setOpenItems] = useState<number[]>([1]);
 
@@ -61,11 +63,24 @@ export const FaqPage = () => {
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white relative overflow-x-hidden">
       <SEO
-        metaTitle={t('faqPage.title', 'Tez-tez Verilən Suallar') + ' | NexusMind'}
+        metaTitle={t('seo.faq.title', 'Tez-tez verilən suallar | NexusMind')}
         metaDescription={t(
-          'faqPage.subtitle',
-          'NexusMind platforması, xidmətlərimiz və təhlükəsizlik haqqında ən çox maraqlanılan sualların cavabları.'
+          'seo.faq.description',
+          'NexusMind onlayn psixologiya platformasında qeydiyyat, seans rezervasiyası, ödəniş, ləğv qaydaları və məlumat məxfiliyi barədə cavablar.'
         )}
+        canonicalPath={`/${lang}/faq`}
+        schemaMarkup={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqList.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
+        }}
       />
 
       {/* ─────────────────────────────────────────────────────────────

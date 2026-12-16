@@ -1,10 +1,11 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { Footer } from '../components/Footer';
 import { GradientBackground, AppIcon, SEO, SmartImage } from '@/components';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { PATHS } from '@/routes/paths';
+import { useActiveLocale, useLocalePath } from '@/hooks/useLocale';
 import aboutHeroImg640 from '@/assets/nexusmind_about_us_img_new_640w.webp';
 import aboutHeroImg960 from '@/assets/nexusmind_about_us_img_new_960w.webp';
 import aboutHeroImg1600 from '@/assets/nexusmind_about_us_img_new_1600w.webp';
@@ -200,7 +201,8 @@ function isAchievementArray(val: unknown): val is AchievementItem[] {
 
 export const AboutPage = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const lang = useActiveLocale();
+  const toLocale = useLocalePath();
 
   const rawWhoWeAreItems = t('aboutPage.whoWeAre.items', { returnObjects: true });
   const whoWeAreItems = isTitleDescArray(rawWhoWeAreItems)
@@ -229,11 +231,12 @@ export const AboutPage = () => {
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white relative overflow-x-hidden">
       <SEO
-        metaTitle={`${t('aboutPage.badge', 'HAQQIMIZDA')} | NexusMind`}
+        metaTitle={t('seo.about.title', 'Haqqımızda | NexusMind')}
         metaDescription={t(
-          'aboutPage.intro',
-          '“NexusMind” MMC zaman və məkan məhdudiyyətlərini aradan qaldıran, dünyanın istənilən nöqtəsindən və istənilən şəraitdə peşəkar psixoloji dəstəyə çıxışı təmin edən müasir onlayn psixologiya platformasıdır.'
+          'seo.about.description',
+          'NexusMind MMC və Bakı Psixologiya Mərkəzi tərəfdaşlığı ilə məkan məhdudiyyəti olmadan məxfi onlayn və VR psixoloji xidmətlər ekosistemi.'
         )}
+        canonicalPath={`/${lang}/about`}
       />
 
       {/* Unified Fixed Moving WebGL Gradient Background */}
@@ -601,9 +604,8 @@ export const AboutPage = () => {
 
               {/* Dual CTA Buttons */}
               <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => navigate(PATHS.REGISTER)}
+                <Link
+                  to={PATHS.REGISTER}
                   className="group relative w-full sm:w-auto sm:min-w-[220px] h-[54px] sm:h-[58px] bg-[#4A148F] text-white text-center px-8 sm:px-12 rounded-[100px] text-[17px] sm:text-[19px] font-semibold flex items-center justify-center transition-transform duration-300 ease-out active:scale-[0.95] cursor-pointer shadow-[0_4px_25px_rgba(74,20,143,0.5)]"
                 >
                   {/* Animated Conic Border */}
@@ -628,11 +630,10 @@ export const AboutPage = () => {
                   <span className="relative z-10 ponnala-nudge">
                     {t('aboutPage.ctaStart', 'İndi başla')}
                   </span>
-                </button>
+                </Link>
 
-                <button
-                  type="button"
-                  onClick={() => navigate(PATHS.EXPERTS)}
+                <Link
+                  to={toLocale(PATHS.EXPERTS)}
                   className="group w-full sm:w-auto sm:min-w-[220px] h-[54px] sm:h-[58px] px-8 sm:px-10 rounded-[100px] border border-white/30 hover:border-[#00F2FF]/80 bg-white/5 hover:bg-white/10 text-white text-[17px] sm:text-[19px] font-semibold inline-flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-[0.96] cursor-pointer"
                 >
                   <span>{t('aboutPage.ctaServices', 'Xidmətlərə keçid')}</span>
@@ -641,7 +642,7 @@ export const AboutPage = () => {
                     size={19}
                     className="text-[#00F2FF] transition-transform duration-300 group-hover:translate-x-1"
                   />
-                </button>
+                </Link>
               </div>
             </section>
           </ScrollReveal>

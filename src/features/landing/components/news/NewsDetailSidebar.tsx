@@ -1,9 +1,10 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import supportIcon from '@/assets/svg/supportIcon.svg';
 
 export const NewsDetailSidebar = () => {
-  const navigate = useNavigate();
+  const toLocale = useLocalePath();
   const topics = [
     'Meditasiya',
     'Təşviş',
@@ -32,12 +33,12 @@ export const NewsDetailSidebar = () => {
         </p>
 
         <div className="w-full z-10">
-          <button
-            onClick={() => navigate(`${PATHS.HOME}#experts`)}
-            className="w-full py-3.5 rounded-[16px] text-white text-[14px] sm:text-[15px] font-semibold bg-[#581c87] hover:bg-[#6b21a8] hover:shadow-[0_0_15px_rgba(107,33,168,0.4)] border-0 cursor-pointer transition-all duration-300 select-none outline-none text-center"
+          <Link
+            to={toLocale(PATHS.EXPERTS)}
+            className="block w-full py-3.5 rounded-[16px] text-white text-[14px] sm:text-[15px] font-semibold bg-[#581c87] hover:bg-[#6b21a8] hover:shadow-[0_0_15px_rgba(107,33,168,0.4)] border-0 cursor-pointer transition-all duration-300 select-none outline-none text-center"
           >
             Məsləhət Alın
-          </button>
+          </Link>
         </div>
       </div>
 

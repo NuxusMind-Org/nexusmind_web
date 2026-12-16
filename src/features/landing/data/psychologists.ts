@@ -17,6 +17,11 @@ export const psychologists: Psychologist[] = [
     description: "İnsanların emosional balansını bərpa etməyə və gündəlik stresslə mübarizə aparmağa kömək edən təcrübəli psixoloqdur. O, fərdi konsultasiya, stress idarəetməsi və mindfulness terapiyası sahəsində fəaliyyət göstərir.",
     languages: ["English", "French", "Turkish"],
     tags: ["Psixoloq", "Travma mütəxəssisi", "Həyat bələdçisi", "Stress idarəetməsi", "Klinik psixologiya", "Ailə terapiyası"],
+    therapyMethods: [
+      "Koqnitiv Davranış Terapiyası (CBT)",
+      "Gestalt Terapiya Metodları",
+      "Mindfulness-Based Stress Reduction"
+    ],
     education: [
       { uni: "Bakı Dövlət Universiteti", degree: "Klinik Psixologiya, Bakalavr" },
       { uni: "Xarici Magistratura Proqramı", degree: "Psixoloji Məsləhət, Magistratura" }
@@ -39,6 +44,11 @@ export const psychologists: Psychologist[] = [
     description: "Təşviş pozuntuları, depressiya və panik atakların idarə olunmasında ixtisaslaşıb. Gənclər və böyüklərlə fərdi inkişaf yönümlü sessiyalar keçirir. Sağlam düşüncə tərzinin formalaşmasına kömək edir.",
     languages: ["Azerbaijani", "English", "Russian"],
     tags: ["KDT mütəxəssisi", "Gənclər üzrə psixoloq", "Təşviş terapiyası", "Depressiya idarəetməsi"],
+    therapyMethods: [
+      "Koqnitiv Davranış Terapiyası (CBT)",
+      "Travma yönümlü terapiya",
+      "Təşviş və panik atakların idarə olunması"
+    ],
     education: [
       { uni: "ADA Universiteti", degree: "Psixologiya, Bakalavr" },
       { uni: "London University", degree: "Applied Psychology, Master" }
@@ -61,6 +71,11 @@ export const psychologists: Psychologist[] = [
     description: "Uşaq inkişafı, yeniyetməlik problemləri və valideyn-övlad münasibətləri üzrə geniş təcrübəyə malikdir. Oyun terapiyası və ailə daxili konfliktlərin həllində peşəkar dəstək göstərir.",
     languages: ["Azerbaijani", "Russian"],
     tags: ["Uşaq psixoloqu", "Yeniyetmə psixoloqu", "Valideynlik məsləhətçisi", "Oyun terapiyası", "Ailə psixoloqu"],
+    therapyMethods: [
+      "Oyun terapiyası",
+      "Ailə sistem terapiyası",
+      "Yeniyetmə konsultasiyası"
+    ],
     education: [
       { uni: "Xəzər Universiteti", degree: "Psixologiya, Bakalavr" },
       { uni: "Moskva Dövlət Universiteti", degree: "Uşaq Psixologiyası, Magistratura" }
@@ -83,6 +98,11 @@ export const psychologists: Psychologist[] = [
     description: "Klinik depressiya, asılılıq problemləri və travma sonrası stres pozuntusu (PTSD) üzrə ekspert. Həm şəxsi konsultasiyalar, həm də qrup terapiyalarında uğurlu nəticələr əldə edir.",
     languages: ["Azerbaijani", "English"],
     tags: ["Asılılıq terapiyası", "PTSD mütəxəssisi", "Qrup terapiyası", "Klinik psixologiya", "Reabilitasiya"],
+    therapyMethods: [
+      "EMDR terapiyası",
+      "Koqnitiv davranış terapiyası",
+      "Qrup psixoterapiyası"
+    ],
     education: [
       { uni: "Tibb Universiteti", degree: "Klinik Psixologiya, Bakalavr" },
       { uni: "Avropa Psixologiya İnstitutu", degree: "Klinik Terapiya, Magistratura" }

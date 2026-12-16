@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AppIcon, Skeleton, SkeletonGroup, SmartImage } from '@/components';
+import { useQuery } from '@tanstack/react-query';
+import { AppIcon, SEO, Skeleton, SkeletonGroup, SmartImage } from '@/components';
 import defaultAvatar from '@/assets/avatar1.webp';
 import vrConsultation from '@/assets/vr_consultation.webp';
 import { Footer } from '../components/Footer';
@@ -11,9 +12,11 @@ import { PATHS } from '@/routes/paths';
 import { doctorsApi } from '@/api/doctors.api';
 import { getUserId } from '@/api/tokenManager';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
-import { normalizeLang } from '@/utils/multilingual';
 import { resolveSessionLang } from '@/utils/sessionDate';
 import { formatNearestSlotSummary } from '@/utils/slotAvailability';
+import { buildExpertPath, parseIdFromSlug } from '@/utils/slug';
+import { useActiveLocale } from '@/hooks/useLocale';
+import { stripLocalePrefix } from '@/utils/localePath';
 import type { Psychologist } from '../types/psychologist.types';
 import { CalendarWidget } from '@/features/experts/components/CalendarWidget';
 import { PsychologistSkeleton } from '@/features/experts/components/PsychologistSkeleton';
@@ -26,11 +29,13 @@ import type { DoctorPriceResponse, SessionType } from '@/api/types';
 
 export const PsychologistPage = () => {
   const { t, i18n } = useTranslation();
-  const { id } = useParams<{ id: string }>();
+  const { slug: slugParam, id: idParam } = useParams<{ slug?: string; id?: string }>();
+  const rawParam = slugParam || idParam;
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
   const { data: currentUser } = useCurrentUser();
+  const currentLang = useActiveLocale();
 
   const rawUserId = currentUser?.id ?? getUserId();
   const currentUserId =
@@ -42,15 +47,7 @@ export const PsychologistPage = () => {
     currentUser?.email ||
     t('payment.patient', 'Pasient');
 
-  const psychologistId = id ? parseInt(id, 10) : 1;
-  const [psych, setPsych] = useState<Psychologist | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  // Doctor dynamic prices based on age & ID
-  const [doctorPricesState, setDoctorPricesState] = useState<{
-    doctorId: number;
-    prices: DoctorPriceResponse[];
-  }>({ doctorId: psychologistId, prices: [] });
+  const psychologistId = parseIdFromSlug(rawParam) ?? 1;
 
   const [showCalendar, setShowCalendar] = useState<boolean>(() => {
     return Boolean((location.state as { autoOpenBooking?: boolean } | null)?.autoOpenBooking);
@@ -60,79 +57,79 @@ export const PsychologistPage = () => {
     setShowCalendar(Boolean((location.state as { autoOpenBooking?: boolean } | null)?.autoOpenBooking));
   }, [location.state, psychologistId]);
 
-  // Fetch Doctor profile
-  useEffect(() => {
-    let isMounted = true;
-    setIsLoading(true);
-
-    const fetchDoctor = async () => {
+  // Fetch Doctor profile via React Query (hydrates seamlessly from SSR prefetch)
+  const { data: doctorDto, isLoading } = useQuery({
+    queryKey: ['doctor', 'detail', psychologistId],
+    queryFn: async () => {
       try {
-        const doc = await doctorsApi.getById(psychologistId);
-        if (isMounted) {
-          if (doc) {
-            const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
-            setPsych(mapDoctorToPsychologist(doc, currentLang));
-          } else {
-            const fallback = psychologists.find(p => p.id === psychologistId) || psychologists[0];
-            setPsych(fallback);
-          }
-        }
+        return await doctorsApi.getById(psychologistId);
       } catch {
-        if (isMounted) {
-          const fallback = psychologists.find(p => p.id === psychologistId) || psychologists[0];
-          setPsych(fallback);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        return null;
       }
-    };
+    },
+    enabled: Number.isFinite(psychologistId) && psychologistId > 0,
+  });
 
-    fetchDoctor();
+  const psych: Psychologist | null = useMemo(() => {
+    if (doctorDto) {
+      return mapDoctorToPsychologist(doctorDto, currentLang);
+    }
+    if (!isLoading) {
+      return psychologists.find((p) => p.id === psychologistId) || psychologists[0];
+    }
+    return null;
+  }, [doctorDto, currentLang, isLoading, psychologistId]);
 
-    return () => {
-      isMounted = false;
+  const canonicalExpertPath = psych ? buildExpertPath(psych, currentLang) : undefined;
+
+  const expertAlternates = useMemo(() => {
+    if (!psych) return undefined;
+    if (doctorDto) {
+      return {
+        az: buildExpertPath(mapDoctorToPsychologist(doctorDto, 'az'), 'az'),
+        en: buildExpertPath(mapDoctorToPsychologist(doctorDto, 'en'), 'en'),
+        ru: buildExpertPath(mapDoctorToPsychologist(doctorDto, 'ru'), 'ru'),
+      };
+    }
+    return {
+      az: buildExpertPath(psych, 'az'),
+      en: buildExpertPath(psych, 'en'),
+      ru: buildExpertPath(psych, 'ru'),
     };
-  }, [psychologistId, i18n.resolvedLanguage, i18n.language]);
+  }, [psych, doctorDto]);
+
+  useEffect(() => {
+    const unprefixed = stripLocalePrefix(location.pathname);
+    if (
+      canonicalExpertPath &&
+      location.pathname !== canonicalExpertPath &&
+      (unprefixed.startsWith('/experts/') || unprefixed.startsWith('/psychologist/'))
+    ) {
+      navigate(canonicalExpertPath, { replace: true, state: location.state });
+    }
+  }, [canonicalExpertPath, location.pathname, location.state, navigate]);
 
   // Fetch Doctor dynamic prices based on user's registration age and doctor ID
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchPrices = async () => {
+  const { data: fetchedPrices } = useQuery<DoctorPriceResponse[]>({
+    queryKey: ['doctor', 'prices', psychologistId, userAge ?? null],
+    queryFn: async () => {
       try {
         let prices = await doctorsApi.getPrices(psychologistId, userAge);
         if ((!prices || prices.length === 0) && userAge !== undefined) {
           prices = await doctorsApi.getPrices(psychologistId);
         }
-        if (isMounted) {
-          setDoctorPricesState({
-            doctorId: psychologistId,
-            prices: prices && prices.length > 0 ? prices : [],
-          });
-        }
+        return prices && prices.length > 0 ? prices : [];
       } catch (err) {
         console.warn('Could not fetch doctor prices:', err);
-        if (isMounted) {
-          setDoctorPricesState({ doctorId: psychologistId, prices: [] });
-        }
+        return [];
       }
-    };
-
-    fetchPrices();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [psychologistId, userAge]);
+    },
+    enabled: Number.isFinite(psychologistId) && psychologistId > 0,
+  });
 
   const [selectedSessionType, setSelectedSessionType] = useState<SessionType>('INDIVIDUAL');
 
-  const doctorPrices = useMemo(
-    () => (doctorPricesState.doctorId === psychologistId ? doctorPricesState.prices : []),
-    [doctorPricesState, psychologistId]
-  );
+  const doctorPrices = useMemo(() => fetchedPrices ?? [], [fetchedPrices]);
 
   // Resolve price & duration for a given session type (Option B fallback: use default/single price if no COUPLE row exists)
   const resolvePricingForSessionType = useCallback(
@@ -241,6 +238,39 @@ export const PsychologistPage = () => {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white bg-landing-gradient">
+      <SEO
+        metaTitle={
+          psych
+            ? `${psych.name} — ${psych.specialty || psych.title} | NexusMind`
+            : `${t('psychologist.about', 'Psixoloq haqqında')} | NexusMind`
+        }
+        metaDescription={
+          psych?.description ||
+          t('seo.experts.description', 'Psixoloji rifahınız üçün təsdiqlənmiş, təcrübəli psixoloq və terapevtlərimizlə tanış olun.')
+        }
+        canonicalPath={canonicalExpertPath}
+        alternates={expertAlternates}
+        contentType="profile"
+        image={psych?.image}
+        schemaMarkup={
+          psych
+            ? {
+                '@context': 'https://schema.org',
+                '@type': 'Person',
+                name: psych.name,
+                jobTitle: psych.specialty || psych.title,
+                description: psych.description,
+                image: psych.image,
+                url: canonicalExpertPath ? `https://www.nexusmind.az${canonicalExpertPath}` : undefined,
+                worksFor: {
+                  '@type': 'Organization',
+                  name: 'NexusMind',
+                  url: `https://www.nexusmind.az/${currentLang}`,
+                },
+              }
+            : undefined
+        }
+      />
       <LandingNavbar activePage="psychologist" />
 
       {/* Main Content Container */}
@@ -329,14 +359,23 @@ export const PsychologistPage = () => {
               </div>
 
               {/* Terapiya metodları */}
-              <div className="bg-white/10 backdrop-blur-md rounded-lg p-6 sm:p-8 border border-white/10 shadow-xl">
-                <h3 className="text-white text-[18px] font-light mb-6">{t('psychologist.methods', 'Terapiya metodları')}</h3>
-                <div className="flex flex-wrap gap-3">
-                  {psych.tags.map((tag, idx) => (
-                    <span key={`${tag}-${idx}`} className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white/90 text-[14px]">{tag}</span>
-                  ))}
+              {psych.therapyMethods && psych.therapyMethods.length > 0 && (
+                <div className="bg-white/10 backdrop-blur-md rounded-lg p-6 sm:p-8 border border-white/10 shadow-xl">
+                  <h3 className="text-white text-[18px] font-light mb-6">
+                    {t('psychologist.methods', 'Terapiya metodları')}
+                  </h3>
+                  <div className="flex flex-wrap gap-3">
+                    {psych.therapyMethods.map((method, idx) => (
+                      <span
+                        key={`${method}-${idx}`}
+                        className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white/90 text-[14px] leading-snug break-words"
+                      >
+                        {method}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
             </div>
 

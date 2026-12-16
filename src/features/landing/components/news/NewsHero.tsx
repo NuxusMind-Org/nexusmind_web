@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { AppIcon, SmartImage } from '@/components';
 import { useTranslation } from 'react-i18next';
-import { PATHS } from '@/routes/paths';
+import { buildNewsPath } from '@/utils/slug';
+import { useActiveLocale } from '@/hooks/useLocale';
 import type { NewsItem } from '../../constants/news';
 import newsConference from '@/assets/news/news_conference.webp';
 
@@ -11,7 +12,8 @@ interface NewsHeroProps {
 
 export const NewsHero = ({ item }: NewsHeroProps) => {
   const { t } = useTranslation();
-  const detailPath = PATHS.NEWS_DETAIL.replace(':id', String(item.id));
+  const lang = useActiveLocale();
+  const detailPath = buildNewsPath(item, lang);
 
   return (
     <div className="w-full bg-[#1e293b]/30 backdrop-blur-md rounded-lg overflow-hidden border border-white/10 shadow-2xl flex flex-col lg:flex-row mb-12 group transition-all duration-500 hover:border-white/25">

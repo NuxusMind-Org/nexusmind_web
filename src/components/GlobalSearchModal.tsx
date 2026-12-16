@@ -13,6 +13,8 @@ import {
   getSearchTypeLabel,
   type MappedSearchItem,
 } from '@/utils/searchMapper';
+import { localizePath } from '@/utils/localePath';
+import { useActiveLocale } from '@/hooks/useLocale';
 
 export interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -127,16 +129,18 @@ const GlobalSearchModalContent = ({
     inputRef.current?.focus();
   }, []);
 
+  const activeLocale = useActiveLocale();
+
   const handleSelectResult = useCallback(
     (item: MappedSearchItem) => {
       onClose();
       if (item.scrollId && activePage === 'landing' && scrollToSection) {
         scrollToSection(item.scrollId);
       } else {
-        navigate(item.path);
+        navigate(localizePath(item.path, activeLocale));
       }
     },
-    [onClose, activePage, scrollToSection, navigate]
+    [onClose, activePage, scrollToSection, navigate, activeLocale]
   );
 
   const handleQuickSearch = (term: string) => {

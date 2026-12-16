@@ -1,5 +1,8 @@
 import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { isWebGLAvailable } from '@/utils/webgl';
+import { WebGLErrorBoundary } from '@/components/common/WebGLErrorBoundary';
 
 import './CircularGallery.css';
 
@@ -10,6 +13,7 @@ export interface CircularGalleryItem {
   subtext?: string;
   specialty?: string;
   actionText?: string;
+  href?: string;
   [key: string]: any;
 }
 
@@ -565,7 +569,9 @@ class App {
       onItemClick?: (item: CircularGalleryItem, index: number) => void;
     } = {}
   ) {
-    document.documentElement.classList.remove('no-js');
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.remove('no-js');
+    }
     this.container = container;
     this.scrollSpeed = scrollSpeed;
     this.scroll = { ease: scrollEase, current: 0, target: 0, last: 0 };
@@ -589,6 +595,9 @@ class App {
       dpr: Math.min(window.devicePixelRatio || 1, 2)
     });
     this.gl = this.renderer.gl;
+    if (!this.gl) {
+      throw new Error('WebGL context unavailable for CircularGallery');
+    }
     this.gl.clearColor(0, 0, 0, 0);
     this.container.appendChild(this.gl.canvas);
   }
@@ -973,7 +982,76 @@ class App {
   }
 }
 
-export default function CircularGallery({
+function CircularGalleryFallback({
+  items = [],
+  onItemClick,
+  className = '',
+}: Pick<CircularGalleryProps, 'items' | 'onItemClick' | 'className'>) {
+  if (!items || items.length === 0) return null;
+
+  return (
+    <div
+      className={`w-full h-full flex items-center overflow-x-auto no-scrollbar px-6 sm:px-10 gap-5 sm:gap-6 snap-x snap-mandatory ${className}`}
+      role="region"
+      aria-label="Specialists gallery"
+    >
+      {items.map((item, idx) => {
+        const cardContent = (
+          <>
+            <div className="relative w-full h-[220px] sm:h-[260px] overflow-hidden bg-slate-100">
+              <img
+                src={item.image}
+                alt={item.text}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div className="p-4 flex flex-col gap-1 text-left bg-white">
+              <h3 className="text-[17px] font-bold text-[#4A1FA8] leading-snug line-clamp-1">
+                {item.text}
+              </h3>
+              {(item.subtext || item.specialty) && (
+                <p className="text-[13px] text-slate-600 line-clamp-1">
+                  {item.subtext || item.specialty}
+                </p>
+              )}
+              {item.actionText && (
+                <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[#4A1FA8] group-hover:underline">
+                  {item.actionText} →
+                </span>
+              )}
+            </div>
+          </>
+        );
+
+        const sharedClasses =
+          'group shrink-0 snap-center w-[235px] sm:w-[270px] rounded-2xl overflow-hidden bg-white border border-purple-200/80 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A1FA8]';
+
+        if (item.href) {
+          return (
+            <Link key={item.id ?? idx} to={item.href} className={sharedClasses}>
+              {cardContent}
+            </Link>
+          );
+        }
+
+        return (
+          <button
+            key={item.id ?? idx}
+            type="button"
+            onClick={() => onItemClick?.(item, idx)}
+            className={`${sharedClasses} cursor-pointer text-left`}
+          >
+            {cardContent}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function CircularGalleryCanvas({
   items,
   bend = 3,
   textColor = '#ffffff',
@@ -985,33 +1063,62 @@ export default function CircularGallery({
   className = ''
 }: CircularGalleryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [useWebGL, setUseWebGL] = useState(false);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    let isMounted = true;
+    if (isWebGLAvailable()) {
+      setUseWebGL(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!useWebGL || !containerRef.current) return;
+    const container = containerRef.current;
 
     // Clean up any stray child canvases before creating a new renderer instance
-    while (containerRef.current.firstChild) {
-      containerRef.current.removeChild(containerRef.current.firstChild);
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
     }
 
-    if (!isMounted || !containerRef.current) return;
-    const app = new App(containerRef.current, {
-      items,
-      bend,
-      textColor,
-      borderRadius,
-      font,
-      scrollSpeed,
-      scrollEase,
-      onItemClick
-    });
+    let app: App | null = null;
+    try {
+      app = new App(container, {
+        items,
+        bend,
+        textColor,
+        borderRadius,
+        font,
+        scrollSpeed,
+        scrollEase,
+        onItemClick
+      });
+    } catch (error) {
+      console.warn('[CircularGallery] WebGL initialization failed; rendering static fallback:', error);
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+      setUseWebGL(false);
+      return;
+    }
 
     return () => {
-      isMounted = false;
-      app.destroy();
+      try {
+        app?.destroy();
+      } catch {
+        // Ignore teardown errors when context is already lost
+      }
     };
-  }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick]);
+  }, [useWebGL, items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick]);
+
+  if (!useWebGL) {
+    return (
+      <CircularGalleryFallback
+        items={items}
+        onItemClick={onItemClick}
+        className={className}
+      />
+    );
+  }
 
   return (
     <div
@@ -1021,5 +1128,22 @@ export default function CircularGallery({
       role="region"
       aria-label="Circular image gallery. Use left and right arrow keys to navigate."
     />
+  );
+}
+
+export default function CircularGallery(props: CircularGalleryProps) {
+  return (
+    <WebGLErrorBoundary
+      name="CircularGallery"
+      fallback={
+        <CircularGalleryFallback
+          items={props.items}
+          onItemClick={props.onItemClick}
+          className={props.className}
+        />
+      }
+    >
+      <CircularGalleryCanvas {...props} />
+    </WebGLErrorBoundary>
   );
 }

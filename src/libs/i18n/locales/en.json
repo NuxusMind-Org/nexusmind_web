@@ -1234,5 +1234,54 @@
   "common": {
     "share": "Share",
     "linkCopied": "Link copied"
+  },
+  "seo": {
+    "home": {
+      "title": "Online Psychologist & Psychological Support | NexusMind",
+      "description": "Confidential online and VR therapy sessions with certified psychologists. Get accessible, professional mental health support anywhere with NexusMind."
+    },
+    "about": {
+      "title": "About Us | NexusMind",
+      "description": "Learn about NexusMind LLC and our strategic partnership with Baku Psychological Center delivering confidential online and VR psychology care."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions | NexusMind",
+      "description": "Find clear answers about booking online psychology sessions, privacy and GDPR protection, cancellation policies, and payments on NexusMind."
+    },
+    "experts": {
+      "title": "Psychologists & Specialists | NexusMind",
+      "description": "Browse verified clinical psychologists and therapists specializing in anxiety, depression, family, child, and trauma therapy and book online."
+    },
+    "blog": {
+      "title": "Psychology Blog & Articles | NexusMind",
+      "description": "Read evidence-based psychology articles on stress management, emotional wellbeing, healthy relationships, and modern psychotherapy."
+    },
+    "news": {
+      "title": "News & Updates | NexusMind",
+      "description": "Stay informed on the latest NexusMind announcements, community events, partnerships, and mental health initiatives."
+    },
+    "gallery": {
+      "title": "Gallery | NexusMind",
+      "description": "Explore moments from consultations, therapy rooms, workshops, and educational events hosted at our psychological center."
+    },
+    "trainings": {
+      "title": "Psychology Trainings & Workshops | NexusMind",
+      "description": "Practical online and in-person trainings led by expert psychologists on emotional intelligence, mental resilience, and personal growth."
+    },
+    "terms": {
+      "title": "Terms & Conditions | NexusMind",
+      "description": "Official NexusMind LLC terms of service covering online consultations, booking and cancellation policies, payments, and user rights."
+    },
+    "privacyPolicy": {
+      "title": "Privacy Policy | NexusMind",
+      "description": "Official NexusMind LLC privacy policy detailing personal data protection, clinical confidentiality, security standards, and GDPR compliance."
+    },
+    "notFound": {
+      "title": "Page Not Found | NexusMind",
+      "description": "The page you are looking for does not exist or has been moved.",
+      "heading": "Page not found",
+      "body": "The page you requested could not be found or may have been moved.",
+      "backHome": "Back to homepage"
+    }
   }
 }

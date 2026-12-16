@@ -259,10 +259,13 @@ const AUTH_PATHS = new Set([
   '/registration-success',
 ]);
 
+import { stripLocalePrefix } from '@/utils/localePath';
+
 /**
  * Selects a layout-accurate full-screen skeleton shell matching the given route pathname.
  */
-export const RouteSkeletonForPath = ({ pathname }: { pathname: string }) => {
+export const RouteSkeletonForPath = ({ pathname: rawPathname }: { pathname: string }) => {
+  const pathname = stripLocalePrefix(rawPathname);
   if (pathname === '/') {
     return <HomeRouteSkeleton />;
   }

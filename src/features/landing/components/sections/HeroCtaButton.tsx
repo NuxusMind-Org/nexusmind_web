@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 interface HeroCtaButtonProps {
   children: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
+  to?: string;
   variant?: 'primary' | 'secondary';
   isLive?: boolean;
 }
@@ -17,15 +19,14 @@ const VARIANT_CLASSES: Record<'primary' | 'secondary', string> = {
 export const HeroCtaButton = ({
   children,
   onClick,
+  to,
   variant = 'primary',
   isLive = false,
 }: HeroCtaButtonProps) => {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`group relative w-full sm:w-auto sm:min-w-[200px] min-h-[52px] sm:h-[54px] py-2 sm:py-0 ${VARIANT_CLASSES[variant]} text-center px-5 sm:px-8 rounded-[100px] text-[15px] sm:text-[20px] font-semibold leading-tight flex items-center justify-center gap-2.5 transition-transform duration-300 ease-out active:scale-[0.95] cursor-pointer sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
-    >
+  const sharedClassName = `group relative w-full sm:w-auto sm:min-w-[200px] min-h-[52px] sm:h-[54px] py-2 sm:py-0 ${VARIANT_CLASSES[variant]} text-center px-5 sm:px-8 rounded-[100px] text-[15px] sm:text-[20px] font-semibold leading-tight flex items-center justify-center gap-2.5 transition-transform duration-300 ease-out active:scale-[0.95] cursor-pointer sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`;
+
+  const innerContent = (
+    <>
       {/* Animated Border */}
       <div
         className="absolute inset-0 rounded-[100px] pointer-events-none overflow-hidden"
@@ -52,6 +53,20 @@ export const HeroCtaButton = ({
         </span>
       )}
       <span className="relative z-10 ponnala-nudge">{children}</span>
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link to={to} onClick={onClick} className={sharedClassName}>
+        {innerContent}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={onClick} className={sharedClassName}>
+      {innerContent}
     </button>
   );
 };

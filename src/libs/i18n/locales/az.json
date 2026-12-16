@@ -1234,5 +1234,54 @@
   "common": {
     "share": "Paylaş",
     "linkCopied": "Link kopyalandı"
+  },
+  "seo": {
+    "home": {
+      "title": "Onlayn psixoloq və psixoloji dəstək | NexusMind",
+      "description": "Təsdiqlənmiş psixoloqlarla məxfi onlayn və VR konsultasiya seansları. NexusMind ilə istənilən yerdən peşəkar psixoloji dəstək alın."
+    },
+    "about": {
+      "title": "Haqqımızda | NexusMind",
+      "description": "NexusMind MMC və Bakı Psixologiya Mərkəzi tərəfdaşlığı ilə məkan məhdudiyyəti olmadan məxfi onlayn və VR psixoloji xidmətlər ekosistemi."
+    },
+    "faq": {
+      "title": "Tez-tez verilən suallar | NexusMind",
+      "description": "NexusMind onlayn psixologiya platformasında qeydiyyat, seans rezervasiyası, ödəniş, ləğv qaydaları və məlumat məxfiliyi barədə cavablar."
+    },
+    "experts": {
+      "title": "Psixoloqlar və mütəxəssislər | NexusMind",
+      "description": "Təşviş, depressiya, ailə, uşaq və travma üzrə təsdiqlənmiş klinik psixoloq və terapevtlərimizlə tanış olun və onlayn seans təyin edin."
+    },
+    "blog": {
+      "title": "Psixologiya bloqu və məqalələr | NexusMind",
+      "description": "Streslə mübarizə, emosional sağlamlıq, münasibətlər və müasir psixoterapiya haqqında mütəxəssis məqalələrini oxuyun."
+    },
+    "news": {
+      "title": "Xəbərlər və yeniliklər | NexusMind",
+      "description": "NexusMind platformasının ən son xəbərləri, elanları, tədbirləri və psixoloji sağlamlıq sahəsində yenilikləri izləyin."
+    },
+    "gallery": {
+      "title": "Qalereya | NexusMind",
+      "description": "Mərkəzimizdə keçirilən terapiya seansları, konsultasiyalar, seminarlar və maarifləndirici tədbirlərdən vizual görüntülər."
+    },
+    "trainings": {
+      "title": "Psixoloji təlimlər və seminarlar | NexusMind",
+      "description": "Peşəkar psixoloqlarımızın rəhbərliyi ilə psixoloji savadlılıq, emosional zəka və şəxsi inkişaf üzrə onlayn və əyani təlim proqramları."
+    },
+    "terms": {
+      "title": "İstifadə şərtləri və qaydaları | NexusMind",
+      "description": "NexusMind MMC platformasından istifadə şərtləri, onlayn seans qaydaları, ödəniş, ləğv siyasəti və tərəflərin hüquqları."
+    },
+    "privacyPolicy": {
+      "title": "Məxfilik siyasəti | NexusMind",
+      "description": "NexusMind MMC məxfilik siyasəti: fərdi məlumatların qorunması, psixoloji konfidensiallıq, şifrələmə və istifadəçi hüquqları."
+    },
+    "notFound": {
+      "title": "Səhifə tapılmadı | NexusMind",
+      "description": "Axtardığınız səhifə mövcud deyil və ya ünvanı dəyişdirilib.",
+      "heading": "Səhifə tapılmadı",
+      "body": "Axtardığınız səhifə mövcud deyil, silinib və ya ünvanı dəyişdirilib.",
+      "backHome": "Əsas səhifəyə qayıt"
+    }
   }
 }

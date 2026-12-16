@@ -3,18 +3,21 @@ import { LandingNavbar } from '../components/LandingNavbar';
 import { Footer } from '../components/Footer';
 import { GradientBackground, SEO } from '@/components';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { useActiveLocale } from '@/hooks/useLocale';
 
 export const TermsPage = () => {
   const { t } = useTranslation();
+  const lang = useActiveLocale();
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white relative overflow-x-hidden">
       <SEO
-        metaTitle={t('termsPage.metaTitle', 'İstifadə Şərtləri və Qaydaları | NexusMind')}
+        metaTitle={t('seo.terms.title', 'İstifadə şərtləri və qaydaları | NexusMind')}
         metaDescription={t(
-          'termsPage.metaDescription',
-          'NexusMind MMC istifadə şərtləri, xidmət qaydaları, hüquq və öhdəliklər haqqında rəsmi məlumat.'
+          'seo.terms.description',
+          'NexusMind MMC platformasından istifadə şərtləri, onlayn seans qaydaları, ödəniş, ləğv siyasəti və tərəflərin hüquqları.'
         )}
+        canonicalPath={`/${lang}/terms`}
       />
 
       {/* Unified Fixed Moving WebGL Gradient Background */}

@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import nexusLogo from '@/assets/svg/new_nexusmind_logo_full.svg';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector, AppIcon, GlobalSearchModal } from '@/components';
@@ -57,6 +58,7 @@ interface LandingNavbarProps {
 export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: LandingNavbarProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const toLocale = useLocalePath();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -67,7 +69,12 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
   const { isAuthenticated, logout } = useAuthStore();
   const { data: user } = useCurrentUser();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isClientMounted, setIsClientMounted] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setIsClientMounted(true);
+  }, []);
 
   const userName = user?.name?.trim() || t('webapp.dashboard.defaultName', 'Dostum');
   const userInitial = userName.charAt(0).toUpperCase();
@@ -87,7 +94,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
     };
   }, [isUserMenuOpen]);
 
-  const loginBtnRef = useRef<HTMLButtonElement>(null);
+  const loginBtnRef = useRef<HTMLAnchorElement>(null);
   const targetPos = useRef({ x: 81, y: 19 });
   const currentPos = useRef({ x: 81, y: 19 });
   const isHoveringBtn = useRef(false);
@@ -151,7 +158,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
     }
   };
 
-  const handleLoginMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleLoginMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     targetPos.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     if (!animFrameId.current) {
@@ -159,7 +166,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
     }
   };
 
-  const handleLoginMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleLoginMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
     isHoveringBtn.current = true;
     const rect = e.currentTarget.getBoundingClientRect();
     targetPos.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -334,47 +341,51 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
     return activePage === subItem.page;
   };
 
-  const handleSubItemClick = (
+  const getSubItemHref = (subItem: DropdownSubItem): string => {
+    return subItem.type === 'scroll'
+      ? toLocale(`${PATHS.HOME}#${subItem.scrollId}`)
+      : toLocale(subItem.path);
+  };
+
+  const getItemHref = (item: Exclude<NavItem, { type: 'dropdown' }>): string => {
+    if (item.type === 'route') return toLocale(item.path);
+    if (item.type === 'scroll') {
+      return item.id === 'hero' ? toLocale(PATHS.HOME) : toLocale(`${PATHS.HOME}#${item.id}`);
+    }
+    return toLocale(PATHS.JOURNAL);
+  };
+
+  const handleSubItemLinkClick = (
     subItem: DropdownSubItem,
-    event?: React.MouseEvent<HTMLButtonElement>
+    event: React.MouseEvent<HTMLAnchorElement>
   ) => {
-    event?.currentTarget.blur();
+    event.currentTarget.blur();
     setIsMobileMenuOpen(false);
     setOpenDropdownId(null);
 
-    if (subItem.type === 'scroll') {
-      if (activePage === 'landing' && scrollToSection) {
-        scrollToSection(subItem.scrollId);
-      } else {
-        navigate(`${PATHS.HOME}#${subItem.scrollId}`);
-      }
-    } else {
-      navigate(subItem.path);
+    if (subItem.type === 'scroll' && activePage === 'landing' && scrollToSection) {
+      event.preventDefault();
+      scrollToSection(subItem.scrollId);
     }
   };
 
-  const handleItemClick = (item: NavItem) => {
-    if (item.type === 'dropdown') {
-      setOpenDropdownId(prev => prev === item.id ? null : item.id);
-      return;
-    }
+  const handleItemLinkClick = (
+    item: Exclude<NavItem, { type: 'dropdown' }>,
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => {
     setIsMobileMenuOpen(false);
     setOpenDropdownId(null);
-    if (item.type === 'route' && item.path) {
-      navigate(item.path);
-    } else if (item.type === 'scroll') {
-      if (activePage === 'landing' && scrollToSection) {
-        scrollToSection(item.id);
-      } else {
-        navigate(`${PATHS.HOME}#${item.id}`);
-      }
-    } else {
-      navigate(PATHS.JOURNAL);
+
+    if (item.type === 'scroll' && activePage === 'landing' && scrollToSection) {
+      event.preventDefault();
+      scrollToSection(item.id);
     }
   };
 
-  // Mobile drawer rendered via Portal to escape stacking contexts
-  const mobileDrawer = createPortal(
+  // Mobile drawer rendered via Portal on the client only (SSR-safe)
+  const mobileDrawer =
+    isClientMounted && typeof document !== 'undefined'
+      ? createPortal(
     <div
       className="transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]"
       style={{
@@ -407,7 +418,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 <div key={item.id} className="w-full flex flex-col">
                   <button
                     type="button"
-                    onClick={() => handleItemClick(item)}
+                    onClick={() => setOpenDropdownId((prev) => (prev === item.id ? null : item.id))}
                     className={`text-left py-3 px-3.5 text-nav-mobile font-medium rounded-xl flex items-center justify-between transition-colors cursor-pointer w-full bg-transparent border-0 outline-none ${isDropdownActive
                       ? 'bg-white/10 text-white font-semibold'
                       : 'text-white/80 hover:text-white hover:bg-white/5 active:bg-white/10'
@@ -434,10 +445,10 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                     {item.items.map((subItem) => {
                       const isSubActive = isSubItemActive(subItem);
                       return (
-                        <button
+                        <Link
                           key={subItem.id}
-                          type="button"
-                          onClick={(e) => handleSubItemClick(subItem, e)}
+                          to={getSubItemHref(subItem)}
+                          onClick={(e) => handleSubItemLinkClick(subItem, e)}
                           className={`text-left py-2.5 px-3.5 text-nav-sub rounded-lg transition-colors flex items-center justify-between w-full bg-transparent border-0 outline-none cursor-pointer ${isSubActive
                             ? 'text-white font-semibold bg-white/10'
                             : 'text-white/70 hover:text-white hover:bg-white/5 active:bg-white/10'
@@ -449,7 +460,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                           ) : (
                             <AppIcon icon="lucide:chevron-right" size={14} className="text-white/30 shrink-0" />
                           )}
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>
@@ -464,10 +475,10 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 : activePage === 'journal';
 
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() => handleItemClick(item)}
+                to={getItemHref(item)}
+                onClick={(e) => handleItemLinkClick(item, e)}
                 className={`text-left py-3 px-3.5 text-nav-mobile font-medium rounded-xl transition-colors cursor-pointer w-full bg-transparent border-0 outline-none flex items-center justify-between ${isActive
                   ? 'bg-white/10 text-white font-semibold'
                   : 'text-white/80 hover:text-white hover:bg-white/5 active:bg-white/10'
@@ -482,7 +493,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 {isActive && (
                   <span className="w-1.5 h-1.5 rounded-full bg-[#00f2ff] shadow-[0_0_8px_rgba(0,242,255,0.6)] shrink-0" />
                 )}
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -507,12 +518,9 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                navigate(PATHS.PROFILE);
-              }}
+            <Link
+              to={PATHS.PROFILE}
+              onClick={() => setIsMobileMenuOpen(false)}
               className="group/item flex items-center justify-between text-white/80 hover:text-[#00f2ff] py-2.5 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-lg active:bg-white/5"
             >
               <div className="flex items-center gap-2.5">
@@ -520,14 +528,11 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 <span className="ponnala-nudge">{t('webapp.sidebar.profile', 'Profilim')}</span>
               </div>
               <AppIcon icon="lucide:chevron-right" size={14} className="text-white/40 group-hover/item:text-[#00f2ff] group-hover/item:translate-x-0.5 transition-all" />
-            </button>
+            </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                navigate(PATHS.SETTINGS);
-              }}
+            <Link
+              to={PATHS.SETTINGS}
+              onClick={() => setIsMobileMenuOpen(false)}
               className="group/item flex items-center justify-between text-white/80 hover:text-[#00f2ff] py-2.5 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-lg active:bg-white/5"
             >
               <div className="flex items-center gap-2.5">
@@ -535,7 +540,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 <span className="ponnala-nudge">{t('webapp.sidebar.settings', 'Tənzimləmələr')}</span>
               </div>
               <AppIcon icon="lucide:chevron-right" size={14} className="text-white/40 group-hover/item:text-[#00f2ff] group-hover/item:translate-x-0.5 transition-all" />
-            </button>
+            </Link>
 
             <div className="h-[1px] bg-white/10 my-1" />
 
@@ -544,7 +549,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 logout();
-                navigate(PATHS.HOME);
+                navigate(toLocale(PATHS.HOME));
               }}
               className="group/item flex items-center justify-between text-rose-300/90 hover:text-rose-300 py-2.5 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-lg active:bg-rose-500/10"
             >
@@ -557,12 +562,11 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
           </div>
         ) : (
           <div className="pt-2 border-t border-white/10 mt-1">
-            <button
-              type="button"
+            <Link
+              to={PATHS.LOGIN}
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setOpenDropdownId(null);
-                navigate(PATHS.LOGIN);
               }}
               className="group relative w-full py-3.5 rounded-xl text-center text-white text-nav font-semibold bg-[#4A148F] hover:bg-[#5b1ab0] transition-all duration-300 ease-out active:scale-[0.98] cursor-pointer shadow-[0_4px_20px_rgba(74,20,143,0.45)] border-0 outline-none overflow-hidden flex items-center justify-center"
             >
@@ -586,13 +590,14 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
               </div>
 
               <span className="relative z-10 inline-block ponnala-nudge">{t('nav.login', 'Giriş et')}</span>
-            </button>
+            </Link>
           </div>
         )}
       </div>
     </div>,
     document.body
-  );
+  )
+      : null;
 
   const isSolid = isScrolled || isMobileMenuOpen;
 
@@ -606,20 +611,20 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
           : 'bg-transparent border-b border-transparent'
           }`}
       >
-        <div
-          onClick={() => {
+        <Link
+          to={toLocale(PATHS.HOME)}
+          onClick={(e) => {
             setIsMobileMenuOpen(false);
             setOpenDropdownId(null);
             if (activePage === 'landing' && scrollToSection) {
+              e.preventDefault();
               scrollToSection('hero');
-            } else {
-              navigate(PATHS.HOME);
             }
           }}
           className="flex items-center gap-2 sm:gap-2.5 cursor-pointer z-50 relative pointer-events-auto select-none"
         >
           <img src={nexusLogo} alt="NexusMind" className="h-10 sm:h-12 md:h-14 w-auto object-contain" />
-        </div>
+        </Link>
 
         <nav className="hidden md:flex items-center gap-5 lg:gap-7 xl:gap-8 text-nav lg:text-nav-lg font-medium z-50 relative">
           {navItems.map((item) => {
@@ -640,10 +645,10 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                   <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-52 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto transition-opacity duration-200 z-50">
                     <div className="bg-white border border-slate-200/80 shadow-[0_12px_36px_rgba(0,0,0,0.16)] rounded-xl p-2.5 flex flex-col gap-1">
                       {item.items.map((subItem) => (
-                        <button
+                        <Link
                           key={subItem.id}
-                          type="button"
-                          onClick={(e) => handleSubItemClick(subItem, e)}
+                          to={getSubItemHref(subItem)}
+                          onClick={(e) => handleSubItemLinkClick(subItem, e)}
                           className="group/item flex items-center justify-between rounded-lg py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none text-slate-700 hover:text-[#6700FF] hover:bg-purple-50"
                         >
                           <span className="ponnala-nudge">{subItem.label}</span>
@@ -652,7 +657,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                             size={15}
                             className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all duration-300 text-[#6700FF]"
                           />
-                        </button>
+                        </Link>
                       ))}
                     </div>
                   </div>
@@ -667,14 +672,15 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 : activePage === 'journal';
 
             return (
-              <button
+              <Link
                 key={item.id}
-                onClick={() => handleItemClick(item)}
+                to={getItemHref(item)}
+                onClick={(e) => handleItemLinkClick(item, e)}
                 className={`transition-colors whitespace-nowrap relative after:content-[''] after:absolute after:-bottom-1.5 after:left-0 after:w-full after:h-0.5 after:bg-[#00f2ff] hover:after:opacity-100 z-50 cursor-pointer pointer-events-auto outline-none focus:outline-none focus-visible:outline-none ${isActive ? 'text-white after:opacity-100' : 'text-white/60 hover:text-white after:opacity-0'
                   }`}
               >
                 <span className="inline-block ponnala-nudge">{item.label}</span>
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -754,11 +760,9 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                     </div>
 
                     {/* Links */}
-                    <button
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        navigate(PATHS.PROFILE);
-                      }}
+                    <Link
+                      to={PATHS.PROFILE}
+                      onClick={() => setIsUserMenuOpen(false)}
                       className="group/item flex items-center justify-between py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-md text-slate-700 hover:text-[#6700FF] hover:bg-purple-50"
                     >
                       <div className="flex items-center gap-2.5">
@@ -774,13 +778,11 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                         size={15}
                         className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all duration-300 text-[#6700FF]"
                       />
-                    </button>
+                    </Link>
 
-                    <button
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        navigate(PATHS.SESSIONS);
-                      }}
+                    <Link
+                      to={PATHS.SESSIONS}
+                      onClick={() => setIsUserMenuOpen(false)}
                       className="group/item flex items-center justify-between py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-md text-slate-700 hover:text-[#6700FF] hover:bg-purple-50"
                     >
                       <div className="flex items-center gap-2.5">
@@ -796,13 +798,11 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                         size={15}
                         className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all duration-300 text-[#6700FF]"
                       />
-                    </button>
+                    </Link>
 
-                    <button
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        navigate(PATHS.SETTINGS);
-                      }}
+                    <Link
+                      to={PATHS.SETTINGS}
+                      onClick={() => setIsUserMenuOpen(false)}
                       className="group/item flex items-center justify-between py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-md text-slate-700 hover:text-[#6700FF] hover:bg-purple-50"
                     >
                       <div className="flex items-center gap-2.5">
@@ -818,7 +818,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                         size={15}
                         className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all duration-300 text-[#6700FF]"
                       />
-                    </button>
+                    </Link>
 
                     <div className="h-[1px] my-1 bg-slate-100" />
 
@@ -826,7 +826,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                       onClick={() => {
                         setIsUserMenuOpen(false);
                         logout();
-                        navigate(PATHS.HOME);
+                        navigate(toLocale(PATHS.HOME));
                       }}
                       className="group/item flex items-center justify-between py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none rounded-md text-slate-700 hover:text-rose-600 hover:bg-rose-50"
                     >
@@ -850,9 +850,9 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
             </div>
           ) : (
             <div className="relative group">
-              <button
+              <Link
                 ref={loginBtnRef}
-                onClick={() => navigate(PATHS.LOGIN)}
+                to={PATHS.LOGIN}
                 onMouseMove={handleLoginMouseMove}
                 onMouseEnter={handleLoginMouseEnter}
                 onMouseLeave={handleLoginMouseLeave}
@@ -892,7 +892,7 @@ export const LandingNavbar = ({ activePage, activeSection, scrollToSection }: La
                 />
 
                 <span className="relative z-10 ponnala-nudge">{t('nav.login', 'Giriş et')}</span>
-              </button>
+              </Link>
             </div>
           )}
         </div>

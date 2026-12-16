@@ -38,5 +38,8 @@ export type { SmartImageProps } from './common/SmartImage';
 export { AppIcon, Icon } from './common/AppIcon';
 export type { AppIconProps } from './common/AppIcon';
 
+export { WebGLErrorBoundary } from './common/WebGLErrorBoundary';
+export type { WebGLErrorBoundaryProps } from './common/WebGLErrorBoundary';
+
 export { default as CircularGallery } from './CircularGallery/CircularGallery';
 export type { CircularGalleryProps, CircularGalleryItem } from './CircularGallery/CircularGallery';

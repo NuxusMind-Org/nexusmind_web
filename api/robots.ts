@@ -11,7 +11,7 @@ export const config = {
 const SAFE_DEFAULT = `User-agent: *
 Allow: /
 
-Sitemap: https://nexusmind.com/sitemap.xml
+Sitemap: https://www.nexusmind.az/sitemap.xml
 `;
 
 const NON_PROD_ROBOTS = `User-agent: *

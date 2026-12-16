@@ -1,6 +1,16 @@
-import { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider, Outlet, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  useLocation,
+  type RouteObject,
+} from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
+import type { LanguageCode } from '@/libs/i18n';
+import { DEFAULT_LOCALE, localizePath } from '@/utils/localePath';
 import { LandingPage } from '@/features/landing/pages/LandingPage';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { ScrollToTop, RouteLoadingGate, RouteSkeletonForPath } from '@/components';
@@ -46,6 +56,9 @@ const PrivacyPolicyPage = lazy(() =>
   import('@/features/landing/pages/PrivacyPolicyPage').then((m) => ({
     default: m.PrivacyPolicyPage,
   }))
+);
+const NotFoundPage = lazy(() =>
+  import('@/features/landing/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 
 const PaymentSuccessPage = lazy(() =>
@@ -137,160 +150,119 @@ const RootLayout = () => {
   );
 };
 
+/**
+ * Synchronizes i18next and `<html lang>` with the explicit locale URL prefix (`az` | `en` | `ru`).
+ */
+const LocaleLayout = ({ lang }: { lang: LanguageCode }) => {
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    const active = (i18n.resolvedLanguage || i18n.language || 'az').slice(0, 2).toLowerCase();
+    if (active !== lang) {
+      void i18n.changeLanguage(lang);
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+    }
+  }, [lang, i18n]);
+
+  return <Outlet />;
+};
+
+/**
+ * Client-side fallback redirect for legacy unprefixed public URLs (preserving query & hash).
+ * In production, `api/ssr.ts` intercepts these first with an HTTP 301 Permanent Redirect.
+ */
+const LegacyPublicRedirect = () => {
+  const { pathname, search, hash } = useLocation();
+  const target = localizePath(`${pathname}${search}${hash}`, DEFAULT_LOCALE);
+  return <Navigate to={target} replace />;
+};
+
+function createLocalizedPublicRoutes(lang: LanguageCode): RouteObject {
+  return {
+    path: `/${lang}`,
+    element: <LocaleLayout lang={lang} />,
+    children: [
+      { index: true, element: <LandingPage /> },
+      { path: 'about', element: <AboutPage /> },
+      { path: 'faq', element: <FaqPage /> },
+      { path: 'terms', element: <TermsPage /> },
+      { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
+      { path: 'experts', element: <ExpertsPage /> },
+      { path: 'experts/:slug', element: <PsychologistPage /> },
+      { path: 'psychologist/:id', element: <PsychologistPage /> },
+      { path: 'blog', element: <BlogPage /> },
+      { path: 'blog/:slug', element: <BlogDetailPage /> },
+      { path: 'news', element: <NewsPage /> },
+      { path: 'news/:slug', element: <NewsDetailPage /> },
+      { path: 'gallery', element: <GalleryPage /> },
+      { path: 'trainings', element: <TrainingsPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  };
+}
+
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      // Public / Discovery Routes
-      {
-        path: PATHS.HOME,
-        element: <LandingPage />,
-      },
-      {
-        path: PATHS.JOURNAL,
-        element: <JournalPage />,
-      },
-      {
-        path: PATHS.EXPERTS,
-        element: <ExpertsPage />,
-      },
-      {
-        path: PATHS.EXPERT_DETAIL,
-        element: <PsychologistPage />,
-      },
-      {
-        path: PATHS.PSYCHOLOGIST,
-        element: <PsychologistPage />,
-      },
-      {
-        path: PATHS.BLOG,
-        element: <BlogPage />,
-      },
-      {
-        path: PATHS.BLOG_DETAIL,
-        element: <BlogDetailPage />,
-      },
-      {
-        path: PATHS.NEWS,
-        element: <NewsPage />,
-      },
-      {
-        path: PATHS.NEWS_DETAIL,
-        element: <NewsDetailPage />,
-      },
-      {
-        path: PATHS.GALLERY,
-        element: <GalleryPage />,
-      },
-      {
-        path: PATHS.TRAININGS,
-        element: <TrainingsPage />,
-      },
-      {
-        path: PATHS.ABOUT,
-        element: <AboutPage />,
-      },
-      {
-        path: PATHS.FAQ,
-        element: <FaqPage />,
-      },
-      {
-        path: PATHS.TERMS,
-        element: <TermsPage />,
-      },
-      {
-        path: PATHS.PRIVACY_POLICY,
-        element: <PrivacyPolicyPage />,
-      },
-      {
-        path: PATHS.PAYMENT_SUCCESS,
-        element: <PaymentSuccessPage />,
-      },
-      {
-        path: PATHS.PAYMENT_ERROR,
-        element: <PaymentErrorPage />,
-      },
-      {
-        path: PATHS.PAYMENT_RESULT,
-        element: <PaymentResultPage />,
-      },
-      {
-        path: PATHS.SESSION_INVITE_JOIN,
-        element: <CoupleInviteJoinPage />,
-      },
-      {
-        path: PATHS.SESSION_INVITE_JOIN_SHORT,
-        element: <CoupleInviteJoinPage />,
-      },
+      // Localized Public / SEO Routes (/az, /en, /ru)
+      createLocalizedPublicRoutes('az'),
+      createLocalizedPublicRoutes('en'),
+      createLocalizedPublicRoutes('ru'),
+
+      // Legacy Unprefixed Public Routes (SPA fallback redirects -> /az/...)
+      { path: PATHS.HOME, element: <LegacyPublicRedirect /> },
+      { path: PATHS.ABOUT, element: <LegacyPublicRedirect /> },
+      { path: PATHS.FAQ, element: <LegacyPublicRedirect /> },
+      { path: PATHS.TERMS, element: <LegacyPublicRedirect /> },
+      { path: PATHS.PRIVACY_POLICY, element: <LegacyPublicRedirect /> },
+      { path: PATHS.EXPERTS, element: <LegacyPublicRedirect /> },
+      { path: PATHS.BLOG, element: <LegacyPublicRedirect /> },
+      { path: PATHS.NEWS, element: <LegacyPublicRedirect /> },
+      { path: PATHS.GALLERY, element: <LegacyPublicRedirect /> },
+      { path: PATHS.TRAININGS, element: <LegacyPublicRedirect /> },
+      // Dynamic legacy routes resolve canonical slug single-hop inside page components
+      { path: PATHS.EXPERT_DETAIL, element: <PsychologistPage /> },
+      { path: PATHS.PSYCHOLOGIST, element: <PsychologistPage /> },
+      { path: PATHS.BLOG_DETAIL, element: <BlogDetailPage /> },
+      { path: PATHS.NEWS_DETAIL, element: <NewsDetailPage /> },
+
+      // Unprefixed Interactive / Callback / Auth Routes (preserved intact)
+      { path: PATHS.JOURNAL, element: <JournalPage /> },
+      { path: PATHS.PAYMENT_SUCCESS, element: <PaymentSuccessPage /> },
+      { path: PATHS.PAYMENT_ERROR, element: <PaymentErrorPage /> },
+      { path: PATHS.PAYMENT_RESULT, element: <PaymentResultPage /> },
+      { path: PATHS.SESSION_INVITE_JOIN, element: <CoupleInviteJoinPage /> },
+      { path: PATHS.SESSION_INVITE_JOIN_SHORT, element: <CoupleInviteJoinPage /> },
 
       // Auth Routes
-      {
-        path: PATHS.REGISTER,
-        element: <RegistrationPage />,
-      },
-      {
-        path: PATHS.FACE_CAPTURE,
-        element: <FaceCapturePage />,
-      },
-      {
-        path: PATHS.LOGIN,
-        element: <LoginPage />,
-      },
-      {
-        path: PATHS.FORGOT_PASSWORD,
-        element: <ForgotPasswordPage />,
-      },
-      {
-        path: PATHS.VERIFY_OTP,
-        element: <VerifyOtpPage />,
-      },
-      {
-        path: PATHS.NEW_PASSWORD,
-        element: <NewPasswordPage />,
-      },
-      {
-        path: PATHS.REGISTRATION_SUCCESS,
-        element: <RegistrationSuccessPage />,
-      },
-      {
-        path: PATHS.ONBOARDING,
-        element: <OnboardingPage />,
-      },
+      { path: PATHS.REGISTER, element: <RegistrationPage /> },
+      { path: PATHS.FACE_CAPTURE, element: <FaceCapturePage /> },
+      { path: PATHS.LOGIN, element: <LoginPage /> },
+      { path: PATHS.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
+      { path: PATHS.VERIFY_OTP, element: <VerifyOtpPage /> },
+      { path: PATHS.NEW_PASSWORD, element: <NewPasswordPage /> },
+      { path: PATHS.REGISTRATION_SUCCESS, element: <RegistrationSuccessPage /> },
+      { path: PATHS.ONBOARDING, element: <OnboardingPage /> },
 
       // Protected Authenticated Routes
       {
         element: <ProtectedRoute />,
         children: [
-          {
-            path: PATHS.SESSIONS,
-            element: <SessionsPage />,
-          },
-          {
-            path: PATHS.SESSION_VERIFY_FACE,
-            element: <SessionFaceVerificationPage />,
-          },
-          {
-            path: PATHS.SESSION_CALL,
-            element: <SessionCallPage />,
-          },
-          {
-            path: PATHS.PROFILE,
-            element: <ProfilePage />,
-          },
-          {
-            path: PATHS.SETTINGS,
-            element: <SettingsPage />,
-          },
-          {
-            path: PATHS.MINI_GAMES,
-            element: <MiniGamesPage />,
-          },
-          {
-            path: PATHS.BREATHING_GAME,
-            element: <BreathingGamePage />,
-          },
+          { path: PATHS.SESSIONS, element: <SessionsPage /> },
+          { path: PATHS.SESSION_VERIFY_FACE, element: <SessionFaceVerificationPage /> },
+          { path: PATHS.SESSION_CALL, element: <SessionCallPage /> },
+          { path: PATHS.PROFILE, element: <ProfilePage /> },
+          { path: PATHS.SETTINGS, element: <SettingsPage /> },
+          { path: PATHS.MINI_GAMES, element: <MiniGamesPage /> },
+          { path: PATHS.BREATHING_GAME, element: <BreathingGamePage /> },
         ],
       },
+
+      // Catch-all 404
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

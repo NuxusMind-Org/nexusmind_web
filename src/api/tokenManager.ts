@@ -21,16 +21,25 @@ export const registerOnLogoutCallback = (cb: () => void) => {
 
 // ── Token & User Storage Helpers ──────────────────────────────
 
+const getBrowserStorage = (): Storage | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
 export const getAccessToken = (): string | null => {
-  return localStorage.getItem(AUTH_TOKEN_KEY);
+  return getBrowserStorage()?.getItem(AUTH_TOKEN_KEY) ?? null;
 };
 
 export const getRefreshToken = (): string | null => {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
+  return getBrowserStorage()?.getItem(REFRESH_TOKEN_KEY) ?? null;
 };
 
 export const getUserId = (): number | null => {
-  const stored = localStorage.getItem(USER_ID_KEY);
+  const stored = getBrowserStorage()?.getItem(USER_ID_KEY);
   if (stored) {
     const parsed = parseInt(stored, 10);
     if (!isNaN(parsed)) return parsed;
@@ -39,7 +48,7 @@ export const getUserId = (): number | null => {
 };
 
 export const setUserId = (id: number | string): void => {
-  localStorage.setItem(USER_ID_KEY, String(id));
+  getBrowserStorage()?.setItem(USER_ID_KEY, String(id));
 };
 
 export const setTokens = ({
@@ -51,9 +60,10 @@ export const setTokens = ({
   refreshToken?: string;
   userId?: number | string;
 }): void => {
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
+  const storage = getBrowserStorage();
+  storage?.setItem(AUTH_TOKEN_KEY, token);
   if (refreshToken) {
-    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    storage?.setItem(REFRESH_TOKEN_KEY, refreshToken);
   }
 
   // If userId is explicitly passed, save it
@@ -70,9 +80,10 @@ export const setTokens = ({
 };
 
 export const clearTokens = (): void => {
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-  localStorage.removeItem(USER_ID_KEY);
+  const storage = getBrowserStorage();
+  storage?.removeItem(AUTH_TOKEN_KEY);
+  storage?.removeItem(REFRESH_TOKEN_KEY);
+  storage?.removeItem(USER_ID_KEY);
 };
 
 export const hasValidSession = (): boolean => {
@@ -183,6 +194,10 @@ export const handleAuthFailure = (redirect = true): void => {
       PATHS.NEW_PASSWORD,
       PATHS.VERIFY_OTP,
       PATHS.HOME,
+      PATHS.ABOUT,
+      PATHS.FAQ,
+      PATHS.TERMS,
+      PATHS.PRIVACY_POLICY,
       PATHS.EXPERTS,
       '/experts',
       '/psychologist',
@@ -192,8 +207,11 @@ export const handleAuthFailure = (redirect = true): void => {
       PATHS.BLOG,
       PATHS.JOURNAL,
     ];
-    const currentPath = window.location.pathname;
-    const isPublic = publicPaths.some((p) => currentPath === p || currentPath.startsWith(p + '/'));
+    const rawPath = window.location.pathname;
+    const strippedPath = rawPath.replace(/^\/(az|en|ru)(?=\/|$)/i, '') || '/';
+    const isPublic =
+      /^\/(az|en|ru)(?:\/|$)/i.test(rawPath) ||
+      publicPaths.some((p) => strippedPath === p || strippedPath.startsWith(p + '/'));
 
     if (!isPublic) {
       window.location.href = PATHS.LOGIN;

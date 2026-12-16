@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { AppIcon } from '@/components';
+import { AppIcon, SEO } from '@/components';
 import { psychologists as mockPsychologists } from '@/features/landing/data/psychologists';
 import { doctorsApi } from '@/api/doctors.api';
 import type { DoctorPriceResponse } from '@/api/types';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 import { mapDoctorToPsychologist, resolveDoctorPrice } from '@/utils/mappers';
-import { normalizeLang } from '@/utils/multilingual';
+import { useActiveLocale } from '@/hooks/useLocale';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
 import { Footer } from '@/features/landing/components/Footer';
@@ -18,10 +18,10 @@ type CategoryFilter = 'all' | 'anxiety' | 'family' | 'child' | 'trauma';
 type SortOption = 'default' | 'name' | 'price-asc' | 'price-desc';
 
 export const ExpertsPage = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: currentUser } = useCurrentUser();
   const userAge = currentUser?.age ? Number(currentUser.age) : undefined;
-  const currentLang = normalizeLang(i18n.resolvedLanguage || i18n.language);
+  const currentLang = useActiveLocale();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
@@ -88,7 +88,9 @@ export const ExpertsPage = () => {
           (expert.specialty && expert.specialty.toLowerCase().includes(q)) ||
           expert.title.toLowerCase().includes(q) ||
           expert.description.toLowerCase().includes(q) ||
-          (expert.tags && expert.tags.some(tag => tag.toLowerCase().includes(q)))
+          (expert.tags && expert.tags.some((tag) => tag.toLowerCase().includes(q))) ||
+          (expert.therapyMethods &&
+            expert.therapyMethods.some((method) => method.toLowerCase().includes(q)))
       );
     }
 
@@ -188,6 +190,14 @@ export const ExpertsPage = () => {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white bg-landing-gradient">
+      <SEO
+        metaTitle={t('seo.experts.title', 'Psixoloqlar və mütəxəssislər | NexusMind')}
+        metaDescription={t(
+          'seo.experts.description',
+          'Təşviş, depressiya, ailə, uşaq və travma üzrə təsdiqlənmiş klinik psixoloq və terapevtlərimizlə tanış olun və onlayn seans təyin edin.'
+        )}
+        canonicalPath={`/${currentLang}/experts`}
+      />
       <LandingNavbar activePage="experts" />
 
       <main className="flex-1 w-full px-4 sm:px-8 lg:px-[54px] py-8 sm:py-12 flex flex-col gap-8">

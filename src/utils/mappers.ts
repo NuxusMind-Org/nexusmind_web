@@ -8,6 +8,7 @@ import {
   type SupportedLang,
 } from './multilingual';
 import { resolveMediaUrlWithFallback } from './mediaUrl';
+import { buildExpertSlug } from './slug';
 
 const FALLBACK_LABELS: Record<
   SupportedLang,
@@ -106,6 +107,7 @@ export const mapDoctorToPsychologist = (
   const resolvedTitle = explicitTitle || resolvedMajor || labels.defaultTitle;
 
   const specializations = getLocalizedList(doc.specializations, targetLang);
+  const therapyMethods = getLocalizedList(doc.therapy ?? doc.therapyMethods, targetLang);
   const languages = getLocalizedList(doc.languages, targetLang);
   const educationList = getLocalizedList(doc.education, targetLang);
   const certifications = getLocalizedList(doc.certificates, targetLang);
@@ -123,8 +125,11 @@ export const mapDoctorToPsychologist = (
     ? doc.experienceYear
     : 0;
 
+  const resolvedId = doc.id ?? 0;
+
   return {
-    id: doc.id ?? Math.random(),
+    id: resolvedId,
+    slug: buildExpertSlug({ id: resolvedId, name: resolvedName }),
     name: resolvedName,
     title: resolvedTitle,
     specialty: explicitTitle || resolvedMajor || specializations[0] || labels.defaultTitle,
@@ -136,6 +141,7 @@ export const mapDoctorToPsychologist = (
     description: getLocalizedTitle(doc.bio, targetLang, labels.defaultBio),
     languages,
     tags: specializations,
+    therapyMethods,
     education,
     certifications,
     trainings,

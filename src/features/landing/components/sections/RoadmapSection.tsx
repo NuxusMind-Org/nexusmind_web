@@ -1,6 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@iconify/react';
+import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import roadmap01 from '@/assets/roadmap01.webp';
 import roadmap02 from '@/assets/roadmap02.webp';
 import roadmap03 from '@/assets/roadmap03.webp';
@@ -22,7 +24,7 @@ interface RoadmapCardProps {
   subtitle?: string;
   description?: string;
   ctaLabel: string;
-  onCta: () => void;
+  to: string;
 }
 
 const RoadmapCard = ({
@@ -34,7 +36,7 @@ const RoadmapCard = ({
   subtitle,
   description,
   ctaLabel,
-  onCta,
+  to,
 }: RoadmapCardProps) => (
   <div
     className="group relative w-full h-auto min-h-[420px] sm:min-h-[460px] md:min-h-[480px] lg:min-h-[520px] rounded-[24px] sm:rounded-[32px] md:rounded-[40px] overflow-hidden p-6 sm:p-9 md:p-11 lg:p-12 flex flex-col justify-between shadow-[0_20px_50px_rgba(0,0,0,0.35)] border border-white/10 transition-all duration-300 hover:shadow-[0_25px_60px_rgba(0,0,0,0.5)]"
@@ -65,16 +67,15 @@ const RoadmapCard = ({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onCta}
+      <Link
+        to={to}
         className="inline-flex items-center gap-3 text-white text-[15px] sm:text-[17px] md:text-[18px] lg:text-[19px] font-medium self-start cursor-pointer group/btn mt-6 sm:mt-8 transition-transform duration-200 hover:translate-x-1"
       >
         <span className="group-hover/btn:underline underline-offset-4">{ctaLabel}</span>
         <span className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full border border-white/80 group-hover/btn:border-white group-hover/btn:bg-white/15 transition-all">
           <Icon icon="lucide:arrow-right" className="w-4 h-4 sm:w-5 sm:h-5 md:w-5 md:h-5" />
         </span>
-      </button>
+      </Link>
     </div>
     <img
       src={image}
@@ -89,7 +90,7 @@ const RoadmapCard = ({
 
 export const RoadmapSection = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const toLocale = useLocalePath();
   const {
     roadmapRef,
     card1Ref,
@@ -101,10 +102,6 @@ export const RoadmapSection = () => {
     arrow2Path,
     arrow2Chevron,
   } = useRoadmapMascot();
-
-  const goToLogin = () => navigate('/login');
-  const goToJournal = () => navigate('/journal');
-  const goToExperts = () => navigate('/experts');
 
   return (
     <section
@@ -188,7 +185,7 @@ export const RoadmapSection = () => {
                 'Qısa test və gündəlik qeydlər vasitəsilə emosional vəziyyətini müşahidə et. Stres səviyyənə dair nəticələr və ilkin tövsiyələr sənə növbəti addımını müəyyənləşdirməyə kömək edə bilər. Neksi bu yolda sənə bələdçilik edəcək.'
               )}
               ctaLabel={t('roadmap.card1Cta', 'Özünü tanı')}
-              onCta={goToLogin}
+              to={PATHS.LOGIN}
             />
           </ScrollReveal>
 
@@ -208,7 +205,7 @@ export const RoadmapSection = () => {
                 'Sənə uyğun mütəxəssislə məxfi şəkildə əlaqə qur. Onlayn və ya VR seansını seçərək psixoloji dəstək al.'
               )}
               ctaLabel={t('roadmap.card2Cta', 'Mütəxəssislər')}
-              onCta={goToExperts}
+              to={toLocale(PATHS.EXPERTS)}
             />
           </ScrollReveal>
 
@@ -228,7 +225,7 @@ export const RoadmapSection = () => {
                 'Nəfəs məşqləri ilə rahatlamağa çalış. “Hekayəni paylaş” bölməsində fikirlərini yazılı və ya səsli şəkildə ifadə et. Qeyd dəftərçəsində qeyd apararaq özünü necə hiss etdiyini və irəliləyişini izlə.'
               )}
               ctaLabel={t('roadmap.card3Cta', 'Qeyd dəftərçəsi')}
-              onCta={goToJournal}
+              to={PATHS.JOURNAL}
             />
           </ScrollReveal>
         </div>

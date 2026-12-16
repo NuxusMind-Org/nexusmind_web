@@ -469,6 +469,8 @@ export interface DoctorDto {
   education?: LocalizedListValue;
   certificates?: LocalizedListValue;
   specializations?: LocalizedListValue;
+  therapy?: LocalizedListValue;
+  therapyMethods?: LocalizedListValue;
   trainings?: string[];
 }
 
@@ -520,6 +522,8 @@ export interface DoctorResponseDto {
   education?: LocalizedListValue;
   languages?: LocalizedListValue;
   specializations?: LocalizedListValue;
+  therapy?: LocalizedListValue;
+  therapyMethods?: LocalizedListValue;
   certificates?: LocalizedListValue;
   prices?: DoctorPriceDto[];
 }
@@ -543,6 +547,8 @@ export interface DoctorEntity {
   education?: LocalizedListValue;
   certificates?: LocalizedListValue;
   specializations?: LocalizedListValue;
+  therapy?: LocalizedListValue;
+  therapyMethods?: LocalizedListValue;
   trainings?: string[];
   prices?: DoctorPriceEntity[];
 }

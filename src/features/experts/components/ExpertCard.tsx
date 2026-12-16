@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppIcon, SmartImage } from '@/components';
-import { PATHS } from '@/routes/paths';
+import { buildExpertPath } from '@/utils/slug';
+import { useActiveLocale } from '@/hooks/useLocale';
 import type { Psychologist } from '@/features/landing/types/psychologist.types';
 import defaultAvatar from '@/assets/avatar1.webp';
 
@@ -11,23 +12,12 @@ interface ExpertCardProps {
 
 export const ExpertCard = ({ expert }: ExpertCardProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  const handleCardClick = () => {
-    navigate(PATHS.PSYCHOLOGIST.replace(':id', String(expert.id)));
-  };
+  const lang = useActiveLocale();
+  const detailPath = buildExpertPath(expert, lang);
 
   return (
-    <div
-      onClick={handleCardClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleCardClick();
-        }
-      }}
-      role="button"
-      tabIndex={0}
+    <Link
+      to={detailPath}
       className="group relative w-full aspect-[350/470] rounded-[24px] overflow-hidden bg-[#1A2836] border border-white/10 hover:border-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_44px_rgba(0,0,0,0.5)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between p-5 select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
     >
       {/* 1. Full-bleed Doctor Portrait Image - Bright, sharp and clear */}
@@ -105,6 +95,6 @@ export const ExpertCard = ({ expert }: ExpertCardProps) => {
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };

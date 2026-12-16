@@ -1,5 +1,6 @@
 export type Psychologist = {
   id: number;
+  slug?: string;
   name: string;
   title: string;
   experience?: string;
@@ -10,6 +11,7 @@ export type Psychologist = {
   description: string;
   languages: string[];
   tags: string[];
+  therapyMethods?: string[];
   education: { uni: string; degree: string }[];
   certifications: string[];
   trainings?: string[];

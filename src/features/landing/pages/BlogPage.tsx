@@ -1,15 +1,15 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AppIcon, SmartImage } from '@/components';
+import { Link } from 'react-router-dom';
+import { AppIcon, SEO, SmartImage } from '@/components';
 import { useTranslation } from 'react-i18next';
 import { useBlogsList } from '../hooks/useContentQueries';
 import {
   mapBlogToSimilarBlogCard,
   parseTimestamp,
-  resolveContentLang,
 } from '@/utils/contentMappers';
+import { buildBlogPath } from '@/utils/slug';
+import { useActiveLocale } from '@/hooks/useLocale';
 import { POPULAR_TOPICS } from '../constants/blog';
-import { PATHS } from '@/routes/paths';
 import { Footer } from '../components/Footer';
 import { LandingNavbar } from '../components/LandingNavbar';
 import { CardGridSkeleton } from '../components/skeletons';
@@ -19,9 +19,8 @@ import newsBrainArt from '@/assets/news/news_brain_art.webp';
 const BLOGS_PER_PAGE = 6;
 
 export const BlogPage = () => {
-  const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
-  const lang = resolveContentLang(i18n.resolvedLanguage || i18n.language);
+  const { t } = useTranslation();
+  const lang = useActiveLocale();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [emailInput, setEmailInput] = useState('');
@@ -91,6 +90,14 @@ export const BlogPage = () => {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white bg-landing-gradient">
+      <SEO
+        metaTitle={t('seo.blog.title', 'Psixologiya bloqu və məqalələr | NexusMind')}
+        metaDescription={t(
+          'seo.blog.description',
+          'Streslə mübarizə, emosional sağlamlıq, münasibətlər və müasir psixoterapiya haqqında mütəxəssis məqalələrini oxuyun.'
+        )}
+        canonicalPath={`/${lang}/blog`}
+      />
       <LandingNavbar activePage="blog" />
 
       {/* Page Content */}
@@ -112,8 +119,8 @@ export const BlogPage = () => {
         )}
 
         {!isLoading && featuredBlog && (
-          <div
-            onClick={() => navigate(PATHS.BLOG_DETAIL.replace(':id', String(featuredBlog.id)))}
+          <Link
+            to={buildBlogPath(featuredBlog, lang)}
             className="w-full max-w-[1295px] flex flex-col lg:flex-row border border-[#FFFFFF38] rounded-[12px] overflow-hidden bg-[#FFFFFF0D] backdrop-blur-md hover:border-white/30 transition-all duration-300 lg:h-[500px] lg:min-h-[500px] cursor-pointer group"
           >
             {/* Left Block - Image */}
@@ -164,15 +171,12 @@ export const BlogPage = () => {
                     </>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="bg-[#5c16c5] hover:bg-[#6f25db] text-white text-[14px] font-semibold px-6 py-2.5 rounded-full cursor-pointer transition-all duration-300 select-none"
-                >
+                <span className="bg-[#5c16c5] group-hover:bg-[#6f25db] text-white text-[14px] font-semibold px-6 py-2.5 rounded-full transition-all duration-300 select-none">
                   {t('blog.readMore')}
-                </button>
+                </span>
               </div>
             </div>
-          </div>
+          </Link>
         )}
 
         {/* Section 3: Similar / All Blogs */}
@@ -219,9 +223,9 @@ export const BlogPage = () => {
               )}
 
               {!isLoading && paginatedBlogs.map((blog) => (
-                <div
+                <Link
                   key={blog.id}
-                  onClick={() => navigate(PATHS.BLOG_DETAIL.replace(':id', String(blog.id)))}
+                  to={buildBlogPath(blog, lang)}
                   className="bg-[#182a3c]/80 backdrop-blur-md border border-white/10 rounded-[18px] overflow-hidden flex flex-col justify-between hover:border-white/30 hover:shadow-2xl transition-all duration-300 group cursor-pointer"
                 >
                   {/* Image & Badge Container */}
@@ -260,7 +264,7 @@ export const BlogPage = () => {
                       </span>
                     </div>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
 

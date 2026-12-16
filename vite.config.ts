@@ -55,4 +55,7 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@livekit/components-styles'],
   },
+  ssr: {
+    noExternal: ['react-helmet-async'],
+  },
 })

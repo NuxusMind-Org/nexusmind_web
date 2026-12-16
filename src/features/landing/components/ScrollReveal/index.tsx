@@ -11,11 +11,20 @@ interface ScrollRevealProps {
 export const ScrollReveal = forwardRef<HTMLDivElement, ScrollRevealProps>(
   ({ children, className = '', threshold = 0.05, rootMargin = '0px 0px -20px 0px', once = false }, ref) => {
     const internalRef = useRef<HTMLDivElement | null>(null);
-    const [isVisible, setIsVisible] = useState(false);
+    // Start visible so SSR HTML, non-JS crawlers, and initial hydration paint
+    // all content immediately without hiding text behind opacity-0.
+    const [isVisible, setIsVisible] = useState(true);
 
     useEffect(() => {
+      if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
       const currentElement = internalRef.current;
       if (!currentElement) return;
+
+      // Only hide & reveal elements that are genuinely below the initial viewport
+      const initialRect = currentElement.getBoundingClientRect();
+      if (initialRect.top > window.innerHeight * 1.05) {
+        setIsVisible(false);
+      }
 
       const observer = new IntersectionObserver(
         ([entry]) => {

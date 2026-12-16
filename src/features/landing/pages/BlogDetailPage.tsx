@@ -1,5 +1,5 @@
-import { useRef, useMemo } from 'react';
-import { useNavigate, Link, useParams } from 'react-router-dom';
+import { useRef, useMemo, useEffect } from 'react';
+import { useNavigate, Link, useParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
 import { LandingNavbar } from '../components/LandingNavbar';
@@ -14,22 +14,41 @@ import {
   formatLocalizedDate,
   mapBlogToSimilarBlogCard,
   parseTimestamp,
-  resolveContentLang,
 } from '@/utils/contentMappers';
 import { resolveMediaUrlWithFallback } from '@/utils/mediaUrl';
 import { POPULAR_TOPICS } from '../constants/blog';
 import { SEO, AppIcon, SmartImage } from '@/components';
 import { getLocalizedTitle } from '@/utils/multilingual';
+import { buildBlogPath, buildBlogSlug, parseIdFromSlug, slugify } from '@/utils/slug';
+import { useActiveLocale, useLocalePath } from '@/hooks/useLocale';
 
 export const BlogDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug: slugParam, id: legacyIdParam } = useParams<{ slug?: string; id?: string }>();
+  const rawParam = slugParam || legacyIdParam;
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
-  const lang = resolveContentLang(i18n.resolvedLanguage || i18n.language);
+  const location = useLocation();
+  const { t } = useTranslation();
+  const lang = useActiveLocale();
+  const toLocale = useLocalePath();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { data: fetchedBlog, isLoading } = useBlogDetail(id);
-  const { data: allBlogDtos } = useBlogsList();
+  const { data: allBlogDtos, isLoading: isListLoading } = useBlogsList();
+
+  const parsedId = useMemo(() => {
+    const directId = parseIdFromSlug(rawParam);
+    if (directId !== null) return directId;
+    if (!rawParam || !Array.isArray(allBlogDtos)) return undefined;
+    const normalizedParam = slugify(rawParam);
+    const matched = allBlogDtos.find(
+      (dto) =>
+        (dto.slug && slugify(dto.slug) === normalizedParam) ||
+        slugify(getLocalizedTitle(dto.title || dto.titleDto, lang, '')) === normalizedParam
+    );
+    return matched?.id;
+  }, [rawParam, allBlogDtos, lang]);
+
+  const { data: fetchedBlog, isLoading: isDetailLoading } = useBlogDetail(parsedId);
+  const isLoading = isDetailLoading || (parsedId === undefined && isListLoading);
 
   const blog: BlogResponse | null = useMemo(() => {
     if (fetchedBlog && (fetchedBlog.id || fetchedBlog.title)) {
@@ -54,6 +73,37 @@ export const BlogDetailPage = () => {
     ? getLocalizedTitle(blog.title || blog.titleDto, lang, t('blog.title'))
     : '';
 
+  const canonicalBlogSlug = blog?.id
+    ? buildBlogSlug({ id: blog.id, slug: blog.slug, title: blogTitle })
+    : undefined;
+  const canonicalBlogPath = blog?.id
+    ? buildBlogPath({ id: blog.id, slug: blog.slug, title: blogTitle }, lang)
+    : undefined;
+
+  const blogAlternates = useMemo(() => {
+    if (!blog?.id) return undefined;
+    return {
+      az: buildBlogPath(
+        { id: blog.id, slug: blog.slug, title: getLocalizedTitle(blog.title || blog.titleDto, 'az', blogTitle) },
+        'az'
+      ),
+      en: buildBlogPath(
+        { id: blog.id, slug: blog.slug, title: getLocalizedTitle(blog.title || blog.titleDto, 'en', blogTitle) },
+        'en'
+      ),
+      ru: buildBlogPath(
+        { id: blog.id, slug: blog.slug, title: getLocalizedTitle(blog.title || blog.titleDto, 'ru', blogTitle) },
+        'ru'
+      ),
+    };
+  }, [blog, blogTitle]);
+
+  useEffect(() => {
+    if (canonicalBlogPath && location.pathname !== canonicalBlogPath) {
+      navigate(canonicalBlogPath, { replace: true });
+    }
+  }, [canonicalBlogPath, location.pathname, navigate]);
+
   const introText = blog
     ? getLocalizedTitle(blog.introText || blog.shortDescription, lang, '')
     : '';
@@ -77,7 +127,7 @@ export const BlogDetailPage = () => {
   }, [blog?.metaKeywords]);
 
   const relatedBlogs = useMemo(() => {
-    const currentId = blog?.id ?? (id ? Number(id) : -1);
+    const currentId = blog?.id ?? parsedId ?? -1;
     if (!Array.isArray(allBlogDtos)) return [];
 
     return allBlogDtos
@@ -85,7 +135,7 @@ export const BlogDetailPage = () => {
       .sort((a, b) => parseTimestamp(b.createdAt) - parseTimestamp(a.createdAt))
       .map((dto) => mapBlogToSimilarBlogCard(dto, lang))
       .slice(0, 6);
-  }, [allBlogDtos, blog?.id, id, lang]);
+  }, [allBlogDtos, blog?.id, parsedId, lang]);
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white bg-landing-gradient">
@@ -98,9 +148,10 @@ export const BlogDetailPage = () => {
       {!isLoading && !blog && (
         <>
           <SEO
-            metaTitle={`${t('blog.title')} | NexusMind`}
-            metaDescription={t('blog.subtitle')}
+            metaTitle={t('seo.notFound.title', 'Səhifə tapılmadı | NexusMind')}
+            metaDescription={t('blog.notFoundDesc')}
             contentType="blog"
+            noIndex
           />
           <main className="flex-1 w-full px-4 sm:px-8 md:px-12 lg:px-[72px] pt-[60px] pb-[80px] flex flex-col items-center justify-center">
             <div className="w-full max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-8 flex flex-col items-center text-center gap-4 shadow-xl">
@@ -111,14 +162,13 @@ export const BlogDetailPage = () => {
               <p className="text-sm text-white/70">
                 {t('blog.notFoundDesc')}
               </p>
-              <button
-                type="button"
-                onClick={() => navigate(PATHS.BLOG)}
+              <Link
+                to={toLocale(PATHS.BLOG)}
                 className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-nav-action font-semibold transition-colors cursor-pointer border border-white/20"
               >
                 <AppIcon icon="lucide:arrow-left" className="w-4 h-4" />
                 <span>{t('blog.title')}</span>
-              </button>
+              </Link>
             </div>
           </main>
         </>
@@ -128,10 +178,26 @@ export const BlogDetailPage = () => {
       {!isLoading && blog && (
         <>
           <SEO
-            metaTitle={blog.metaTitle || blogTitle}
-            metaDescription={getLocalizedTitle(blog.metaDescription || blog.shortDescription, lang, '')}
-            slug={blog.slug || blog.id}
-            schemaMarkup={blog.schemaMarkup}
+            metaTitle={blog.metaTitle || `${blogTitle} | NexusMind`}
+            metaDescription={getLocalizedTitle(blog.metaDescription || blog.shortDescription || blog.introText, lang, '')}
+            canonicalPath={canonicalBlogPath}
+            alternates={blogAlternates}
+            slug={canonicalBlogSlug}
+            schemaMarkup={
+              blog.schemaMarkup || {
+                '@context': 'https://schema.org',
+                '@type': 'Article',
+                headline: blogTitle,
+                description: getLocalizedTitle(blog.metaDescription || blog.shortDescription || blog.introText, lang, ''),
+                image: blogCoverImage,
+                datePublished: blog.createdAt,
+                dateModified: blog.updatedAt || blog.createdAt,
+                author: blog.authorName
+                  ? { '@type': 'Person', name: blog.authorName }
+                  : { '@type': 'Organization', name: 'NexusMind' },
+                publisher: { '@type': 'Organization', name: 'NexusMind' },
+              }
+            }
             metaKeywords={blog.metaKeywords}
             contentType="blog"
             image={blogCoverImage}
@@ -148,11 +214,11 @@ export const BlogDetailPage = () => {
 
               {/* Breadcrumbs Trace */}
               <div className="flex items-center gap-2 text-xs sm:text-sm text-white/70 font-medium select-none overflow-x-auto no-scrollbar whitespace-nowrap">
-                <Link to={PATHS.HOME} className="hover:text-white transition-colors">
+                <Link to={toLocale(PATHS.HOME)} className="hover:text-white transition-colors">
                   {t('nav.home')}
                 </Link>
                 <AppIcon icon="lucide:chevron-right" size={14} className="text-white/40" />
-                <Link to={PATHS.BLOG} className="hover:text-white transition-colors">
+                <Link to={toLocale(PATHS.BLOG)} className="hover:text-white transition-colors">
                   {t('blog.title')}
                 </Link>
                 <AppIcon icon="lucide:chevron-right" size={14} className="text-white/40" />
@@ -248,13 +314,12 @@ export const BlogDetailPage = () => {
                 })}
 
                 {/* Back button */}
-                <button
-                  type="button"
-                  onClick={() => navigate(PATHS.BLOG)}
+                <Link
+                  to={toLocale(PATHS.BLOG)}
                   className="mr-auto mt-4 text-[#00f2ff] hover:underline font-semibold text-sm flex items-center gap-2 cursor-pointer select-none"
                 >
                   <span>← {t('blog.title')}</span>
-                </button>
+                </Link>
               </div>
 
               {/* Right Column: Sidebar Panels (32%) */}
@@ -270,13 +335,12 @@ export const BlogDetailPage = () => {
                   <p className="text-[#1E0A42]/75 text-[14px] leading-relaxed font-normal">
                     Mütəxəssislərimiz sizə kömək etməyə hazırdır.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => navigate(PATHS.EXPERTS)}
-                    className="w-full py-3 bg-[#482476] hover:bg-[#3b1d62] text-white rounded-[12px] text-sm font-bold transition-colors cursor-pointer text-center select-none shadow-md border-0"
+                  <Link
+                    to={toLocale(PATHS.EXPERTS)}
+                    className="w-full py-3 bg-[#482476] hover:bg-[#3b1d62] text-white rounded-[12px] text-sm font-bold transition-colors cursor-pointer text-center select-none shadow-md border-0 block"
                   >
                     Məsləhət Alın
-                  </button>
+                  </Link>
                 </div>
 
                 {/* Widget 2: Sanctuary Podcast Player Card */}
@@ -332,7 +396,7 @@ export const BlogDetailPage = () => {
                     {t('blog.similarBlogs')}
                   </h3>
                   <Link
-                    to={PATHS.BLOG}
+                    to={toLocale(PATHS.BLOG)}
                     className="text-white/60 hover:underline text-sm font-semibold flex items-center gap-1 group select-none"
                   >
                     <span>{t('news.all', 'Hamısını gör')}</span>
@@ -362,9 +426,9 @@ export const BlogDetailPage = () => {
                     className="w-full flex flex-row overflow-x-auto gap-6 no-scrollbar scroll-smooth snap-x snap-mandatory py-2"
                   >
                     {relatedBlogs.map((item) => (
-                      <div
+                      <Link
                         key={item.id}
-                        onClick={() => navigate(PATHS.BLOG_DETAIL.replace(':id', String(item.id)))}
+                        to={buildBlogPath(item, lang)}
                         className="bg-[#182a3c]/80 backdrop-blur-md rounded-[18px] overflow-hidden border border-white/10 flex flex-col hover:border-white/30 transition-all duration-300 w-full sm:w-[380px] shrink-0 snap-start cursor-pointer group"
                       >
                         <div className="w-full aspect-[16/10] relative overflow-hidden bg-[#101c29]">
@@ -397,7 +461,7 @@ export const BlogDetailPage = () => {
                             </span>
                           </div>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>

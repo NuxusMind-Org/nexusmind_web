@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir api/_ssr && node scripts/postbuild-ssr.mjs",
+    "build:client": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:ssr": "node scripts/preview-ssr.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

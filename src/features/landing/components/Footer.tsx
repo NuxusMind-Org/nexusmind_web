@@ -5,11 +5,13 @@ import nexusLogo from '@/assets/svg/new_nexusmind_logo_full.svg';
 import qrCodeDemo from '@/assets/svg/qrCodeDemo.svg';
 import appInterface from '@/assets/home.webp';
 import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import { useTranslation } from 'react-i18next';
 import { PsychologistApplicationModal } from './PsychologistApplicationModal';
 
 export const Footer = () => {
   const { t } = useTranslation();
+  const toLocale = useLocalePath();
   const millinetRef = useRef<HTMLDivElement>(null);
   const [isCareerModalOpen, setIsCareerModalOpen] = useState(false);
 
@@ -34,7 +36,7 @@ export const Footer = () => {
           <div className="w-full lg:flex-1 min-w-0 flex flex-col">
             {/* Header Logo */}
             <div className="flex items-center mb-10">
-              <Link to={PATHS.HOME} className="flex items-center gap-2 sm:gap-2.5 select-none">
+              <Link to={toLocale(PATHS.HOME)} className="flex items-center gap-2 sm:gap-2.5 select-none">
                 <img src={nexusLogo} alt="NexusMind Logo" className="h-[48px] sm:h-[58px] w-auto object-contain" />
               </Link>
             </div>
@@ -46,19 +48,22 @@ export const Footer = () => {
                 <h4 className="font-bold text-footer-heading sm:text-footer-heading-lg mb-2 tracking-wide ponnala-nudge">
                   {t('footer.quickLinks', 'Cəld Keçidlər')}
                 </h4>
-                <Link to={PATHS.FAQ} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                <Link to={toLocale(PATHS.FAQ)} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
                   {t('footer.faq', 'FAQ')}
                 </Link>
-                <Link to={PATHS.ABOUT} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                <Link to={toLocale(PATHS.ABOUT)} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
                   {t('footer.about', 'Haqqımızda')}
                 </Link>
-                <Link to="#experts" className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                <Link to={toLocale(PATHS.EXPERTS)} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
                   {t('footer.experts', 'Mütəxəssislər')}
                 </Link>
-                <Link to={PATHS.TERMS} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                <Link to={toLocale(PATHS.BLOG)} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                  {t('nav.blog', 'Blog')}
+                </Link>
+                <Link to={toLocale(PATHS.TERMS)} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
                   {t('footer.terms', 'İstifadə şərtləri')}
                 </Link>
-                <Link to={PATHS.PRIVACY_POLICY} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
+                <Link to={toLocale(PATHS.PRIVACY_POLICY)} className="text-white/80 hover:text-white transition-colors text-footer-link sm:text-footer-link-lg ponnala-nudge">
                   {t('footer.privacyPolicy', 'Məxfilik siyasəti')}
                 </Link>
               </div>
@@ -184,7 +189,7 @@ export const Footer = () => {
 
                 {/* LinkedIn */}
                 <a
-                  href="https://www.linkedin.com/company/135324814/admin/page-posts/published/"
+                  href="https://www.linkedin.com/company/nexusmind-platform/?viewAsMember=true"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { AppIcon, SmartImage } from '@/components';
 import { useTranslation } from 'react-i18next';
-import { PATHS } from '@/routes/paths';
+import { buildNewsPath } from '@/utils/slug';
+import { useActiveLocale } from '@/hooks/useLocale';
 import type { NewsItem } from '../../constants/news';
 import newsConference from '@/assets/news/news_conference.webp';
 
@@ -11,7 +12,8 @@ interface NewsCardProps {
 
 export const NewsCard = ({ item }: NewsCardProps) => {
   const { t } = useTranslation();
-  const detailPath = PATHS.NEWS_DETAIL.replace(':id', String(item.id));
+  const lang = useActiveLocale();
+  const detailPath = buildNewsPath(item, lang);
 
   return (
     <div className="bg-[#1e293b]/30 backdrop-blur-md rounded-lg overflow-hidden border border-white/10 shadow-xl flex flex-col h-full group hover:border-white/20 hover:translate-y-[-4px] transition-all duration-300">

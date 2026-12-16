@@ -23,7 +23,16 @@ const AUTH_EXCLUDED_ENDPOINTS = [
   '/api/calls/join/',
 ];
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+const nodeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+  ?.env;
+
+const resolvedApiBase =
+  nodeEnv?.BACKEND_API_URL ||
+  nodeEnv?.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://api.nexusmind.az';
+
+export const API_BASE_URL = resolvedApiBase.replace(/\/+$/, '');
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

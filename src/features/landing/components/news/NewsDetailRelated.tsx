@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import { NewsCard } from './NewsCard';
 import type { NewsItem } from '../../constants/news';
 
@@ -10,6 +11,7 @@ interface NewsDetailRelatedProps {
 
 export const NewsDetailRelated = ({ items }: NewsDetailRelatedProps) => {
   const { t } = useTranslation();
+  const toLocale = useLocalePath();
 
   if (items.length === 0) return null;
 
@@ -21,7 +23,7 @@ export const NewsDetailRelated = ({ items }: NewsDetailRelatedProps) => {
           {t('news.otherNews', 'Oxşar Xəbərlər')}
         </h3>
         <Link
-          to={PATHS.NEWS}
+          to={toLocale(PATHS.NEWS)}
           className="text-white/60 hover:text-[#00f2ff] text-[14px] font-semibold transition-colors flex items-center gap-1.5 group select-none"
         >
           <span>{t('news.all', 'Hamısını gör')}</span>

@@ -1,13 +1,13 @@
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PATHS } from '@/routes/paths';
+import { useLocalePath } from '@/hooks/useLocale';
 import nexiePointer from '@/assets/nexie/nexie_pointer_new.webp';
 import { ScrollReveal } from '../ScrollReveal';
 import { HeroCtaButton } from './HeroCtaButton';
 
 export const HeroSection = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const toLocale = useLocalePath();
 
   return (
     <section
@@ -32,11 +32,11 @@ export const HeroSection = () => {
            * sm+: auto width, side-by-side row.
            */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 w-[58%] sm:w-auto">
-            <HeroCtaButton variant="primary" onClick={() => navigate(PATHS.REGISTER)}>
+            <HeroCtaButton variant="primary" to={PATHS.REGISTER}>
               {t('hero.cta', 'İndi başla')}
             </HeroCtaButton>
 
-            <HeroCtaButton variant="secondary" onClick={() => navigate(PATHS.EXPERTS)}>
+            <HeroCtaButton variant="secondary" to={toLocale(PATHS.EXPERTS)}>
               {t('hero.secondary_cta', 'Psixoloqunu seç')}
             </HeroCtaButton>
           </div>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import feelingsBg1024 from '@/assets/bg/Change_image_color_tones_7440143b_2K_1024w.webp';
 import feelingsBg1920 from '@/assets/bg/Change_image_color_tones_7440143b_2K_1920w.webp';
 import { PATHS } from '@/routes/paths';
@@ -10,16 +10,8 @@ import { SmartImage } from '@/components';
 
 export const FeelingsMatterSection = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
-
-  const handleNavigate = () => {
-    if (isAuthenticated) {
-      navigate(PATHS.JOURNAL);
-    } else {
-      navigate(PATHS.REGISTER);
-    }
-  };
+  const ctaPath = isAuthenticated ? PATHS.JOURNAL : PATHS.REGISTER;
 
   return (
     <section
@@ -67,13 +59,12 @@ export const FeelingsMatterSection = () => {
             )}
           </p>
 
-          <button
-            type="button"
-            onClick={handleNavigate}
+          <Link
+            to={ctaPath}
             className="inline-flex items-center justify-center bg-black hover:bg-neutral-900 active:scale-95 text-white font-medium text-[16px] sm:text-[18px] px-8 sm:px-10 py-3 sm:py-3.5 rounded-full border border-white/20 hover:border-white/50 shadow-[0_6px_25px_rgba(0,0,0,0.6)] transition-all duration-300 cursor-pointer select-none"
           >
             <span className="ponnala-nudge">{t('features.card1Cta', 'İndi başla')}</span>
-          </button>
+          </Link>
         </div>
       </ScrollReveal>
     </section>

@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppIcon } from './common/AppIcon';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@/libs/i18n';
+import { switchLocaleInUrl } from '@/utils/localePath';
+import { useActiveLocale } from '@/hooks/useLocale';
 
 interface LanguageSelectorProps {
   direction?: 'down' | 'up';
@@ -13,15 +16,16 @@ export const LanguageSelector = ({
   className = '',
 }: LanguageSelectorProps) => {
   const { i18n } = useTranslation();
+  const location = useLocation();
+  const currentLangCode = useActiveLocale();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Normalize current language (e.g. 'en-US' -> 'en')
-  const currentLangCode = (i18n.resolvedLanguage || i18n.language || 'az').slice(0, 2) as LanguageCode;
-  const currentLang = SUPPORTED_LANGUAGES.find((lang) => lang.code === currentLangCode) || SUPPORTED_LANGUAGES[0];
+  const currentLang =
+    SUPPORTED_LANGUAGES.find((lang) => lang.code === currentLangCode) || SUPPORTED_LANGUAGES[0];
 
   const handleLanguageChange = (code: LanguageCode) => {
-    i18n.changeLanguage(code);
+    void i18n.changeLanguage(code);
     setIsOpen(false);
   };
 
@@ -93,17 +97,21 @@ export const LanguageSelector = ({
           <div role="listbox" aria-label="Languages" className="flex flex-col gap-0.5">
             {SUPPORTED_LANGUAGES.map((lang) => {
               const isSelected = currentLang.code === lang.code;
-              return (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => handleLanguageChange(lang.code)}
-                  className={`group/item flex items-center justify-between rounded-lg py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none ${
-                    isSelected
-                      ? 'text-[#6700FF] bg-purple-50 font-semibold'
-                      : 'text-slate-700 hover:text-[#6700FF] hover:bg-purple-50'
-                  }`}
-                >
+              const targetUrl = switchLocaleInUrl(
+                location.pathname,
+                lang.code,
+                location.search,
+                location.hash
+              );
+
+              const itemClassName = `group/item flex items-center justify-between rounded-lg py-2 px-3 text-nav-sub font-medium transition-colors cursor-pointer w-full text-left bg-transparent border-0 outline-none ${
+                isSelected
+                  ? 'text-[#6700FF] bg-purple-50 font-semibold'
+                  : 'text-slate-700 hover:text-[#6700FF] hover:bg-purple-50'
+              }`;
+
+              const itemInner = (
+                <>
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`text-[14px] font-semibold transition-opacity ${
@@ -127,6 +135,31 @@ export const LanguageSelector = ({
                       className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all duration-300 text-[#6700FF]"
                     />
                   )}
+                </>
+              );
+
+              if (targetUrl) {
+                return (
+                  <Link
+                    key={lang.code}
+                    to={targetUrl}
+                    hrefLang={lang.code}
+                    onClick={() => handleLanguageChange(lang.code)}
+                    className={itemClassName}
+                  >
+                    {itemInner}
+                  </Link>
+                );
+              }
+
+              return (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => handleLanguageChange(lang.code)}
+                  className={itemClassName}
+                >
+                  {itemInner}
                 </button>
               );
             })}

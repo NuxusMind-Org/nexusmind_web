@@ -10,7 +10,14 @@ interface AuthState {
   isAuthenticated: boolean;
   login: (userData?: Record<string, unknown>) => void;
   logout: () => void;
+  syncFromStorage: () => void;
 }
+
+const isHydratingSSR = (): boolean => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
+  const root = document.getElementById('root');
+  return Boolean(root && root.hasAttribute('data-ssr'));
+};
 
 export const useAuthStore = create<AuthState>((set) => {
   // Register callback so tokenManager can reset Zustand state on auth failure
@@ -23,8 +30,14 @@ export const useAuthStore = create<AuthState>((set) => {
 
   return {
     user: null,
-    isAuthenticated: hasValidSession(),
+    // Keep SSR and initial SSR hydration frame deterministic (`false`);
+    // syncFromStorage() runs immediately post-hydration on the client.
+    isAuthenticated: isHydratingSSR() ? false : hasValidSession(),
     login: (userData = {}) => set({ user: userData, isAuthenticated: true }),
+    syncFromStorage: () => {
+      const valid = hasValidSession();
+      set((state) => (state.isAuthenticated === valid ? state : { isAuthenticated: valid }));
+    },
     logout: () => {
       // Fire-and-forget server-side session invalidation
       authApi.logout().catch(() => {});

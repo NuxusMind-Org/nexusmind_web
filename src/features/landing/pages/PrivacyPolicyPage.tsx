@@ -3,18 +3,21 @@ import { LandingNavbar } from '../components/LandingNavbar';
 import { Footer } from '../components/Footer';
 import { GradientBackground, SEO } from '@/components';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { useActiveLocale } from '@/hooks/useLocale';
 
 export const PrivacyPolicyPage = () => {
   const { t } = useTranslation();
+  const lang = useActiveLocale();
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans text-white relative overflow-x-hidden">
       <SEO
-        metaTitle={t('privacyPolicyPage.metaTitle', 'Məxfilik Siyasəti | NexusMind')}
+        metaTitle={t('seo.privacyPolicy.title', 'Məxfilik siyasəti | NexusMind')}
         metaDescription={t(
-          'privacyPolicyPage.metaDescription',
-          'NexusMind MMC Məxfilik Siyasəti: fərdi məlumatların qorunması, psixoloji konfidensiallıq, audio/video yazı qaydaları, AI təhlükəsizliyi və istifadəçi hüquqları.'
+          'seo.privacyPolicy.description',
+          'NexusMind MMC məxfilik siyasəti: fərdi məlumatların qorunması, psixoloji konfidensiallıq, şifrələmə və istifadəçi hüquqları.'
         )}
+        canonicalPath={`/${lang}/privacy-policy`}
       />
 
       {/* Unified Fixed Moving WebGL Gradient Background */}
